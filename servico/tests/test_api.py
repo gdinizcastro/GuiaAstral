@@ -1,0 +1,74 @@
+import json
+import time
+
+from fastapi.testclient import TestClient
+
+from guiaastral import api
+
+cliente = TestClient(api.app)  # sem "with": o trabalhador da fila não é iniciado
+
+PEDIDO = {
+    "pedido_id": "1001",
+    "nome": "Ana Teste",
+    "email": "ana@example.com",
+    "data_nascimento": "1990-05-21",
+    "hora_nascimento": "08:15",
+    "cidade": {"nome": "Recife", "lat": -8.05, "lng": -34.9, "fuso": "America/Recife"},
+}
+
+
+def _assinado(corpo: bytes, carimbo: str | None = None, segredo: str = "segredo-de-teste"):
+    carimbo = carimbo or str(int(time.time()))
+    return {
+        "X-GuiaAstral-Carimbo": carimbo,
+        "X-GuiaAstral-Assinatura": api.assinatura(segredo, carimbo, corpo),
+        "Content-Type": "application/json",
+    }
+
+
+def test_saude():
+    assert cliente.get("/saude").json()["ok"] is True
+
+
+def test_pedido_assinado_entra_na_fila():
+    corpo = json.dumps(PEDIDO).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 202
+    assert r.json()["estado"] == "pendente"
+    # repetir o mesmo pedido não cria outro
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.json()["estado"] == "pendente"
+    r = cliente.get("/pedidos/1001", headers=_assinado(b""))
+    assert r.json()["estado"] == "pendente"
+
+
+def test_assinatura_errada_e_recusada():
+    corpo = json.dumps(PEDIDO).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo, segredo="errado"))
+    assert r.status_code == 401
+
+
+def test_carimbo_velho_e_recusado():
+    corpo = json.dumps(PEDIDO).encode()
+    velho = str(int(time.time()) - 3600)
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo, carimbo=velho))
+    assert r.status_code == 401
+
+
+def test_dados_invalidos_retornam_422():
+    corpo = json.dumps({**PEDIDO, "email": "nao-e-email"}).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 422
+
+
+def test_processar_pedido_gera_pdf_e_envia(monkeypatch):
+    enviados = []
+    monkeypatch.setattr(
+        "guiaastral.pedidos.enviar_email", lambda *a, **k: enviados.append((a, k)) or "id"
+    )
+    dados = {k: v for k, v in PEDIDO.items() if k != "pedido_id"}
+    api.fila.adicionar("2002", dados)
+    api.fila.processar("2002")
+    assert api.fila.obter("2002").estado == "enviado"
+    assert (api.fila.pasta_pdfs / "2002.pdf").is_file()
+    assert enviados[0][1]["anexo"][1].startswith(b"%PDF")

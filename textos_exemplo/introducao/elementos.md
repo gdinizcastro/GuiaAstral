@@ -1,0 +1,1 @@
+Os signos se dividem em quatro elementos. **Fogo** traz entusiasmo e iniciativa. **Terra** traz praticidade e constância. **Ar** traz ideias e comunicação. **Água** traz sensibilidade e intuição. Veja abaixo como os planetas do seu mapa se distribuem entre eles.

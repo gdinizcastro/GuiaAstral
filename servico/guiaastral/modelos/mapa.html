@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Mapa Astral de {{ d.nome }}</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+{# ---------- Capa ---------- #}
+<section class="capa">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="GuiaAstral">{% else %}<p class="marca">GuiaAstral</p>{% endif %}
+  <div class="capa-titulo">
+    <p class="sobretitulo">Mapa Astral</p>
+    <h1>{{ d.nome }}</h1>
+    <p class="capa-dados">
+      {{ d.data_extenso }} · {{ d.hora_extenso }}<br>
+      {{ d.cidade.descricao }}
+    </p>
+  </div>
+  <p class="capa-rodape">guiaastral.shop</p>
+</section>
+
+{# ---------- Introdução ---------- #}
+<section class="capitulo">
+  <h2>Antes de começar</h2>
+  {{ texto("introducao/o-que-e-mapa-astral") | safe }}
+  {{ texto("introducao/como-ler") | safe }}
+</section>
+
+{# ---------- Roda e posições ---------- #}
+<section class="capitulo">
+  <h2>O céu no seu nascimento</h2>
+  <img class="roda" src="{{ roda }}" alt="Roda do mapa astral">
+
+  {% for aviso in mapa.avisos %}<p class="aviso">{{ aviso }}</p>{% endfor %}
+
+  <table class="posicoes">
+    <thead><tr><th>Planeta</th><th>Signo</th><th>Grau</th>{% if d.hora_conhecida %}<th>Casa</th>{% endif %}</tr></thead>
+    <tbody>
+    {% if mapa.ascendente %}
+      <tr class="destaque"><td>Ascendente</td><td><span class="simbolo">{{ mapa.ascendente.signo_simbolo }}</span> {{ mapa.ascendente.signo }}</td><td>{{ mapa.ascendente.grau }}</td><td>1</td></tr>
+      <tr><td>Meio do Céu</td><td><span class="simbolo">{{ mapa.meio_do_ceu.signo_simbolo }}</span> {{ mapa.meio_do_ceu.signo }}</td><td>{{ mapa.meio_do_ceu.grau }}</td><td>10</td></tr>
+    {% endif %}
+    {% for p in mapa.planetas %}
+      <tr><td><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }}{% if p.retrogrado %} <span class="rx" title="retrógrado">R</span>{% endif %}</td>
+        <td><span class="simbolo">{{ p.signo_simbolo }}</span> {{ p.signo }}</td><td>{{ p.grau }}</td>{% if d.hora_conhecida %}<td>{{ p.casa }}</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if mapa.planetas | selectattr("retrogrado") | list %}
+  <p class="nota">R = retrógrado: visto da Terra, o planeta parecia andar para trás no céu.</p>
+  {% endif %}
+</section>
+
+{# ---------- Elementos e modalidades ---------- #}
+<section class="capitulo">
+  <h2>Seu equilíbrio de energias</h2>
+  {{ texto("introducao/elementos") | safe }}
+  <div class="barras">
+    {% for nome, pct in mapa.elementos.items() %}
+    <div class="barra"><span class="rotulo">{{ nome }}</span><span class="trilho"><span class="cheio el-{{ loop.index }}" style="width: {{ pct }}%"></span></span><span class="pct">{{ pct }}%</span></div>
+    {% endfor %}
+  </div>
+  {{ texto("introducao/modalidades") | safe }}
+  <div class="barras">
+    {% for nome, pct in mapa.modalidades.items() %}
+    <div class="barra"><span class="rotulo">{{ nome }}</span><span class="trilho"><span class="cheio mod" style="width: {{ pct }}%"></span></span><span class="pct">{{ pct }}%</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---------- Os três pilares ---------- #}
+{% set sol = mapa.planeta("sun") %}
+{% set lua = mapa.planeta("moon") %}
+<section class="capitulo">
+  <h2>Os três pilares do seu mapa</h2>
+  {{ texto("introducao/tres-pilares") | safe }}
+
+  <h3><span class="simbolo">☉</span> Sol em {{ sol.signo }}</h3>
+  <p class="subtitulo">Sua essência e o que te dá energia</p>
+  {{ texto("planeta-signo/sol-" ~ sol.signo_chave) | safe }}
+
+  <h3><span class="simbolo">☽</span> Lua em {{ lua.signo }}</h3>
+  <p class="subtitulo">Suas emoções e o que te dá segurança</p>
+  {{ texto("planeta-signo/lua-" ~ lua.signo_chave) | safe }}
+  {% if mapa.lua_alternativa %}
+  <h3><span class="simbolo">☽</span> Ou Lua em {{ mapa.lua_alternativa[0] }}</h3>
+  {{ texto("planeta-signo/lua-" ~ mapa.lua_alternativa[1]) | safe }}
+  {% endif %}
+
+  {% if mapa.ascendente %}
+  <h3>Ascendente em {{ mapa.ascendente.signo }}</h3>
+  <p class="subtitulo">Como você se apresenta ao mundo</p>
+  {{ texto("ascendente/" ~ mapa.ascendente.signo_chave) | safe }}
+  {% endif %}
+</section>
+
+{# ---------- Planetas nos signos ---------- #}
+<section class="capitulo">
+  <h2>Os planetas nos signos</h2>
+  {{ texto("introducao/planetas") | safe }}
+  {% for p in mapa.planetas[2:] %}
+  <div class="bloco">
+    <h3><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }} em {{ p.signo }}{% if p.retrogrado %} <span class="rx">retrógrado</span>{% endif %}</h3>
+    {{ texto("planeta-signo/" ~ p.chave ~ "-" ~ p.signo_chave) | safe }}
+  </div>
+  {% endfor %}
+</section>
+
+{# ---------- Planetas nas casas ---------- #}
+{% if d.hora_conhecida %}
+<section class="capitulo">
+  <h2>As casas: onde cada energia se manifesta</h2>
+  {{ texto("introducao/casas") | safe }}
+  {% for p in mapa.planetas %}
+  <div class="bloco">
+    <h3><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }} na casa {{ p.casa }}</h3>
+    {{ texto(chave_planeta_casa(p.chave, p.casa)) | safe }}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ---------- Aspectos ---------- #}
+{% if mapa.aspectos %}
+<section class="capitulo">
+  <h2>Os diálogos entre os planetas</h2>
+  {{ texto("introducao/aspectos") | safe }}
+  {% for a in mapa.aspectos %}
+  {% set t = texto("aspecto/" ~ a.chave) %}
+  {% if t %}
+  <div class="bloco">
+    <h3><span class="simbolo">{{ a.planeta1.simbolo }}</span> {{ a.planeta1.nome }} em {{ a.nome | lower }} com {{ a.planeta2.nome }} <span class="simbolo">{{ a.planeta2.simbolo }}</span></h3>
+    {{ t | safe }}
+  </div>
+  {% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ---------- Encerramento ---------- #}
+<section class="capitulo final">
+  <h2>Para levar com você</h2>
+  {{ texto("encerramento/despedida") | safe }}
+  <p class="legal">
+    Este material é voltado ao autoconhecimento e ao entretenimento e não substitui
+    orientação médica, psicológica, jurídica ou financeira. Mapa calculado em {{ gerado_em }}
+    com efemérides astronômicas, zodíaco tropical e casas Placidus.
+  </p>
+</section>
+
+</body>
+</html>

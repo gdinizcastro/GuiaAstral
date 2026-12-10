@@ -1,0 +1,1 @@
+Além do Sol e da Lua, cada planeta cuida de um tema da sua vida. Mercúrio fala de como você pensa e se comunica. Vênus, de como você ama e o que acha bonito. Marte, de como você age e luta pelo que quer. Júpiter mostra onde você cresce. Saturno, onde você amadurece com esforço. Urano, Netuno e Plutão andam devagar e marcam gerações inteiras, mas também deixam sua marca pessoal.

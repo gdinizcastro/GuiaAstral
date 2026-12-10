@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+# dados de clientes e arquivos gerados nunca vão para o GitHub
+dados/
+*.pdf
+# logo e textos definitivos ficam no servidor, fora do código público
+marca/
+textos/
+.env
+*.env
+!deploy/guiaastral.env.exemplo

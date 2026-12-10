@@ -1,0 +1,1 @@
+Sol, Lua e Ascendente são a base do seu mapa. O Sol mostra quem você é no fundo. A Lua mostra do que você precisa para se sentir bem. O Ascendente mostra a primeira impressão que você causa e o jeito como encara o novo.

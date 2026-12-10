@@ -1,0 +1,98 @@
+# Como colocar o serviço no ar
+
+Guia para o VPS da InterServer (Ubuntu 24.04). Leva uns 30 minutos na primeira vez.
+Você só precisa copiar e colar comandos.
+
+> **Regra de ouro:** senhas e chaves (Brevo, segredo do webhook) só vão no arquivo de
+> configuração **dentro do servidor**. Nunca em chats, emails ou no GitHub.
+
+## 1. Preparar as contas
+
+**GeoNames**
+1. Entre em <https://www.geonames.org/manageaccount> com a sua conta.
+2. Clique em **"Click here to enable"** em *Free Web Services*. Sem isso a busca de cidades não funciona.
+3. Anote só o **nome de usuário** (não é senha).
+
+**Brevo**
+1. Em **Senders, Domains & Dedicated IPs > Domains**, adicione `guiaastral.shop`.
+   A Brevo mostra alguns registros DNS (TXT de verificação, DKIM e DMARC):
+   cadastre-os no painel de DNS do seu domínio e clique em verificar.
+   Isso faz os emails chegarem na caixa de entrada e não no spam.
+2. Em **SMTP & API > API Keys**, gere uma chave chamada `servico-guiaastral`.
+   Não copie para lugar nenhum ainda: você vai colar direto no servidor no passo 4.
+3. Em **Security > Authorised IPs**, adicione o IP do seu VPS (ou desative o bloqueio por IP),
+   senão a Brevo recusa os envios vindos do servidor.
+
+## 2. Apontar um subdomínio para o VPS
+
+No painel de DNS de `guiaastral.shop`, crie um registro:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| A | `servico` | IP do seu VPS (está no painel da InterServer) |
+
+Assim o serviço fica em `https://servico.guiaastral.shop`. Pode levar alguns minutos para valer.
+
+## 3. Entrar no servidor e instalar
+
+No Windows, abra o **PowerShell** e conecte (troque pelo IP do VPS):
+
+```
+ssh root@IP_DO_VPS
+```
+
+Já dentro do servidor:
+
+```
+curl -fsSL https://raw.githubusercontent.com/gdinizcastro/GuiaAstral/main/deploy/instalar.sh -o instalar.sh
+bash instalar.sh servico.guiaastral.shop
+```
+
+O instalador coloca tudo no lugar, gera sozinho um `SEGREDO_WEBHOOK` e liga o HTTPS.
+
+## 4. Preencher a configuração
+
+```
+nano /etc/guiaastral/guiaastral.env
+```
+
+Preencha `GEONAMES_USUARIO`, `BREVO_CHAVE_API` (cole a chave gerada na Brevo) e `EMAIL_ADMIN`.
+Salve com **Ctrl+O**, Enter, e saia com **Ctrl+X**. Depois:
+
+```
+systemctl restart guiaastral
+```
+
+## 5. Enviar a logo e os textos
+
+A logo vai em `/var/lib/guiaastral/marca/logo.png` e os textos em `/var/lib/guiaastral/textos/`.
+No PowerShell **do seu computador** (não do servidor), dentro da pasta do projeto:
+
+```
+scp Logotipo.png root@IP_DO_VPS:/var/lib/guiaastral/marca/logo.png
+```
+
+## 6. Testar
+
+- Navegador: <https://servico.guiaastral.shop/saude> deve mostrar `{"ok":true,...}`.
+- Busca de cidades: <https://servico.guiaastral.shop/cidades?q=Campinas>.
+- PDF de teste, no servidor:
+
+```
+sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral gerar --nome "Teste" --data 1990-05-21 --hora 08:15 --cidade "Belo Horizonte" --pais BR --saida /var/lib/guiaastral/dados/teste.pdf'
+```
+
+## Atualizar depois de uma mudança no GitHub
+
+```
+bash /opt/guiaastral/deploy/instalar.sh servico.guiaastral.shop
+```
+
+## Quando algo der errado
+
+```
+systemctl status guiaastral          # está rodando?
+journalctl -u guiaastral -n 100      # últimas mensagens do serviço
+```
+
+Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.

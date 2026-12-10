@@ -1,0 +1,5 @@
+# O Caddy cuida do HTTPS (certificado gratuito Let's Encrypt) automaticamente.
+DOMINIO {
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+}
