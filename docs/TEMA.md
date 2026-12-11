@@ -33,3 +33,12 @@ Tema de blocos em `wordpress/guiaastral-tema/`, feito para WooCommerce e para o 
 - `[guiaastral_carrinho]`: botão "N itens", atualizado pelos fragmentos do WooCommerce.
 - Shortcodes dentro de padrões funcionam pelo filtro `render_block_core/shortcode`.
 - Blog da página inicial: bloco Consulta com paginação sem recarregar (`enhancedPagination`).
+
+## Horóscopo e energias do dia
+
+- A seção "As energias do dia" usa o shortcode `[guiaastral_energias]` do plugin `guiaastral-mapa` (0.4.0+).
+  Sem o plugin, a seção mostra só o título.
+- O menu e o rodapé levam a `/horoscopo/`; os 12 signos da página inicial levam a `/horoscopo/<signo>/`.
+  Essas 13 páginas são criadas pelo plugin na primeira vez que o painel abre depois de instalar a 0.4.0.
+- O conteúdo vem do serviço (`GET /diario`), muda à meia-noite de Brasília e os textos ficam em
+  `PASTA_TEXTOS/diario/` no servidor (formato em `textos_exemplo/LEIA-ME.md`).

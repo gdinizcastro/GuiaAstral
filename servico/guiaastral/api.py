@@ -9,6 +9,7 @@ Rotas:
   POST /gratis             -> resumo do mapa grátis + registro do contato (assinado)
   GET  /imagens/{nome}     -> imagem da roda usada no email do mapa grátis (público)
   GET  /marca/logo.png     -> logo para os emails (público)
+  GET  /diario?data=...    -> horóscopo dos 12 signos e energias do dia (público)
 """
 
 from __future__ import annotations
@@ -19,17 +20,18 @@ import logging
 import re
 import time
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr, Field, ValidationError, model_validator
 
 from . import __version__
 from .calculo import DadosNascimento, ErroDados, calcular_mapa
 from .cidades import ErroCidade, buscar_cidades, cidade_por_id
+from .diario import CacheDiario, hoje
 from .config import Config
 from .gratis import Limite, pasta_imagens, processar_lead, resumo_gratis
 from .pedidos import Fila
@@ -43,6 +45,7 @@ TOLERANCIA_SEGUNDOS = 300
 config = Config.do_ambiente()
 fila = Fila(config)
 limite_gratis = Limite(config.limite_gratis_hora)
+diario = CacheDiario(config.pasta_textos)
 
 
 @asynccontextmanager
@@ -144,6 +147,19 @@ def logo_email():
 @app.get("/saude")
 def saude():
     return {"ok": True, "versao": __version__}
+
+
+@app.get("/diario")
+async def conteudo_do_dia(data: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """Horóscopo dos 12 signos e energias do dia. Sem data = hoje no horário de Brasília."""
+    try:
+        dia = date.fromisoformat(data) if data else hoje()
+    except ValueError:
+        raise HTTPException(422, "data inválida")
+    if abs((dia - hoje()).days) > 400:
+        raise HTTPException(422, "data fora do intervalo permitido")
+    resultado = await run_in_threadpool(diario.obter, dia)
+    return JSONResponse(resultado, headers={"Cache-Control": "public, max-age=600"})
 
 
 @app.get("/cidades")

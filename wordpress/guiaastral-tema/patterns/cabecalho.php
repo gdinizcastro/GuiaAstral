@@ -43,7 +43,7 @@
 
 <!-- wp:navigation-link {"label":"Mapa Astral Grátis","url":"/#mapa-gratis","kind":"custom","description":"Sol, Lua e Ascendente","className":"ga-item ga-item-gratis"} /-->
 
-<!-- wp:navigation-link {"label":"Horóscopo do Dia","url":"/#horoscopo","kind":"custom","description":"Grátis · 12 signos","className":"ga-item ga-item-horoscopo"} /-->
+<!-- wp:navigation-link {"label":"Horóscopo do Dia","url":"/horoscopo/","kind":"custom","description":"Grátis · 12 signos","className":"ga-item ga-item-horoscopo"} /-->
 
 <!-- wp:navigation-link {"label":"Sinastria Amorosa","url":"#","kind":"custom","description":"Em breve","className":"ga-item ga-item-sinastria"} /-->
 
