@@ -18,3 +18,4 @@
 .ga-sugestoes li { padding: 0.55em 0.8em; cursor: pointer; }
 .ga-sugestoes li[aria-selected="true"], .ga-sugestoes li[role="option"]:hover { background: #f6efe0; }
 .ga-sugestoes .ga-mensagem { color: #777; cursor: default; }
+.guiaastral-form [hidden], .guiaastral-gratis [hidden] { display: none !important; }
