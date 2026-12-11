@@ -33,7 +33,14 @@ No painel de DNS de `guiaastral.shop`, crie um registro:
 
 Assim o serviço fica em `https://servico.guiaastral.shop`. Pode levar alguns minutos para valer.
 
+**Se o DNS estiver no Cloudflare:** deixe esse registro com a **nuvem cinza** ("DNS only"),
+não laranja. O próprio servidor emite o certificado HTTPS, e o proxy do Cloudflare atrapalha isso.
+
 ## 3. Entrar no servidor e instalar
+
+O servidor baixa o código direto do GitHub, então o repositório precisa ser **público**
+(isso também cumpre a licença AGPL). No GitHub: *Settings > General > Danger Zone >
+Change visibility > Public*. Os textos, a logo e as chaves não ficam no repositório.
 
 No Windows, abra o **PowerShell** e conecte (troque pelo IP do VPS):
 
