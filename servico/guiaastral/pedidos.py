@@ -18,8 +18,9 @@ from pathlib import Path
 from .calculo import DadosNascimento, ErroDados, calcular_mapa
 from .cidades import Cidade, ErroCidade, cidade_por_id
 from .config import Config
-from .email_brevo import enviar_email, html_email_cliente
-from .pdf import gerar_pdf
+from .email_brevo import enviar_email, html_email_cliente, html_email_sinastria
+from .pdf import gerar_pdf, gerar_pdf_sinastria
+from .sinastria import calcular_sinastria, primeiro_nome
 from .textos import Textos
 
 log = logging.getLogger("guiaastral.pedidos")
@@ -43,30 +44,42 @@ class Pedido:
     atualizado_em: str
 
 
+def _pessoa(dados: dict, geonames_usuario: str) -> DadosNascimento:
+    nascimento = date.fromisoformat(dados["data_nascimento"])
+    hora = minuto = None
+    if dados.get("hora_nascimento"):
+        h, m = dados["hora_nascimento"].split(":")[:2]
+        hora, minuto = int(h), int(m)
+    c = dados["cidade"]
+    if c.get("geonames_id"):
+        cidade = cidade_por_id(int(c["geonames_id"]), geonames_usuario)
+    else:
+        cidade = Cidade(
+            geonames_id=0,
+            nome=c["nome"],
+            estado=c.get("estado", ""),
+            pais=c.get("pais", ""),
+            lat=float(c["lat"]),
+            lng=float(c["lng"]),
+            fuso=c["fuso"],
+        )
+    return DadosNascimento(dados["nome"], nascimento, hora, minuto, cidade)
+
+
 def dados_do_pedido(dados: dict, geonames_usuario: str) -> tuple[DadosNascimento, str]:
     """Converte o JSON recebido do WordPress em DadosNascimento. Devolve (dados, email)."""
     try:
-        nascimento = date.fromisoformat(dados["data_nascimento"])
-        hora = minuto = None
-        if dados.get("hora_nascimento"):
-            h, m = dados["hora_nascimento"].split(":")[:2]
-            hora, minuto = int(h), int(m)
-        c = dados["cidade"]
-        if c.get("geonames_id"):
-            cidade = cidade_por_id(int(c["geonames_id"]), geonames_usuario)
-        else:
-            cidade = Cidade(
-                geonames_id=0,
-                nome=c["nome"],
-                estado=c.get("estado", ""),
-                pais=c.get("pais", ""),
-                lat=float(c["lat"]),
-                lng=float(c["lng"]),
-                fuso=c["fuso"],
-            )
-        return DadosNascimento(dados["nome"], nascimento, hora, minuto, cidade), dados["email"]
+        return _pessoa(dados, geonames_usuario), dados["email"]
     except (KeyError, ValueError, TypeError) as e:
         raise ErroDados(f"Dados do pedido incompletos ou inválidos: {e}") from e
+
+
+def segunda_pessoa(dados: dict, geonames_usuario: str) -> DadosNascimento:
+    """Dados da segunda pessoa de uma sinastria."""
+    try:
+        return _pessoa(dados["pessoa2"], geonames_usuario)
+    except (KeyError, ValueError, TypeError) as e:
+        raise ErroDados(f"Dados da segunda pessoa incompletos ou inválidos: {e}") from e
 
 
 class Fila:
@@ -143,20 +156,30 @@ class Fila:
         self._atualizar(pedido_id, estado="processando", tentativas=tentativa)
         try:
             nascimento, email = dados_do_pedido(pedido.dados, self.config.geonames_usuario)
-            mapa = calcular_mapa(nascimento)
             textos = Textos(self.config.pasta_textos)
-            pdf = gerar_pdf(mapa, textos, self.config.pasta_marca)
+            destinatario = pedido.dados.get("nome_destinatario") or nascimento.nome
+            if pedido.dados.get("produto") == "sinastria":
+                pessoa2 = segunda_pessoa(pedido.dados, self.config.geonames_usuario)
+                pdf = gerar_pdf_sinastria(calcular_sinastria(nascimento, pessoa2), textos, self.config.pasta_marca)
+                casal = f"{primeiro_nome(nascimento.nome)} e {primeiro_nome(pessoa2.nome)}"
+                assunto = f"A Sinastria de {casal} chegou ✨"
+                html = html_email_sinastria(destinatario, casal)
+                arquivo = f"Sinastria - {casal}.pdf"
+            else:
+                pdf = gerar_pdf(calcular_mapa(nascimento), textos, self.config.pasta_marca)
+                assunto = f"O Mapa Astral de {nascimento.nome} chegou ✨"
+                html = html_email_cliente(destinatario, nascimento.nome)
+                arquivo = f"Mapa Astral - {nascimento.nome}.pdf"
             if textos.faltantes:
                 log.warning("pedido %s: textos faltando: %s", pedido_id, ", ".join(textos.faltantes))
             (self.pasta_pdfs / f"{pedido_id}.pdf").write_bytes(pdf)
-            destinatario = pedido.dados.get("nome_destinatario") or nascimento.nome
             enviar_email(
                 self.config.brevo_chave_api,
                 (self.config.nome_remetente, self.config.email_remetente),
                 (destinatario, email),
-                f"O Mapa Astral de {nascimento.nome} chegou ✨",
-                html_email_cliente(destinatario, nascimento.nome),
-                anexo=(f"Mapa Astral - {nascimento.nome}.pdf", pdf),
+                assunto,
+                html,
+                anexo=(arquivo, pdf),
             )
             self._atualizar(pedido_id, estado="enviado", erro=None)
             log.info("pedido %s enviado", pedido_id)

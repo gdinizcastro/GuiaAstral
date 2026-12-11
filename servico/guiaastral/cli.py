@@ -6,6 +6,9 @@ Exemplos:
   guiaastral gerar --nome "Teste" --data 1990-05-21 --lat -19.92 --lng -43.94 --fuso America/Sao_Paulo \\
                    --nome-cidade "Belo Horizonte" --saida teste.pdf
   guiaastral textos            # mostra quais textos ainda faltam escrever
+  guiaastral textos --sinastria --listar   # o mesmo, para os textos da sinastria
+  guiaastral sinastria --nome "Ana Souza" --data 1990-05-21 --hora 08:15 --cidade "Recife" \\
+                       --nome2 "Bruno Lima" --data2 1988-11-02 --cidade2 "Belo Horizonte" --saida casal.pdf
   guiaastral diario --signo leao   # horóscopo e energias de hoje, no terminal
 """
 
@@ -21,7 +24,8 @@ from .cidades import Cidade, buscar_cidades
 from .config import Config
 from .diario import hoje, montar_diario
 from .email_brevo import enviar_email, html_email_cliente
-from .pdf import gerar_pdf, montar_html
+from .pdf import gerar_pdf, gerar_pdf_sinastria, montar_html, montar_html_sinastria
+from .sinastria import calcular_sinastria, chaves_sinastria
 from .textos import Textos, todas_as_chaves
 
 
@@ -56,9 +60,42 @@ def _cmd_gerar(args, config: Config) -> None:
         print(f"{len(textos.faltantes)} textos ainda não escritos foram usados neste mapa.")
 
 
+def _cidade(nome: str, pais: str, config: Config) -> Cidade:
+    encontradas = buscar_cidades(nome, config.geonames_usuario, pais)
+    if not encontradas:
+        sys.exit(f"Cidade não encontrada: {nome}")
+    print(f"Cidade: {encontradas[0].descricao} ({encontradas[0].fuso})")
+    return encontradas[0]
+
+
+def _pessoa(nome: str, data: str, hora_txt: str | None, cidade: Cidade) -> DadosNascimento:
+    hora = minuto = None
+    if hora_txt:
+        hora, minuto = (int(x) for x in hora_txt.split(":"))
+    return DadosNascimento(nome, date.fromisoformat(data), hora, minuto, cidade)
+
+
+def _cmd_sinastria(args, config: Config) -> None:
+    p1 = _pessoa(args.nome, args.data, args.hora, _cidade(args.cidade, args.pais, config))
+    p2 = _pessoa(args.nome2, args.data2, args.hora2, _cidade(args.cidade2, args.pais, config))
+    sinastria = calcular_sinastria(p1, p2)
+    textos = Textos(args.textos or config.pasta_textos, mostrar_faltantes=args.mostrar_faltantes)
+    marca = Path(args.marca) if args.marca else config.pasta_marca
+    saida = Path(args.saida)
+    if saida.suffix == ".html":
+        saida.write_text(montar_html_sinastria(sinastria, textos, marca), encoding="utf-8")
+    else:
+        saida.write_bytes(gerar_pdf_sinastria(sinastria, textos, marca))
+    print(f"Arquivo gerado: {saida}")
+    for a in sinastria.areas:
+        print(f"  {a.nome}: {a.rotulo} ({a.nota})")
+    if textos.faltantes:
+        print(f"{len(textos.faltantes)} textos ainda não escritos foram usados nesta sinastria.")
+
+
 def _cmd_textos(args, config: Config) -> None:
     pasta = Path(args.textos or config.pasta_textos)
-    chaves = todas_as_chaves()
+    chaves = chaves_sinastria() if args.sinastria else todas_as_chaves()
     faltando = [c for c in chaves if not (pasta / f"{c}.md").is_file()]
     print(f"Pasta: {pasta}")
     print(f"{len(chaves) - len(faltando)} de {len(chaves)} textos escritos.")
@@ -139,7 +176,24 @@ def main(argv: list[str] | None = None) -> None:
     t = sub.add_parser("textos", help="ver quantos textos já foram escritos")
     t.add_argument("--textos", help="pasta dos textos")
     t.add_argument("--listar", action="store_true", help="listar os que faltam")
+    t.add_argument("--sinastria", action="store_true", help="ver os textos da sinastria")
     t.set_defaults(func=_cmd_textos)
+
+    s = sub.add_parser("sinastria", help="gerar um PDF de sinastria (duas pessoas)")
+    s.add_argument("--nome", required=True)
+    s.add_argument("--data", required=True, help="AAAA-MM-DD")
+    s.add_argument("--hora", help="HH:MM (deixe de fora se for desconhecida)")
+    s.add_argument("--cidade", required=True)
+    s.add_argument("--nome2", required=True)
+    s.add_argument("--data2", required=True)
+    s.add_argument("--hora2")
+    s.add_argument("--cidade2", required=True)
+    s.add_argument("--pais", default="")
+    s.add_argument("--textos", help="pasta dos textos de interpretação")
+    s.add_argument("--marca", help="pasta com logo.png")
+    s.add_argument("--mostrar-faltantes", action="store_true", help="marcar no PDF os textos que faltam")
+    s.add_argument("--saida", default="sinastria.pdf", help="arquivo .pdf ou .html")
+    s.set_defaults(func=_cmd_sinastria)
 
     e = sub.add_parser("teste-email", help="enviar um mapa de exemplo por email (testa a Brevo)")
     e.add_argument("--para", required=True, help="seu email")

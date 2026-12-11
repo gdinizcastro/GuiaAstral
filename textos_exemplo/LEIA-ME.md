@@ -45,3 +45,16 @@ basta escrever mais parágrafos no arquivo.
 | `diario/energias/cor/numero-1.md` … `numero-9.md` e `elemento-fogo.md` (`terra`, `ar`, `agua`) | Texto da cor da semana e do mês |
 
 Para conferir o resultado de um dia no servidor: `guiaastral diario --data 2026-12-25 --signo leao`.
+
+## Sinastria (`sinastria/`)
+
+Os textos do PDF da sinastria ficam em `PASTA_TEXTOS/sinastria/`. A lista completa está em
+`servico/guiaastral/sinastria.py` e o que falta aparece com `guiaastral textos --sinastria --listar`.
+
+| Arquivo | Quando aparece |
+|---|---|
+| `sinastria/introducao/*.md`, `sinastria/encerramento/despedida.md` | Em toda sinastria |
+| `sinastria/elementos/sol-fogo-ar.md` | Sol de um em Fogo e do outro em Ar (elementos na ordem fogo, terra, ar, agua) |
+| `sinastria/elementos/lua-terra-agua.md` | O mesmo, para as Luas |
+| `sinastria/lua/cancer.md`, `venus/leao.md`, `marte/aries.md` | Perfil de cada pessoa. Escreva `{nome}` onde entra o primeiro nome |
+| `sinastria/aspecto/venus-marte-harmonia.md` | Vênus de um com Marte do outro, em trígono ou sextil (`conjuncao`, `harmonia` ou `tensao`) |
