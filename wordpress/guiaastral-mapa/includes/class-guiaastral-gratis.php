@@ -21,7 +21,21 @@ class GuiaAstral_Gratis {
 
 	/** Produto oferecido depois do resumo: o primeiro marcado como mapa astral. */
 	private static function oferta() {
-		foreach ( GuiaAstral_Config::produtos() as $id ) {
+		$ids = GuiaAstral_Config::produtos();
+		// Produtos marcados pela caixa "Produto de mapa astral" (editor antigo) também valem.
+		$ids = array_merge(
+			$ids,
+			wc_get_products(
+				array(
+					'status'     => 'publish',
+					'limit'      => 5,
+					'return'     => 'ids',
+					'meta_key'   => GuiaAstral_Formulario::META_PRODUTO, // phpcs:ignore WordPress.DB.SlowDBQuery
+					'meta_value' => 'yes', // phpcs:ignore WordPress.DB.SlowDBQuery
+				)
+			)
+		);
+		foreach ( $ids as $id ) {
 			$produto = wc_get_product( $id );
 			if ( $produto && 'publish' === $produto->get_status() ) {
 				return array(
