@@ -150,3 +150,15 @@ function guiaastral_camadas_animadas( $html, $bloco ) {
 	return preg_replace( '/^(\s*<[a-z]+[^>]*>)/i', '$1' . $camadas, $html, 1 );
 }
 add_filter( 'render_block_core/group', 'guiaastral_camadas_animadas', 10, 2 );
+
+/**
+ * O WooCommerce coloca sozinho, ao lado do menu, um ícone de conta (que mostra o avatar)
+ * e um mini carrinho. O tema já tem o botão "N itens", então esses dois saem.
+ *
+ * @param array $blocos Blocos que seriam inseridos.
+ * @return array
+ */
+function guiaastral_sem_blocos_extras_do_woo( $blocos ) {
+	return array_values( array_diff( $blocos, array( 'woocommerce/mini-cart', 'woocommerce/customer-account' ) ) );
+}
+add_filter( 'hooked_block_types', 'guiaastral_sem_blocos_extras_do_woo', 99 );

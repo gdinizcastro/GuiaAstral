@@ -1,5 +1,16 @@
 /* GuiaAstral: movimento das camadas do topo conforme o mouse (efeito parallax). */
 ( function () {
+	// O topo fica parado quando o fim dele chega ao pé da tela; o resto da página passa por cima.
+	function ajustarTopo() {
+		document.querySelectorAll( '.ga-heroi' ).forEach( function ( secao ) {
+			var topo = Math.min( 0, window.innerHeight - secao.offsetHeight );
+			secao.style.setProperty( '--ga-heroi-topo', topo + 'px' );
+		} );
+	}
+	ajustarTopo();
+	window.addEventListener( 'resize', ajustarTopo );
+	window.addEventListener( 'load', ajustarTopo );
+
 	if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
 		return;
 	}
