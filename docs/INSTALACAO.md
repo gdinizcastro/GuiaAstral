@@ -120,7 +120,7 @@ sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaa
    BREVO_ATRIBUTO_NOME=NOME
    BREVO_ATRIBUTO_WHATSAPP=WHATSAPP
    ```
-3. **WordPress:** crie uma página (ex.: "Mapa Astral Grátis", endereço `/mapa-astral-gratis/`),
+3. **WordPress:** crie a página do resultado (ex.: "Seu mapa astral grátis", endereço `/mapa-astral-gratis/resultado/`) com um bloco **Shortcode** `[guiaastral_mapa_gratis_resultado]` e o modelo "Página larga". Depois crie a página do formulário (ex.: "Mapa Astral Grátis", endereço `/mapa-astral-gratis/`),
    adicione um bloco **Shortcode** com `[guiaastral_mapa_gratis]` e publique.
 4. Faça um teste com o seu email: o resumo aparece na página, chega por email e o contato
    aparece na lista da Brevo. Uma cópia de todos os contatos fica no servidor, em

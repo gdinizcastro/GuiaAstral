@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -22,3 +22,4 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * No pedido: ações "Reenviar mapa astral" e "Consultar estado do mapa astral".
 * Em Minha conta > Pedidos: botão "Baixar o mapa astral (PDF)".
 * Mapa grátis: o shortcode [guiaastral_mapa_gratis] mostra um formulário que pede nome, nascimento e email ou WhatsApp, e devolve na hora um resumo (Sol, Lua e Ascendente, com a roda do mapa) e um convite para comprar o mapa completo. O contato vai para a lista da Brevo configurada no servidor (BREVO_LISTA_LEADS), e quem informou email recebe o resumo por email. Limite: 5 mapas grátis por hora por visitante.
+* Página de resultado: crie uma página com o shortcode [guiaastral_mapa_gratis_resultado] (de preferência com o modelo "Página larga"). O formulário passa a levar o visitante para ela, que mostra a roda grande, o resumo e o convite para o mapa completo. Sem essa página, o resultado aparece no lugar do formulário.
