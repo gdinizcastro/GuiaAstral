@@ -1,0 +1,54 @@
+<?php
+/**
+ * Plugin Name:       GuiaAstral – Mapa Astral
+ * Description:       Pede os dados de nascimento na página do produto, envia os pedidos pagos ao serviço de mapas do GuiaAstral e oferece o download do PDF em "Minha conta".
+ * Version:           0.1.0
+ * Requires at least: 6.4
+ * Requires PHP:      8.0
+ * Requires Plugins:  woocommerce
+ * Author:            GuiaAstral
+ * License:           AGPL-3.0-or-later
+ * Text Domain:       guiaastral-mapa
+ *
+ * WC requires at least: 8.0
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'GUIAASTRAL_VERSAO', '0.1.0' );
+define( 'GUIAASTRAL_ARQUIVO', __FILE__ );
+define( 'GUIAASTRAL_URL', plugin_dir_url( __FILE__ ) );
+
+require_once __DIR__ . '/includes/class-guiaastral-config.php';
+require_once __DIR__ . '/includes/class-guiaastral-cliente.php';
+require_once __DIR__ . '/includes/class-guiaastral-formulario.php';
+require_once __DIR__ . '/includes/class-guiaastral-pedidos.php';
+
+// Compatível com a tabela nova de pedidos (HPOS) e com o checkout em blocos.
+add_action(
+	'before_woocommerce_init',
+	function () {
+		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', GUIAASTRAL_ARQUIVO, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', GUIAASTRAL_ARQUIVO, true );
+		}
+	}
+);
+
+add_action(
+	'plugins_loaded',
+	function () {
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			add_action(
+				'admin_notices',
+				function () {
+					echo '<div class="notice notice-error"><p>O plugin <strong>GuiaAstral – Mapa Astral</strong> precisa do WooCommerce ativo.</p></div>';
+				}
+			);
+			return;
+		}
+		GuiaAstral_Config::iniciar();
+		GuiaAstral_Formulario::iniciar();
+		GuiaAstral_Pedidos::iniciar();
+	}
+);

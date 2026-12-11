@@ -1,0 +1,128 @@
+"""Linha de comando para testar o serviço sem o site.
+
+Exemplos:
+  guiaastral cidades "Ribeirão Pre"
+  guiaastral gerar --nome "Maria Silva" --data 1990-05-21 --hora 08:15 --cidade "Belo Horizonte" --saida maria.pdf
+  guiaastral gerar --nome "Teste" --data 1990-05-21 --lat -19.92 --lng -43.94 --fuso America/Sao_Paulo \\
+                   --nome-cidade "Belo Horizonte" --saida teste.pdf
+  guiaastral textos            # mostra quais textos ainda faltam escrever
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+from .calculo import DadosNascimento, calcular_mapa
+from .cidades import Cidade, buscar_cidades
+from .config import Config
+from .email_brevo import enviar_email, html_email_cliente
+from .pdf import gerar_pdf, montar_html
+from .textos import Textos, todas_as_chaves
+
+
+def _cmd_cidades(args, config: Config) -> None:
+    for c in buscar_cidades(args.texto, config.geonames_usuario, args.pais):
+        print(f"{c.geonames_id:>9}  {c.descricao}  ({c.lat:.4f}, {c.lng:.4f}, {c.fuso})")
+
+
+def _cmd_gerar(args, config: Config) -> None:
+    if args.lat is not None:
+        cidade = Cidade(0, args.nome_cidade or "", "", "", args.lat, args.lng, args.fuso)
+    else:
+        encontradas = buscar_cidades(args.cidade, config.geonames_usuario, args.pais)
+        if not encontradas:
+            sys.exit(f"Cidade não encontrada: {args.cidade}")
+        cidade = encontradas[0]
+        print(f"Cidade: {cidade.descricao} ({cidade.fuso})")
+    hora = minuto = None
+    if args.hora:
+        hora, minuto = (int(x) for x in args.hora.split(":"))
+    dados = DadosNascimento(args.nome, date.fromisoformat(args.data), hora, minuto, cidade)
+    mapa = calcular_mapa(dados)
+    textos = Textos(args.textos or config.pasta_textos, mostrar_faltantes=args.mostrar_faltantes)
+    marca = Path(args.marca) if args.marca else config.pasta_marca
+    saida = Path(args.saida)
+    if saida.suffix == ".html":
+        saida.write_text(montar_html(mapa, textos, marca), encoding="utf-8")
+    else:
+        saida.write_bytes(gerar_pdf(mapa, textos, marca))
+    print(f"Arquivo gerado: {saida}")
+    if textos.faltantes:
+        print(f"{len(textos.faltantes)} textos ainda não escritos foram usados neste mapa.")
+
+
+def _cmd_textos(args, config: Config) -> None:
+    pasta = Path(args.textos or config.pasta_textos)
+    chaves = todas_as_chaves()
+    faltando = [c for c in chaves if not (pasta / f"{c}.md").is_file()]
+    print(f"Pasta: {pasta}")
+    print(f"{len(chaves) - len(faltando)} de {len(chaves)} textos escritos.")
+    if args.listar:
+        for c in faltando:
+            print(f"  falta: {c}")
+
+
+def _cmd_teste_email(args, config: Config) -> None:
+    """Gera um mapa de exemplo e envia pela Brevo, para conferir a configuração."""
+    cidade = Cidade(0, "Belo Horizonte, MG, Brasil", "", "", -19.92083, -43.93778, "America/Sao_Paulo")
+    dados = DadosNascimento("Mapa de Teste", date(1990, 5, 21), 8, 15, cidade)
+    pdf = gerar_pdf(calcular_mapa(dados), Textos(config.pasta_textos), config.pasta_marca)
+    msg_id = enviar_email(
+        config.brevo_chave_api,
+        (config.nome_remetente, config.email_remetente),
+        ("Teste", args.para),
+        "Teste do GuiaAstral ✨",
+        html_email_cliente("Teste", dados.nome),
+        anexo=("Mapa Astral - Teste.pdf", pdf),
+    )
+    print(f"Email enviado para {args.para} (id Brevo: {msg_id}). Confira a caixa de entrada e o spam.")
+
+
+def main(argv: list[str] | None = None) -> None:
+    config = Config.do_ambiente()
+    p = argparse.ArgumentParser(prog="guiaastral", description="Ferramentas do serviço GuiaAstral")
+    sub = p.add_subparsers(dest="comando", required=True)
+
+    c = sub.add_parser("cidades", help="buscar cidades no GeoNames")
+    c.add_argument("texto")
+    c.add_argument("--pais", default="", help="código do país, ex.: BR")
+    c.set_defaults(func=_cmd_cidades)
+
+    g = sub.add_parser("gerar", help="gerar um PDF de mapa astral")
+    g.add_argument("--nome", required=True)
+    g.add_argument("--data", required=True, help="AAAA-MM-DD")
+    g.add_argument("--hora", help="HH:MM (deixe de fora se for desconhecida)")
+    g.add_argument("--cidade", help="nome da cidade (busca no GeoNames)")
+    g.add_argument("--pais", default="")
+    g.add_argument("--lat", type=float)
+    g.add_argument("--lng", type=float)
+    g.add_argument("--fuso", help="ex.: America/Sao_Paulo")
+    g.add_argument("--nome-cidade", help="nome da cidade quando usar --lat/--lng")
+    g.add_argument("--textos", help="pasta dos textos de interpretação")
+    g.add_argument("--marca", help="pasta com logo.png")
+    g.add_argument("--mostrar-faltantes", action="store_true", help="marcar no PDF os textos que faltam")
+    g.add_argument("--saida", default="mapa.pdf", help="arquivo .pdf ou .html")
+    g.set_defaults(func=_cmd_gerar)
+
+    t = sub.add_parser("textos", help="ver quantos textos já foram escritos")
+    t.add_argument("--textos", help="pasta dos textos")
+    t.add_argument("--listar", action="store_true", help="listar os que faltam")
+    t.set_defaults(func=_cmd_textos)
+
+    e = sub.add_parser("teste-email", help="enviar um mapa de exemplo por email (testa a Brevo)")
+    e.add_argument("--para", required=True, help="seu email")
+    e.set_defaults(func=_cmd_teste_email)
+
+    args = p.parse_args(argv)
+    if args.comando == "gerar" and args.lat is None and not args.cidade:
+        p.error("informe --cidade, ou --lat, --lng e --fuso")
+    if args.comando == "gerar" and args.lat is not None and (args.lng is None or not args.fuso):
+        p.error("com --lat, informe também --lng e --fuso")
+    args.func(args, config)
+
+
+if __name__ == "__main__":
+    main()

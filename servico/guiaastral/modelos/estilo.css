@@ -1,0 +1,123 @@
+/* Paleta tirada da logo: azul-noite, dourado e creme */
+:root {
+  --noite: #1c2436;
+  --noite-2: #2b3550;
+  --dourado: #c9a35c;
+  --dourado-escuro: #9a7a3c;
+  --creme: #f7f1e6;
+  --tinta: #2a2a33;
+  --cinza: #6d6d78;
+}
+
+@page {
+  size: A4;
+  margin: 22mm 20mm 24mm 20mm;
+  @bottom-center {
+    content: "GuiaAstral · " counter(page);
+    font-family: "Lato", sans-serif;
+    font-size: 8.5pt;
+    color: var(--cinza);
+    letter-spacing: 0.06em;
+  }
+}
+
+@page capa {
+  margin: 0;
+  background: var(--noite);
+  @bottom-center { content: none; }
+}
+
+html { font-family: "Lato", "DejaVu Sans", sans-serif; font-size: 10.5pt; color: var(--tinta); line-height: 1.55; }
+body { margin: 0; }
+
+h1, h2, h3 { font-family: "EB Garamond", "DejaVu Serif", serif; font-weight: 500; }
+
+h2 {
+  font-size: 24pt;
+  color: var(--noite);
+  margin: 0 0 6mm;
+  padding-bottom: 3mm;
+  border-bottom: 1px solid var(--dourado);
+  bookmark-level: 1;
+}
+
+h3 {
+  font-size: 15pt;
+  color: var(--noite-2);
+  margin: 7mm 0 1mm;
+  break-after: avoid;
+}
+
+p { margin: 0 0 3mm; text-align: justify; hyphens: auto; }
+
+.simbolo { font-family: "DejaVu Sans", sans-serif; color: var(--dourado-escuro); }
+
+/* ---------- Capa ---------- */
+.capa {
+  page: capa;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 30mm 22mm 20mm;
+  color: var(--creme);
+  background: radial-gradient(circle at 50% 38%, var(--noite-2) 0%, var(--noite) 65%);
+  text-align: center;
+  position: relative;
+}
+.capa .logo { width: 150mm; margin: 6mm auto 0; display: block; }
+.capa .marca { font-family: "EB Garamond", serif; font-size: 40pt; color: var(--dourado); text-align: center; }
+.capa-titulo { margin-top: 55mm; }
+.capa .sobretitulo {
+  text-transform: uppercase; letter-spacing: 0.35em; font-size: 11pt;
+  color: var(--dourado); text-align: center; margin-bottom: 4mm;
+}
+.capa h1 { font-size: 40pt; margin: 0 0 8mm; color: var(--creme); line-height: 1.15; }
+.capa-dados { font-size: 12pt; color: #d9d2c3; text-align: center; line-height: 1.8; }
+.capa-rodape {
+  position: absolute; bottom: 18mm; left: 0; right: 0;
+  text-align: center; color: var(--dourado); letter-spacing: 0.2em; font-size: 9pt;
+}
+
+/* ---------- Capítulos ---------- */
+.capitulo { break-before: page; }
+.subtitulo { font-style: italic; color: var(--cinza); margin-top: 0; }
+.bloco { break-inside: avoid-page; }
+
+.roda { display: block; width: 112mm; height: 112mm; margin: 0 auto 3mm; }
+.tabela-roda { break-inside: avoid; }
+
+.aviso {
+  background: #fbf5e8; border-left: 3px solid var(--dourado);
+  padding: 3mm 4mm; font-size: 9.5pt;
+}
+
+table.posicoes { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 2mm; }
+.posicoes th {
+  text-align: left; font-weight: 700; color: var(--noite);
+  border-bottom: 1.5px solid var(--dourado); padding: 1.5mm 2mm;
+}
+.posicoes td { padding: 1.1mm 2mm; border-bottom: 0.5px solid #e6e0d4; }
+.posicoes tr.destaque td { font-weight: 700; }
+.rx { font-size: 8pt; color: #a4483a; font-weight: 700; }
+.nota { font-size: 9pt; color: var(--cinza); }
+
+/* ---------- Barras de elementos ---------- */
+.barras { margin: 4mm 0 8mm; }
+.barra { display: flex; align-items: center; margin-bottom: 2.5mm; }
+.barra .rotulo { width: 25mm; font-weight: 700; color: var(--noite); }
+.barra .trilho { flex: 1; height: 4mm; background: #eee8dc; border-radius: 2mm; overflow: hidden; }
+.barra .cheio { display: block; height: 100%; border-radius: 2mm; }
+.barra .pct { width: 14mm; text-align: right; color: var(--cinza); }
+.el-1 { background: #d2774e; }  /* Fogo */
+.el-2 { background: #7d9b62; }  /* Terra */
+.el-3 { background: #8fb3cf; }  /* Ar */
+.el-4 { background: #4f74a6; }  /* Água */
+.mod  { background: var(--dourado); }
+
+/* ---------- Encerramento ---------- */
+.legal { margin-top: 12mm; font-size: 8.5pt; color: var(--cinza); }
+
+/* Marca de texto que ainda não foi escrito (aparece só em modo de teste) */
+.faltando {
+  border: 1px dashed #c4b28a; color: #8a7a55; background: #fcfaf4;
+  padding: 3mm 4mm; font-size: 9pt;
+}

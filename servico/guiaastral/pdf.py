@@ -1,0 +1,64 @@
+"""Monta o PDF a partir do modelo HTML (pasta modelos/) com o WeasyPrint."""
+
+from __future__ import annotations
+
+import base64
+import re
+from datetime import date
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from weasyprint import HTML
+
+from .calculo import Mapa
+from .textos import Textos, chave_planeta_casa
+
+PASTA_MODELOS = Path(__file__).parent / "modelos"
+
+_ambiente = Environment(
+    loader=FileSystemLoader(PASTA_MODELOS),
+    autoescape=select_autoescape(["html"]),
+)
+
+
+_DEFINICAO = re.compile(r"(--[\w-]+)\s*:\s*([^;]+);")
+_USO = re.compile(r"var\((--[\w-]+)(?:\s*,\s*([^()]*))?\)")
+
+
+def resolver_variaveis_css(svg: str) -> str:
+    """Troca var(--cor) pelos valores reais.
+
+    A roda da Kerykeion usa variáveis CSS, que o WeasyPrint não entende dentro de
+    imagens SVG. Sem isso a roda sai em branco no PDF.
+    """
+    valores = {nome: valor.strip() for nome, valor in _DEFINICAO.findall(svg)}
+
+    def trocar(m: re.Match, profundidade: int = 0) -> str:
+        valor = valores.get(m.group(1), m.group(2) or "none")
+        if profundidade < 10 and "var(" in valor:
+            valor = _USO.sub(lambda m2: trocar(m2, profundidade + 1), valor)
+        return valor
+
+    return _USO.sub(trocar, svg)
+
+
+def _data_uri(conteudo: bytes, tipo: str) -> str:
+    return f"data:{tipo};base64,{base64.b64encode(conteudo).decode()}"
+
+
+def montar_html(mapa: Mapa, textos: Textos, pasta_marca: Path) -> str:
+    logo = Path(pasta_marca) / "logo.png"
+    return _ambiente.get_template("mapa.html").render(
+        mapa=mapa,
+        d=mapa.dados,
+        texto=textos,
+        chave_planeta_casa=chave_planeta_casa,
+        roda=_data_uri(resolver_variaveis_css(mapa.roda_svg).encode("utf-8"), "image/svg+xml"),
+        logo=_data_uri(logo.read_bytes(), "image/png") if logo.is_file() else None,
+        gerado_em=date.today().strftime("%d/%m/%Y"),
+    )
+
+
+def gerar_pdf(mapa: Mapa, textos: Textos, pasta_marca: Path) -> bytes:
+    html = montar_html(mapa, textos, pasta_marca)
+    return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()

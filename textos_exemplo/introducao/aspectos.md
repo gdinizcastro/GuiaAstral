@@ -1,0 +1,1 @@
+Os planetas também "conversam" entre si, de acordo com a distância entre eles no céu. Essas conversas se chamam aspectos. Alguns são harmoniosos, como o trígono e o sextil, e mostram talentos que fluem fácil. Outros são desafiadores, como a quadratura e a oposição, e mostram tensões que, bem trabalhadas, viram motores de crescimento.

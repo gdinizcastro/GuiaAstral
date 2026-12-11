@@ -1,0 +1,20 @@
+.guiaastral-form { border: 1px solid #e3dccd; border-radius: 8px; padding: 1em 1.2em 0.4em; margin: 0 0 1.2em; }
+.guiaastral-form legend { font-weight: 700; padding: 0 0.4em; }
+.guiaastral-form .ga-campo { margin: 0 0 0.9em; position: relative; }
+.guiaastral-form label { display: block; font-weight: 600; margin-bottom: 0.25em; }
+.guiaastral-form .ga-opcao label { font-weight: 400; display: flex; gap: 0.5em; align-items: flex-start; }
+.guiaastral-form input[type="text"],
+.guiaastral-form input[type="date"],
+.guiaastral-form input[type="time"] { width: 100%; box-sizing: border-box; }
+.guiaastral-form .ga-linha { display: flex; gap: 1em; flex-wrap: wrap; }
+.guiaastral-form .ga-linha .ga-campo { flex: 1 1 10em; }
+.guiaastral-form .ga-ajuda { display: block; font-size: 0.9em; color: #8a6d2f; margin-top: 0.3em; }
+.ga-sugestoes {
+  position: absolute; z-index: 50; left: 0; right: 0; top: 100%;
+  margin: 2px 0 0; padding: 0; list-style: none; background: #fff;
+  border: 1px solid #d8d0bf; border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  max-height: 16em; overflow-y: auto;
+}
+.ga-sugestoes li { padding: 0.55em 0.8em; cursor: pointer; }
+.ga-sugestoes li[aria-selected="true"], .ga-sugestoes li[role="option"]:hover { background: #f6efe0; }
+.ga-sugestoes .ga-mensagem { color: #777; cursor: default; }

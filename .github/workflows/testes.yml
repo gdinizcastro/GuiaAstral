@@ -1,0 +1,34 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bibliotecas do sistema para o WeasyPrint
+        run: sudo apt-get update -q && sudo apt-get install -y -q libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+      - name: Instalar
+        run: pip install -e "servico[dev]"
+      - name: Testar
+        run: cd servico && pytest -q
+
+  plugin-wordpress:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar sintaxe PHP
+        run: find wordpress -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Montar o zip do plugin
+        run: cd wordpress && zip -qr guiaastral-mapa.zip guiaastral-mapa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guiaastral-mapa
+          path: wordpress/guiaastral-mapa.zip

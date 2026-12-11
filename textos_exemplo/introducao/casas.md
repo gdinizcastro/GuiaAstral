@@ -1,0 +1,1 @@
+O céu do seu nascimento é dividido em doze casas, como fatias de uma pizza. Cada casa é uma área da vida: a casa 1 é você, a 2 é dinheiro e valores, a 7 são as parcerias, a 10 é a carreira, e assim por diante. Um planeta numa casa mostra onde aquela energia aparece com mais força.

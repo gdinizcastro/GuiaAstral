@@ -1,0 +1,56 @@
+"""Configuração lida de variáveis de ambiente.
+
+No servidor, essas variáveis ficam no arquivo /etc/guiaastral/guiaastral.env
+(veja deploy/guiaastral.env.exemplo). Nunca coloque senhas ou chaves no código.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def _texto(nome: str, padrao: str = "") -> str:
+    return os.environ.get(nome, padrao).strip()
+
+
+@dataclass(frozen=True)
+class Config:
+    # GeoNames (busca de cidades)
+    geonames_usuario: str
+    # Brevo (envio de email)
+    brevo_chave_api: str
+    email_remetente: str
+    nome_remetente: str
+    email_admin: str
+    # Segredo compartilhado com o plugin do WordPress (assinatura dos pedidos)
+    segredo_webhook: str
+    # Pastas
+    pasta_dados: Path
+    pasta_textos: Path
+    pasta_marca: Path
+    # Sites que podem chamar a busca de cidades pelo navegador
+    origens_permitidas: tuple[str, ...]
+
+    @classmethod
+    def do_ambiente(cls) -> "Config":
+        base = Path(__file__).resolve().parent.parent.parent
+        return cls(
+            geonames_usuario=_texto("GEONAMES_USUARIO"),
+            brevo_chave_api=_texto("BREVO_CHAVE_API"),
+            email_remetente=_texto("EMAIL_REMETENTE", "contato@guiaastral.shop"),
+            nome_remetente=_texto("NOME_REMETENTE", "GuiaAstral"),
+            email_admin=_texto("EMAIL_ADMIN"),
+            segredo_webhook=_texto("SEGREDO_WEBHOOK"),
+            pasta_dados=Path(_texto("PASTA_DADOS", str(base / "dados"))),
+            pasta_textos=Path(_texto("PASTA_TEXTOS", str(base / "textos_exemplo"))),
+            pasta_marca=Path(_texto("PASTA_MARCA", str(base / "marca"))),
+            origens_permitidas=tuple(
+                o.strip()
+                for o in _texto(
+                    "ORIGENS_PERMITIDAS", "https://guiaastral.shop,https://www.guiaastral.shop"
+                ).split(",")
+                if o.strip()
+            ),
+        )

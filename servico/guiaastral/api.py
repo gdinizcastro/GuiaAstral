@@ -1,0 +1,145 @@
+"""API HTTP do serviço de mapas (FastAPI).
+
+Rotas:
+  GET  /saude              -> verifica se o serviço está no ar
+  GET  /cidades?q=...      -> sugestões de cidades para o formulário do site
+  POST /pedidos            -> o WordPress avisa que um pedido foi pago (assinado)
+  GET  /pedidos/{id}       -> estado de um pedido (assinado)
+  GET  /pedidos/{id}/pdf   -> o PDF gerado, para o download em "Minha conta" (assinado)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import logging
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, EmailStr, Field, ValidationError
+
+from . import __version__
+from .cidades import ErroCidade, buscar_cidades
+from .config import Config
+from .pedidos import Fila
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("guiaastral.api")
+
+TOLERANCIA_SEGUNDOS = 300
+
+config = Config.do_ambiente()
+fila = Fila(config)
+
+
+@asynccontextmanager
+async def ciclo_de_vida(app: FastAPI):
+    fila.iniciar()
+    yield
+    fila.parar()
+
+
+app = FastAPI(title="GuiaAstral", version=__version__, lifespan=ciclo_de_vida, docs_url=None, redoc_url=None)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(config.origens_permitidas),
+    allow_methods=["GET"],
+    allow_headers=[],
+)
+
+
+def assinatura(segredo: str, carimbo: str, corpo: bytes) -> str:
+    """HMAC-SHA256 de "<carimbo>.<corpo>" em hexadecimal. O plugin do WordPress faz o mesmo."""
+    mensagem = carimbo.encode() + b"." + corpo
+    return hmac.new(segredo.encode(), mensagem, hashlib.sha256).hexdigest()
+
+
+async def verificar_assinatura(request: Request) -> bytes:
+    if not config.segredo_webhook:
+        raise HTTPException(503, "SEGREDO_WEBHOOK não configurado no servidor")
+    carimbo = request.headers.get("X-GuiaAstral-Carimbo", "")
+    recebida = request.headers.get("X-GuiaAstral-Assinatura", "")
+    if not carimbo.isdigit() or abs(time.time() - int(carimbo)) > TOLERANCIA_SEGUNDOS:
+        raise HTTPException(401, "carimbo de tempo ausente ou expirado")
+    corpo = await request.body()
+    esperada = assinatura(config.segredo_webhook, carimbo, corpo)
+    if not hmac.compare_digest(esperada, recebida):
+        raise HTTPException(401, "assinatura inválida")
+    return corpo
+
+
+class CidadeEntrada(BaseModel):
+    geonames_id: int | None = None
+    nome: str | None = None
+    estado: str = ""
+    pais: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    fuso: str | None = None
+
+
+class PedidoEntrada(BaseModel):
+    pedido_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    nome: str = Field(min_length=1, max_length=120)
+    email: EmailStr
+    # Quem recebe o email (o comprador), quando o mapa é de outra pessoa
+    nome_destinatario: str | None = Field(default=None, max_length=120)
+    data_nascimento: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    hora_nascimento: str | None = Field(default=None, pattern=r"^\d{1,2}:\d{2}$")
+    cidade: CidadeEntrada
+    reenviar: bool = False
+
+
+@app.get("/saude")
+def saude():
+    return {"ok": True, "versao": __version__}
+
+
+@app.get("/cidades")
+def cidades(q: str = Query(min_length=2, max_length=80), pais: str = Query(default="", max_length=2)):
+    try:
+        resultado = buscar_cidades(q, config.geonames_usuario, pais.upper())
+    except ErroCidade as e:
+        log.warning("busca de cidade falhou: %s", e)
+        raise HTTPException(502, "busca de cidades indisponível no momento")
+    return [c.como_dict() for c in resultado]
+
+
+@app.post("/pedidos", status_code=202)
+async def novo_pedido(request: Request):
+    corpo = await verificar_assinatura(request)
+    try:
+        pedido = PedidoEntrada.model_validate_json(corpo)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+    dados = pedido.model_dump(exclude={"reenviar", "pedido_id"})
+    estado = fila.adicionar(pedido.pedido_id, dados, reenviar=pedido.reenviar)
+    return {"pedido_id": pedido.pedido_id, "estado": estado}
+
+
+@app.get("/pedidos/{pedido_id}")
+async def estado_pedido(pedido_id: str, request: Request):
+    await verificar_assinatura(request)
+    pedido = fila.obter(pedido_id)
+    if not pedido:
+        raise HTTPException(404, "pedido não encontrado")
+    return {
+        "pedido_id": pedido.id,
+        "estado": pedido.estado,
+        "tentativas": pedido.tentativas,
+        "erro": pedido.erro,
+        "atualizado_em": pedido.atualizado_em,
+    }
+
+
+@app.get("/pedidos/{pedido_id}/pdf")
+async def pdf_pedido(pedido_id: str, request: Request):
+    await verificar_assinatura(request)
+    pedido = fila.obter(pedido_id)
+    arquivo = fila.pasta_pdfs / f"{pedido_id}.pdf"
+    if not pedido or pedido.estado != "enviado" or not arquivo.is_file():
+        raise HTTPException(404, "PDF não disponível")
+    return FileResponse(arquivo, media_type="application/pdf", filename="Mapa Astral.pdf")
