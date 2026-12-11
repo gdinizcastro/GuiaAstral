@@ -18,6 +18,7 @@ from pathlib import Path
 from .calculo import DadosNascimento, calcular_mapa
 from .cidades import Cidade, buscar_cidades
 from .config import Config
+from .email_brevo import enviar_email, html_email_cliente
 from .pdf import gerar_pdf, montar_html
 from .textos import Textos, todas_as_chaves
 
@@ -64,6 +65,22 @@ def _cmd_textos(args, config: Config) -> None:
             print(f"  falta: {c}")
 
 
+def _cmd_teste_email(args, config: Config) -> None:
+    """Gera um mapa de exemplo e envia pela Brevo, para conferir a configuração."""
+    cidade = Cidade(0, "Belo Horizonte, MG, Brasil", "", "", -19.92083, -43.93778, "America/Sao_Paulo")
+    dados = DadosNascimento("Mapa de Teste", date(1990, 5, 21), 8, 15, cidade)
+    pdf = gerar_pdf(calcular_mapa(dados), Textos(config.pasta_textos), config.pasta_marca)
+    msg_id = enviar_email(
+        config.brevo_chave_api,
+        (config.nome_remetente, config.email_remetente),
+        ("Teste", args.para),
+        "Teste do GuiaAstral ✨",
+        html_email_cliente("Teste", dados.nome),
+        anexo=("Mapa Astral - Teste.pdf", pdf),
+    )
+    print(f"Email enviado para {args.para} (id Brevo: {msg_id}). Confira a caixa de entrada e o spam.")
+
+
 def main(argv: list[str] | None = None) -> None:
     config = Config.do_ambiente()
     p = argparse.ArgumentParser(prog="guiaastral", description="Ferramentas do serviço GuiaAstral")
@@ -94,6 +111,10 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--textos", help="pasta dos textos")
     t.add_argument("--listar", action="store_true", help="listar os que faltam")
     t.set_defaults(func=_cmd_textos)
+
+    e = sub.add_parser("teste-email", help="enviar um mapa de exemplo por email (testa a Brevo)")
+    e.add_argument("--para", required=True, help="seu email")
+    e.set_defaults(func=_cmd_teste_email)
 
     args = p.parse_args(argv)
     if args.comando == "gerar" and args.lat is None and not args.cidade:
