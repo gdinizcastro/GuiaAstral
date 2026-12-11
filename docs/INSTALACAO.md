@@ -105,6 +105,31 @@ sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaa
 5. Faça uma compra de teste (dá para usar um cupom de 100% ou o modo de teste do Mercado Pago)
    e confira se o PDF chega no seu email.
 
+## 8. Mapa grátis (captura de email e WhatsApp)
+
+1. **Brevo:** em **Contatos > Listas**, crie a lista `Mapa grátis` e anote o número (ID) dela.
+   Em **Contatos > Configurações > Atributos de contato**, veja como se chama o atributo do
+   primeiro nome (`NOME` ou `FIRSTNAME`) e se existe `WHATSAPP`. Se não existir, crie um atributo
+   de texto chamado `WHATSAPP`.
+2. **Servidor** (rode no SSH, conectado ao servidor): abra a configuração com
+   `nano /etc/guiaastral/guiaastral.env`, acrescente no fim as linhas abaixo (troque o 0 pelo ID
+   da lista), salve com Ctrl+O, Enter, Ctrl+X e reinicie com `systemctl restart guiaastral`.
+
+   ```
+   BREVO_LISTA_LEADS=0
+   BREVO_ATRIBUTO_NOME=NOME
+   BREVO_ATRIBUTO_WHATSAPP=WHATSAPP
+   ```
+3. **WordPress:** crie uma página (ex.: "Mapa Astral Grátis", endereço `/mapa-astral-gratis/`),
+   adicione um bloco **Shortcode** com `[guiaastral_mapa_gratis]` e publique.
+4. Faça um teste com o seu email: o resumo aparece na página, chega por email e o contato
+   aparece na lista da Brevo. Uma cópia de todos os contatos fica no servidor, em
+   `/var/lib/guiaastral/dados/leads.jsonl`.
+
+O resumo usa o primeiro parágrafo dos textos completos (Sol, Lua e Ascendente). Para escrever um
+resumo próprio, crie o arquivo em `textos/resumo/` com o mesmo caminho, por exemplo
+`textos/resumo/planeta-signo/sol-aries.md`.
+
 ## Atualizar depois de uma mudança no GitHub
 
 ```

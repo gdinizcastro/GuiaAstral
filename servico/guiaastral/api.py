@@ -6,6 +6,7 @@ Rotas:
   POST /pedidos            -> o WordPress avisa que um pedido foi pago (assinado)
   GET  /pedidos/{id}       -> estado de um pedido (assinado)
   GET  /pedidos/{id}/pdf   -> o PDF gerado, para o download em "Minha conta" (assinado)
+  POST /gratis             -> resumo do mapa grátis + registro do contato (assinado)
 """
 
 from __future__ import annotations
@@ -15,16 +16,21 @@ import hmac
 import logging
 import time
 from contextlib import asynccontextmanager
+from datetime import date
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr, Field, ValidationError
+from pydantic import BaseModel, EmailStr, Field, ValidationError, model_validator
 
 from . import __version__
-from .cidades import ErroCidade, buscar_cidades
+from .calculo import DadosNascimento, ErroDados, calcular_mapa
+from .cidades import ErroCidade, buscar_cidades, cidade_por_id
 from .config import Config
+from .gratis import Limite, processar_lead, resumo_gratis
 from .pedidos import Fila
+from .textos import Textos
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("guiaastral.api")
@@ -33,6 +39,7 @@ TOLERANCIA_SEGUNDOS = 300
 
 config = Config.do_ambiente()
 fila = Fila(config)
+limite_gratis = Limite(config.limite_gratis_hora)
 
 
 @asynccontextmanager
@@ -93,6 +100,26 @@ class PedidoEntrada(BaseModel):
     reenviar: bool = False
 
 
+class GratisEntrada(BaseModel):
+    nome: str = Field(min_length=1, max_length=80)
+    data_nascimento: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    hora_nascimento: str | None = Field(default=None, pattern=r"^\d{1,2}:\d{2}$")
+    geonames_id: int = Field(gt=0)
+    email: EmailStr | None = None
+    # Só dígitos, com código do país (ex.: 5511999998888)
+    whatsapp: str | None = Field(default=None, pattern=r"^\d{10,15}$")
+    consentimento: bool
+    url_oferta: str | None = Field(default=None, max_length=300, pattern=r"^https://")
+
+    @model_validator(mode="after")
+    def contato_e_consentimento(self):
+        if not self.email and not self.whatsapp:
+            raise ValueError("informe email ou WhatsApp")
+        if not self.consentimento:
+            raise ValueError("é preciso aceitar receber o resultado e as novidades")
+        return self
+
+
 @app.get("/saude")
 def saude():
     return {"ok": True, "versao": __version__}
@@ -143,3 +170,40 @@ async def pdf_pedido(pedido_id: str, request: Request):
     if not pedido or pedido.estado != "enviado" or not arquivo.is_file():
         raise HTTPException(404, "PDF não disponível")
     return FileResponse(arquivo, media_type="application/pdf", filename="Mapa Astral.pdf")
+
+
+@app.post("/gratis")
+async def mapa_gratis(request: Request, tarefas: BackgroundTasks):
+    corpo = await verificar_assinatura(request)
+    try:
+        entrada = GratisEntrada.model_validate_json(corpo)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+    if not limite_gratis.permitir():
+        raise HTTPException(429, "muitos mapas grátis na última hora; tente mais tarde")
+
+    def calcular():
+        cidade = cidade_por_id(entrada.geonames_id, config.geonames_usuario)
+        hora = minuto = None
+        if entrada.hora_nascimento:
+            hora, minuto = (int(x) for x in entrada.hora_nascimento.split(":"))
+        dados = DadosNascimento(entrada.nome.strip(), date.fromisoformat(entrada.data_nascimento), hora, minuto, cidade)
+        return resumo_gratis(calcular_mapa(dados), Textos(config.pasta_textos))
+
+    try:
+        resumo = await run_in_threadpool(calcular)
+    except ErroCidade as e:
+        log.warning("mapa grátis: cidade falhou: %s", e)
+        raise HTTPException(502, "busca de cidades indisponível no momento")
+    except (ErroDados, ValueError) as e:
+        raise HTTPException(422, str(e))
+
+    lead = {
+        "nome": entrada.nome.strip(),
+        "email": entrada.email,
+        "whatsapp": entrada.whatsapp,
+        "consentimento": True,
+        "origem": "mapa-gratis",
+    }
+    tarefas.add_task(processar_lead, config, lead, resumo, entrada.url_oferta)
+    return resumo
