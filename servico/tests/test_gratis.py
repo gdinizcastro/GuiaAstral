@@ -79,9 +79,33 @@ def test_resumo_usa_pasta_resumo(tmp_path):
 
 def test_contato_brevo_sem_email(tmp_path):
     config = Config.do_ambiente()
-    corpo = gratis._corpo_contato(config, {"nome": "Ana", "whatsapp": "5581999998888"}, True)
+    lead = {"nome": "Ana Souza", "whatsapp": "5581999998888"}
+    tentativas = gratis.tentativas_de_atributos(config, lead)
+    assert tentativas[0] == {"NOME": "Ana", "WHATSAPP": "+5581999998888"}
+    assert {"FIRSTNAME": "Ana", "SMS": "+5581999998888"} in tentativas
+    assert tentativas[-1] == {}
+    corpo = gratis._corpo_contato(config, lead, tentativas[0])
     assert corpo["ext_id"] == "whatsapp-5581999998888"
     assert corpo["attributes"]["WHATSAPP"] == "+5581999998888"
+
+
+def test_brevo_tenta_outro_atributo_de_telefone(monkeypatch):
+    config = Config.do_ambiente()
+    config = config.__class__(**{**config.__dict__, "brevo_chave_api": "x", "brevo_lista_leads": 7})
+    enviados = []
+
+    class Resposta:
+        def __init__(self, codigo):
+            self.status_code, self.text = codigo, "erro"
+
+    def post(url, json, headers, timeout):
+        enviados.append(json.get("attributes", {}))
+        return Resposta(400 if "WHATSAPP" in json.get("attributes", {}) else 201)
+
+    monkeypatch.setattr(gratis.httpx, "post", post)
+    lead = {"nome": "Ana", "email": "ana@example.com", "whatsapp": "5581999998888"}
+    assert gratis.enviar_lead_brevo(config, lead)
+    assert enviados[-1] == {"NOME": "Ana", "SMS": "+5581999998888"}
 
 
 def test_limite():
