@@ -17,6 +17,9 @@ página do produto.
 [guiaastral_carrinho] botão do carrinho com "N itens".
 O formulário do mapa grátis vem do plugin GuiaAstral – Mapa Astral:
 [guiaastral_mapa_gratis].
+As energias do dia (reflexão, cores, número da sorte e fase da Lua) vêm do mesmo plugin
+(versão 0.4.0 ou mais nova): [guiaastral_energias]. O menu "Horóscopo do Dia" leva a /horoscopo/,
+página que o plugin cria sozinho com os 12 signos.
 
 == Créditos ==
 Fontes Cormorant Garamond e Nunito Sans: SIL Open Font License 1.1.

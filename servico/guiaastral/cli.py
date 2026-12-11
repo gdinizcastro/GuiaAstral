@@ -6,6 +6,7 @@ Exemplos:
   guiaastral gerar --nome "Teste" --data 1990-05-21 --lat -19.92 --lng -43.94 --fuso America/Sao_Paulo \\
                    --nome-cidade "Belo Horizonte" --saida teste.pdf
   guiaastral textos            # mostra quais textos ainda faltam escrever
+  guiaastral diario --signo leao   # horóscopo e energias de hoje, no terminal
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from pathlib import Path
 from .calculo import DadosNascimento, calcular_mapa
 from .cidades import Cidade, buscar_cidades
 from .config import Config
+from .diario import hoje, montar_diario
 from .email_brevo import enviar_email, html_email_cliente
 from .pdf import gerar_pdf, montar_html
 from .textos import Textos, todas_as_chaves
@@ -81,6 +83,33 @@ def _cmd_teste_email(args, config: Config) -> None:
     print(f"Email enviado para {args.para} (id Brevo: {msg_id}). Confira a caixa de entrada e o spam.")
 
 
+def _cmd_diario(args, config: Config) -> None:
+    dia = date.fromisoformat(args.data) if args.data else hoje()
+    r = montar_diario(dia, Path(args.textos or config.pasta_textos))
+    lua = r["lua"]
+    print(f"{r['dia_semana'].capitalize()}, {r['data_extenso']}")
+    print(f"Lua em {lua['signo']} · {lua['fase']} ({lua['iluminacao']}% iluminada)")
+    if lua["fase_exata"]:
+        print(f"  {lua['fase_exata']['nome']} às {lua['fase_exata']['hora']}")
+    if lua["ingresso"]:
+        print(f"  A Lua passa de {lua['ingresso']['de']} para {lua['ingresso']['para']} às {lua['ingresso']['hora']}")
+    print(f"Dica da fase: {lua['dica']}")
+    print(f"Reflexão: {r['reflexao']}")
+    print(f"Número da sorte: {r['numero']['numero']} · {r['numero']['texto']}")
+    for rotulo, cor in (("Cor da semana", r["cor_semana"]), ("Cor do mês", r["cor_mes"])):
+        print(f"{rotulo}: {cor['nome']} {cor['hex']} · {cor['texto']}")
+    for s in r["signos"]:
+        if args.signo and s["chave"] != args.signo:
+            continue
+        print(f"\n== {s['nome']} (Lua na casa {s['casa_lua']}: {s['tema_dia']}) · número {s['numero_sorte']} · cor {s['cor']}")
+        for campo in ("geral", "amor", "trabalho", "conselho"):
+            print(f"  {campo}: {s[campo]}")
+        for d in s["destaques"]:
+            print(f"  destaque: {d}")
+    if r["textos_faltando"]:
+        print(f"\nTextos que faltam na pasta: {', '.join(r['textos_faltando'])}")
+
+
 def main(argv: list[str] | None = None) -> None:
     config = Config.do_ambiente()
     p = argparse.ArgumentParser(prog="guiaastral", description="Ferramentas do serviço GuiaAstral")
@@ -115,6 +144,12 @@ def main(argv: list[str] | None = None) -> None:
     e = sub.add_parser("teste-email", help="enviar um mapa de exemplo por email (testa a Brevo)")
     e.add_argument("--para", required=True, help="seu email")
     e.set_defaults(func=_cmd_teste_email)
+
+    d = sub.add_parser("diario", help="ver o horóscopo e as energias de um dia")
+    d.add_argument("--data", help="AAAA-MM-DD (padrão: hoje, horário de Brasília)")
+    d.add_argument("--signo", help="ex.: leao (padrão: todos)")
+    d.add_argument("--textos", help="pasta dos textos")
+    d.set_defaults(func=_cmd_diario)
 
     args = p.parse_args(argv)
     if args.comando == "gerar" and args.lat is None and not args.cidade:

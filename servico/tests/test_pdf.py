@@ -29,7 +29,7 @@ def test_resolver_variaveis_css():
 def test_lista_de_chaves_bate_com_exemplos():
     chaves = set(todas_as_chaves())
     for arquivo in EXEMPLOS.rglob("*.md"):
-        if arquivo.name == "LEIA-ME.md":
-            continue
+        if arquivo.name == "LEIA-ME.md" or arquivo.relative_to(EXEMPLOS).parts[0] == "diario":
+            continue  # diario/ são os bancos do horóscopo, não textos do PDF
         chave = arquivo.relative_to(EXEMPLOS).with_suffix("").as_posix()
         assert chave in chaves, chave

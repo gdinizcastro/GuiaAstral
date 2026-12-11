@@ -22,3 +22,26 @@ capricornio, aquario, peixes. Aspectos: conjuncao, oposicao, trigono, quadratura
 (o planeta que vem antes nessa lista de planetas vem primeiro no nome).
 
 Para ver a lista completa do que falta: `guiaastral textos --listar`.
+
+## Horóscopo e energias do dia (`diario/`)
+
+Os bancos de frases do horóscopo e das energias do dia ficam em `PASTA_TEXTOS/diario/`.
+Cada arquivo traz **várias versões** de uma frase, **uma por parágrafo** (linha em branco
+entre elas). O serviço escolhe uma versão por dia, em rodízio. Para acrescentar variedade,
+basta escrever mais parágrafos no arquivo.
+
+| Arquivo | Quando aparece |
+|---|---|
+| `diario/horoscopo/geral/casa-01.md` … `casa-12.md` | Panorama do dia: casa (contada a partir do signo) onde está a Lua |
+| `diario/horoscopo/amor/casa-NN.md` | Amor: casa onde está Vênus |
+| `diario/horoscopo/trabalho/casa-NN.md` | Trabalho: casa onde está Marte |
+| `diario/horoscopo/conselho/nova.md` (`crescente`, `cheia`, `minguante`) | Conselho do dia, pela fase da Lua |
+| `diario/horoscopo/destaque/temporada.md` | Quando o Sol está no signo |
+| `diario/horoscopo/destaque/mercurio-retrogrado.md` | Quando Mercúrio está retrógrado |
+| `diario/horoscopo/destaque/lua-nova.md`, `lua-cheia.md` | No dia exato da Lua Nova ou Cheia |
+| `diario/energias/reflexoes.md` | Reflexão do dia: o parágrafo N é o do dia N do ano |
+| `diario/energias/fase/nova.md` (…) | Dica da fase da Lua |
+| `diario/energias/numero/1.md` … `9.md`, `11.md`, `22.md` | Número da sorte do dia |
+| `diario/energias/cor/numero-1.md` … `numero-9.md` e `elemento-fogo.md` (`terra`, `ar`, `agua`) | Texto da cor da semana e do mês |
+
+Para conferir o resultado de um dia no servidor: `guiaastral diario --data 2026-12-25 --signo leao`.

@@ -121,7 +121,12 @@ add_filter( 'excerpt_length', 'guiaastral_tamanho_resumo' );
  * @return string
  */
 function guiaastral_shortcode_em_padroes( $conteudo ) {
-	return do_shortcode( $conteudo );
+	// Sem o plugin guiaastral-mapa ativo, esconde os shortcodes dele em vez de mostrar o texto cru.
+	if ( false !== strpos( $conteudo, '[guiaastral_' ) && ! shortcode_exists( 'guiaastral_energias' ) ) {
+		$conteudo = preg_replace( '/\[\/?guiaastral_[^\]]*\]/', '', $conteudo );
+	}
+	// O bloco Shortcode envolve o texto em <p>; tira o <p> em volta do shortcode sozinho na linha.
+	return do_shortcode( shortcode_unautop( $conteudo ) );
 }
 add_filter( 'render_block_core/shortcode', 'guiaastral_shortcode_em_padroes' );
 
