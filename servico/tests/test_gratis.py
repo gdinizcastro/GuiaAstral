@@ -112,3 +112,20 @@ def test_limite():
     limite = gratis.Limite(2)
     assert limite.permitir() and limite.permitir()
     assert not limite.permitir()
+
+
+def test_email_com_roda_e_logo(monkeypatch, tmp_path):
+    monkeypatch.setattr(api, "cidade_por_id", lambda geo_id, usuario: RECIFE)
+    from guiaastral.calculo import DadosNascimento, calcular_mapa
+    from datetime import date
+
+    mapa = calcular_mapa(DadosNascimento("Ana", date(1990, 5, 21), 8, 15, RECIFE))
+    resumo = gratis.resumo_gratis(mapa, Textos(tmp_path))
+    png = gratis.roda_png(resumo)
+    assert png.startswith(b"\x89PNG")
+    nome = gratis.salvar_imagem(api.config, png)
+    r = cliente.get(f"/imagens/{nome}")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+    assert cliente.get("/imagens/..%2Fpedidos.sqlite3").status_code == 404
+    html = gratis.html_email_resumo(resumo, None, "https://x/imagens/a.png", "https://x/marca/logo.png")
+    assert 'src="https://x/imagens/a.png"' in html and 'src="https://x/marca/logo.png"' in html

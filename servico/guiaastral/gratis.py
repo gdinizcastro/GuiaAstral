@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import secrets
 import threading
 import time
 from collections import deque
@@ -19,6 +20,7 @@ from datetime import datetime, timezone
 from html import escape
 
 import httpx
+import resvg_py
 
 from .calculo import Mapa
 from .config import Config
@@ -29,6 +31,42 @@ from .textos import Textos
 log = logging.getLogger("guiaastral.gratis")
 
 URL_CONTATOS_BREVO = "https://api.brevo.com/v3/contacts"
+DIAS_IMAGENS = 30  # a imagem da roda usada no email fica no servidor por 30 dias
+
+
+# ---------- Imagens para o email ----------
+# Muitos programas de email (Gmail, Outlook) não mostram SVG nem imagens embutidas no
+# texto. Por isso a roda vira PNG e fica no servidor, num endereço difícil de adivinhar.
+
+def roda_png(resumo: dict, largura: int = 640) -> bytes:
+    svg = base64.b64decode(resumo["roda"].split(",", 1)[1]).decode("utf-8")
+    return bytes(resvg_py.svg_to_bytes(svg_string=svg, width=largura, background="white"))
+
+
+def pasta_imagens(config: Config):
+    return config.pasta_dados / "imagens"
+
+
+def salvar_imagem(config: Config, png: bytes) -> str:
+    """Guarda o PNG e devolve o nome do arquivo (aleatório)."""
+    pasta = pasta_imagens(config)
+    pasta.mkdir(parents=True, exist_ok=True)
+    nome = f"{secrets.token_urlsafe(18)}.png"
+    (pasta / nome).write_bytes(png)
+    return nome
+
+
+def limpar_imagens_antigas(config: Config) -> int:
+    pasta = pasta_imagens(config)
+    if not pasta.is_dir():
+        return 0
+    limite = time.time() - DIAS_IMAGENS * 86400
+    apagadas = 0
+    for arquivo in pasta.glob("*.png"):
+        if arquivo.stat().st_mtime < limite:
+            arquivo.unlink(missing_ok=True)
+            apagadas += 1
+    return apagadas
 
 
 # ---------- Resumo ----------
@@ -178,8 +216,22 @@ def enviar_lead_brevo(config: Config, lead: dict) -> bool:
     return False
 
 
-def html_email_resumo(resumo: dict, url_oferta: str | None) -> str:
+def html_email_resumo(
+    resumo: dict, url_oferta: str | None, url_roda: str | None = None, url_logo: str | None = None
+) -> str:
     primeiro_nome = escape(resumo["nome"].split()[0]) if resumo["nome"].split() else ""
+    logo = ""
+    if url_logo:
+        logo = (
+            f'<p style="text-align:center;margin:0 0 18px;"><img src="{escape(url_logo, quote=True)}" '
+            'alt="GuiaAstral" width="180" style="width:180px;max-width:60%;height:auto;border:0;"></p>'
+        )
+    roda = ""
+    if url_roda:
+        roda = (
+            f'<p style="text-align:center;margin:18px 0;"><img src="{escape(url_roda, quote=True)}" '
+            'alt="A roda do seu mapa astral" width="480" style="width:480px;max-width:100%;height:auto;border:0;"></p>'
+        )
     blocos = "".join(
         f'<h3 style="margin:18px 0 4px;color:#3b2a6b;">{escape(i["simbolo"])} {escape(i["titulo"])}</h3>'
         f'<p style="margin:0 0 4px;font-size:13px;color:#8a6d2f;">{escape(i["subtitulo"])}</p>'
@@ -190,15 +242,17 @@ def html_email_resumo(resumo: dict, url_oferta: str | None) -> str:
     botao = ""
     if url_oferta:
         botao = (
-            '<p style="margin:24px 0;">'
+            '<p style="margin:24px 0;text-align:center;">'
             f'<a href="{escape(url_oferta, quote=True)}" style="background:#3b2a6b;color:#fff;'
             'padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block;">'
             "Quero o Mapa Astral Completo</a></p>"
         )
     return f"""\
 <div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px; line-height: 1.5;">
+  {logo}
   <p>Olá, {primeiro_nome}!</p>
   <p>Aqui está o resumo do seu mapa astral ({escape(resumo["nascimento"])}).</p>
+  {roda}
   {blocos}
   {avisos}
   <p style="margin-top:22px;">Isso é só o começo. O <strong>Mapa Astral Completo</strong> traz a roda do seu céu,
@@ -218,13 +272,23 @@ def processar_lead(config: Config, lead: dict, resumo: dict, url_oferta: str | N
         log.exception("não consegui guardar o lead em leads.jsonl")
     enviar_lead_brevo(config, lead)
     if lead.get("email") and config.brevo_chave_api:
+        base = config.url_publica
+        url_roda = url_logo = None
+        if base:
+            try:
+                limpar_imagens_antigas(config)
+                url_roda = f"{base}/imagens/{salvar_imagem(config, roda_png(resumo))}"
+            except (OSError, ValueError):
+                log.exception("não consegui gerar a imagem da roda para o email")
+            if (config.pasta_marca / "logo.png").is_file():
+                url_logo = f"{base}/marca/logo.png"
         try:
             enviar_email(
                 config.brevo_chave_api,
                 (config.nome_remetente, config.email_remetente),
                 (lead.get("nome") or "", lead["email"]),
                 "Seu mapa astral grátis ✨",
-                html_email_resumo(resumo, url_oferta),
+                html_email_resumo(resumo, url_oferta, url_roda, url_logo),
             )
         except ErroEmail as e:
             log.warning("email do mapa grátis não foi enviado: %s", e)
