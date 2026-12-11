@@ -223,8 +223,12 @@ def html_email_resumo(
     logo = ""
     if url_logo:
         logo = (
-            f'<p style="text-align:center;margin:0 0 18px;"><img src="{escape(url_logo, quote=True)}" '
-            'alt="GuiaAstral" width="180" style="width:180px;max-width:60%;height:auto;border:0;"></p>'
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+            'style="background:#17103E;border-radius:8px;margin:0 0 18px;">'
+            '<tr><td align="center" bgcolor="#17103E" style="padding:22px 16px;">'
+            f'<img src="{escape(url_logo, quote=True)}" alt="GuiaAstral" width="306" '
+            'style="width:306px;max-width:90%;height:auto;border:0;display:block;margin:0 auto;">'
+            "</td></tr></table>"
         )
     roda = ""
     if url_roda:
