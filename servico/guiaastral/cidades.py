@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 
@@ -41,7 +42,9 @@ def _de_resultado(item: dict) -> Cidade:
         raise ErroCidade(f"GeoNames não informou o fuso de {item.get('name')}")
     return Cidade(
         geonames_id=int(item["geonameId"]),
-        nome=item.get("name", ""),
+        # "name" vem traduzido (lang=pt) e às vezes é um apelido estranho
+        # ("Campinas e Região"); o nome oficial fica em "toponymName".
+        nome=item.get("toponymName") or item.get("name", ""),
         estado=item.get("adminName1", ""),
         pais=item.get("countryName", ""),
         lat=float(item["lat"]),
@@ -68,6 +71,11 @@ def _chamar(caminho: str, usuario: str, **parametros) -> dict:
     return dados
 
 
+def _normalizar(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+    return " ".join(sem_acento.lower().split())
+
+
 @lru_cache(maxsize=2048)
 def buscar_cidades(texto: str, usuario: str, pais: str = "", limite: int = 8) -> tuple[Cidade, ...]:
     """Sugestões de cidades enquanto a pessoa digita."""
@@ -77,7 +85,7 @@ def buscar_cidades(texto: str, usuario: str, pais: str = "", limite: int = 8) ->
     parametros = {
         "name_startsWith": texto,
         "featureClass": "P",
-        "maxRows": limite,
+        "maxRows": limite * 2,
         "orderby": "population",
         "style": "FULL",
         "lang": "pt",
@@ -91,7 +99,16 @@ def buscar_cidades(texto: str, usuario: str, pais: str = "", limite: int = 8) ->
             cidades.append(_de_resultado(item))
         except (ErroCidade, KeyError, ValueError):
             continue
-    return tuple(cidades)
+    # O GeoNames também acha cidades por nomes alternativos (buscar "Campinas" traz
+    # Araranguá). Ficam primeiro as que começam com o que a pessoa digitou.
+    busca = _normalizar(texto)
+    cidades.sort(key=lambda c: not _normalizar(c.nome).startswith(busca))
+    unicas, vistas = [], set()
+    for c in cidades:  # a ordem do GeoNames já é por população
+        if c.descricao not in vistas:
+            vistas.add(c.descricao)
+            unicas.append(c)
+    return tuple(unicas[:limite])
 
 
 @lru_cache(maxsize=4096)
