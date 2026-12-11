@@ -19,3 +19,16 @@ jobs:
         run: pip install -e "servico[dev]"
       - name: Testar
         run: cd servico && pytest -q
+
+  plugin-wordpress:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar sintaxe PHP
+        run: find wordpress -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Montar o zip do plugin
+        run: cd wordpress && zip -qr guiaastral-mapa.zip guiaastral-mapa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guiaastral-mapa
+          path: wordpress/guiaastral-mapa.zip

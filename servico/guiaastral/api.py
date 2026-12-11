@@ -5,6 +5,7 @@ Rotas:
   GET  /cidades?q=...      -> sugestões de cidades para o formulário do site
   POST /pedidos            -> o WordPress avisa que um pedido foi pago (assinado)
   GET  /pedidos/{id}       -> estado de um pedido (assinado)
+  GET  /pedidos/{id}/pdf   -> o PDF gerado, para o download em "Minha conta" (assinado)
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr, Field, ValidationError
 
@@ -83,6 +85,8 @@ class PedidoEntrada(BaseModel):
     pedido_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     nome: str = Field(min_length=1, max_length=120)
     email: EmailStr
+    # Quem recebe o email (o comprador), quando o mapa é de outra pessoa
+    nome_destinatario: str | None = Field(default=None, max_length=120)
     data_nascimento: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     hora_nascimento: str | None = Field(default=None, pattern=r"^\d{1,2}:\d{2}$")
     cidade: CidadeEntrada
@@ -129,3 +133,13 @@ async def estado_pedido(pedido_id: str, request: Request):
         "erro": pedido.erro,
         "atualizado_em": pedido.atualizado_em,
     }
+
+
+@app.get("/pedidos/{pedido_id}/pdf")
+async def pdf_pedido(pedido_id: str, request: Request):
+    await verificar_assinatura(request)
+    pedido = fila.obter(pedido_id)
+    arquivo = fila.pasta_pdfs / f"{pedido_id}.pdf"
+    if not pedido or pedido.estado != "enviado" or not arquivo.is_file():
+        raise HTTPException(404, "PDF não disponível")
+    return FileResponse(arquivo, media_type="application/pdf", filename="Mapa Astral.pdf")

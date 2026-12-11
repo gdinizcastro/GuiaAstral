@@ -1,0 +1,124 @@
+<?php
+/**
+ * Página de configurações: WooCommerce > GuiaAstral.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class GuiaAstral_Config {
+
+	const OPCAO = 'guiaastral_config';
+
+	public static function iniciar() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
+		add_action( 'admin_init', array( __CLASS__, 'registrar' ) );
+	}
+
+	/** URL do serviço, sem barra no fim. Ex.: https://servico.guiaastral.shop */
+	public static function url_servico() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return untrailingslashit( (string) ( $opcoes['url_servico'] ?? '' ) );
+	}
+
+	/**
+	 * Segredo compartilhado com o serviço. Pode vir de uma constante no wp-config.php
+	 * (define( 'GUIAASTRAL_SEGREDO', '...' );), que tem prioridade sobre a tela de configuração.
+	 */
+	public static function segredo() {
+		if ( defined( 'GUIAASTRAL_SEGREDO' ) && GUIAASTRAL_SEGREDO ) {
+			return (string) GUIAASTRAL_SEGREDO;
+		}
+		$opcoes = get_option( self::OPCAO, array() );
+		return (string) ( $opcoes['segredo'] ?? '' );
+	}
+
+	public static function concluir_automaticamente() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return ! isset( $opcoes['concluir'] ) || '1' === $opcoes['concluir'];
+	}
+
+	public static function menu() {
+		add_submenu_page( 'woocommerce', 'GuiaAstral', 'GuiaAstral', 'manage_woocommerce', 'guiaastral', array( __CLASS__, 'pagina' ) );
+	}
+
+	public static function registrar() {
+		register_setting(
+			'guiaastral',
+			self::OPCAO,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( __CLASS__, 'limpar' ),
+			)
+		);
+	}
+
+	public static function limpar( $entrada ) {
+		$atual = get_option( self::OPCAO, array() );
+		$saida = array(
+			'url_servico' => esc_url_raw( trim( (string) ( $entrada['url_servico'] ?? '' ) ) ),
+			'concluir'    => empty( $entrada['concluir'] ) ? '0' : '1',
+			// Campo de senha em branco = manter o segredo que já estava salvo.
+			'segredo'     => '' === trim( (string) ( $entrada['segredo'] ?? '' ) )
+				? (string) ( $atual['segredo'] ?? '' )
+				: sanitize_text_field( trim( $entrada['segredo'] ) ),
+		);
+		return $saida;
+	}
+
+	public static function pagina() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$url        = self::url_servico();
+		$tem_segredo = '' !== self::segredo();
+		$constante  = defined( 'GUIAASTRAL_SEGREDO' ) && GUIAASTRAL_SEGREDO;
+		$teste      = null;
+		if ( isset( $_GET['testar'] ) && check_admin_referer( 'guiaastral_testar' ) ) {
+			$teste = GuiaAstral_Cliente::testar_conexao();
+		}
+		?>
+		<div class="wrap">
+			<h1>GuiaAstral – Mapa Astral</h1>
+			<?php if ( null !== $teste ) : ?>
+				<div class="notice <?php echo $teste['ok'] ? 'notice-success' : 'notice-error'; ?>"><p><?php echo esc_html( $teste['mensagem'] ); ?></p></div>
+			<?php endif; ?>
+			<form method="post" action="options.php">
+				<?php settings_fields( 'guiaastral' ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="ga-url">Endereço do serviço</label></th>
+						<td><input id="ga-url" class="regular-text" type="url" name="<?php echo esc_attr( self::OPCAO ); ?>[url_servico]" value="<?php echo esc_attr( $url ); ?>" placeholder="https://servico.guiaastral.shop">
+						<p class="description">O endereço do VPS onde o serviço de mapas está instalado.</p></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="ga-segredo">Segredo do webhook</label></th>
+						<td>
+							<?php if ( $constante ) : ?>
+								<p>Definido no <code>wp-config.php</code> (constante <code>GUIAASTRAL_SEGREDO</code>).</p>
+							<?php else : ?>
+								<input id="ga-segredo" class="regular-text" type="password" autocomplete="new-password" name="<?php echo esc_attr( self::OPCAO ); ?>[segredo]" value="" placeholder="<?php echo $tem_segredo ? '•••••••• (salvo; deixe em branco para manter)' : ''; ?>">
+								<p class="description">O mesmo valor de <code>SEGREDO_WEBHOOK</code> no arquivo <code>/etc/guiaastral/guiaastral.env</code> do servidor.</p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Concluir pedidos</th>
+						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPCAO ); ?>[concluir]" value="1" <?php checked( self::concluir_automaticamente() ); ?>>
+						Marcar o pedido como <em>Concluído</em> assim que o serviço aceitar gerar o mapa</label></td>
+					</tr>
+				</table>
+				<?php submit_button( 'Salvar' ); ?>
+			</form>
+			<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=guiaastral&testar=1' ), 'guiaastral_testar' ) ); ?>">Testar conexão com o serviço</a></p>
+			<h2>Como usar</h2>
+			<ol>
+				<li>Crie um produto <strong>virtual</strong> (ex.: “Mapa Astral Completo”, R$ 69,90).</li>
+				<li>Na aba <em>Geral</em> do produto, marque <strong>Produto de mapa astral</strong>.</li>
+				<li>A página do produto passa a pedir nome, data, hora e cidade de nascimento.</li>
+				<li>Quando o pagamento é aprovado, o pedido vai para o serviço e o PDF chega por email.</li>
+				<li>Se precisar, abra o pedido e use a ação <strong>Reenviar mapa astral</strong>.</li>
+			</ol>
+		</div>
+		<?php
+	}
+}

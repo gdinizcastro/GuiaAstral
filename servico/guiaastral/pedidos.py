@@ -149,12 +149,13 @@ class Fila:
             if textos.faltantes:
                 log.warning("pedido %s: textos faltando: %s", pedido_id, ", ".join(textos.faltantes))
             (self.pasta_pdfs / f"{pedido_id}.pdf").write_bytes(pdf)
+            destinatario = pedido.dados.get("nome_destinatario") or nascimento.nome
             enviar_email(
                 self.config.brevo_chave_api,
                 (self.config.nome_remetente, self.config.email_remetente),
-                (nascimento.nome, email),
-                "Seu Mapa Astral chegou ✨",
-                html_email_cliente(nascimento.nome),
+                (destinatario, email),
+                f"O Mapa Astral de {nascimento.nome} chegou ✨",
+                html_email_cliente(destinatario, nascimento.nome),
                 anexo=(f"Mapa Astral - {nascimento.nome}.pdf", pdf),
             )
             self._atualizar(pedido_id, estado="enviado", erro=None)

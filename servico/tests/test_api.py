@@ -72,3 +72,7 @@ def test_processar_pedido_gera_pdf_e_envia(monkeypatch):
     assert api.fila.obter("2002").estado == "enviado"
     assert (api.fila.pasta_pdfs / "2002.pdf").is_file()
     assert enviados[0][1]["anexo"][1].startswith(b"%PDF")
+
+    r = cliente.get("/pedidos/2002/pdf", headers=_assinado(b""))
+    assert r.status_code == 200 and r.content.startswith(b"%PDF")
+    assert cliente.get("/pedidos/1001/pdf", headers=_assinado(b"")).status_code == 404

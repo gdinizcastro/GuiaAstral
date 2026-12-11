@@ -22,6 +22,7 @@ WordPress/WooCommerce ──(pedido pago, assinado)──> serviço GuiaAstral �
 | Pasta | O que tem |
 |---|---|
 | `servico/` | O serviço em Python (API, cálculo, PDF, fila de pedidos) |
+| `wordpress/guiaastral-mapa/` | Plugin do WordPress: formulário de nascimento, envio do pedido pago, reenvio e download do PDF |
 | `servico/guiaastral/modelos/` | Modelo HTML e CSS do PDF |
 | `textos_exemplo/` | O formato dos textos de interpretação, com alguns exemplos |
 | `deploy/` | Instalador para o VPS (Ubuntu 24.04), serviço systemd e HTTPS com Caddy |
@@ -58,6 +59,7 @@ O WeasyPrint precisa das bibliotecas Pango no sistema
 | `GET /cidades?q=Campi&pais=BR` | Sugestões de cidades para o formulário |
 | `POST /pedidos` | Pedido pago (assinado pelo WordPress) |
 | `GET /pedidos/{id}` | Estado do pedido (assinado) |
+| `GET /pedidos/{id}/pdf` | PDF gerado, para o download em "Minha conta" (assinado) |
 
 Pedidos são assinados com HMAC-SHA256: o cabeçalho `X-GuiaAstral-Carimbo` leva a hora
 atual (segundos desde 1970) e `X-GuiaAstral-Assinatura` leva
@@ -74,6 +76,7 @@ atual (segundos desde 1970) e `X-GuiaAstral-Assinatura` leva
 }
 ```
 
+`nome_destinatario` (opcional) é quem recebe o email, quando o mapa é de outra pessoa.
 `hora_nascimento` pode ser `null` (hora desconhecida: o mapa sai sem ascendente e casas).
 Reenviar o mesmo `pedido_id` não gera um segundo email, a menos que venha `"reenviar": true`.
 

@@ -46,12 +46,16 @@ def enviar_email(
     return resposta.json().get("messageId", "")
 
 
-def html_email_cliente(nome: str) -> str:
-    primeiro_nome = escape(nome.split()[0]) if nome.split() else ""
+def html_email_cliente(destinatario: str, nome_mapa: str) -> str:
+    primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
+    if destinatario.strip().lower() == nome_mapa.strip().lower():
+        frase = "Seu <strong>Mapa Astral</strong> está pronto e segue em anexo, em PDF."
+    else:
+        frase = f"O <strong>Mapa Astral de {escape(nome_mapa)}</strong> está pronto e segue em anexo, em PDF."
     return f"""\
 <div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px;">
   <p>Olá, {primeiro_nome}!</p>
-  <p>Seu <strong>Mapa Astral</strong> está pronto e segue em anexo, em PDF.</p>
+  <p>{frase}</p>
   <p>Leia com calma, de preferência num momento tranquilo. Se tiver qualquer dúvida
   ou problema com o arquivo, é só responder a este email.</p>
   <p>Com carinho,<br>Equipe GuiaAstral</p>

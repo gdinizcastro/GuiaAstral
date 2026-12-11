@@ -82,6 +82,21 @@ scp Logotipo.png root@IP_DO_VPS:/var/lib/guiaastral/marca/logo.png
 sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral gerar --nome "Teste" --data 1990-05-21 --hora 08:15 --cidade "Belo Horizonte" --pais BR --saida /var/lib/guiaastral/dados/teste.pdf'
 ```
 
+## 7. Instalar o plugin no WordPress
+
+1. Baixe o arquivo `guiaastral-mapa.zip` (eu te mando pronto; ele também sai em cada execução
+   dos testes no GitHub, em *Actions > testes > Artifacts*).
+2. No painel do WordPress: **Plugins > Adicionar novo > Enviar plugin**, escolha o zip e ative.
+3. Em **WooCommerce > GuiaAstral**:
+   - *Endereço do serviço*: `https://servico.guiaastral.shop`
+   - *Segredo do webhook*: veja no servidor com `grep SEGREDO /etc/guiaastral/guiaastral.env`
+     e copie de uma janela para a outra (sem passar por chats ou emails).
+   - Clique em **Testar conexão com o serviço**. Deve aparecer "Tudo certo".
+4. Crie o produto: **Produtos > Adicionar novo**, nome "Mapa Astral Completo", preço R$ 69,90,
+   marque **Virtual** e, na aba *Geral*, marque **Produto de mapa astral**.
+5. Faça uma compra de teste (dá para usar um cupom de 100% ou o modo de teste do Mercado Pago)
+   e confira se o PDF chega no seu email.
+
 ## Atualizar depois de uma mudança no GitHub
 
 ```
