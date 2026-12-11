@@ -53,13 +53,16 @@ def _de_resultado(item: dict) -> Cidade:
 def _chamar(caminho: str, usuario: str, **parametros) -> dict:
     if not usuario:
         raise ErroCidade("GEONAMES_USUARIO não configurado")
-    resposta = httpx.get(
-        f"{URL_GEONAMES}/{caminho}",
-        params={**parametros, "username": usuario},
-        timeout=10,
-    )
-    resposta.raise_for_status()
-    dados = resposta.json()
+    try:
+        resposta = httpx.get(
+            f"{URL_GEONAMES}/{caminho}",
+            params={**parametros, "username": usuario},
+            timeout=10,
+        )
+        resposta.raise_for_status()
+        dados = resposta.json()
+    except (httpx.HTTPError, ValueError) as e:
+        raise ErroCidade(f"falha ao falar com o GeoNames: {e!r}") from e
     if "status" in dados:  # o GeoNames devolve erros assim, com HTTP 200
         raise ErroCidade(dados["status"].get("message", "erro no GeoNames"))
     return dados
