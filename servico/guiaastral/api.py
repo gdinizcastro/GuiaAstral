@@ -7,6 +7,8 @@ Rotas:
   GET  /pedidos/{id}       -> estado de um pedido (assinado)
   GET  /pedidos/{id}/pdf   -> o PDF gerado, para o download em "Minha conta" (assinado)
   POST /gratis             -> resumo do mapa grátis + registro do contato (assinado)
+  GET  /imagens/{nome}     -> imagem da roda usada no email do mapa grátis (público)
+  GET  /marca/logo.png     -> logo para os emails (público)
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
+import re
 import time
 from contextlib import asynccontextmanager
 from datetime import date
@@ -28,7 +31,7 @@ from . import __version__
 from .calculo import DadosNascimento, ErroDados, calcular_mapa
 from .cidades import ErroCidade, buscar_cidades, cidade_por_id
 from .config import Config
-from .gratis import Limite, processar_lead, resumo_gratis
+from .gratis import Limite, pasta_imagens, processar_lead, resumo_gratis
 from .pedidos import Fila
 from .textos import Textos
 
@@ -118,6 +121,24 @@ class GratisEntrada(BaseModel):
         if not self.consentimento:
             raise ValueError("é preciso aceitar receber o resultado e as novidades")
         return self
+
+
+@app.get("/imagens/{nome}")
+def imagem_email(nome: str):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}\.png", nome):
+        raise HTTPException(404, "imagem não encontrada")
+    arquivo = pasta_imagens(config) / nome
+    if not arquivo.is_file():
+        raise HTTPException(404, "imagem não encontrada")
+    return FileResponse(arquivo, media_type="image/png", headers={"Cache-Control": "public, max-age=2592000"})
+
+
+@app.get("/marca/logo.png")
+def logo_email():
+    arquivo = config.pasta_marca / "logo.png"
+    if not arquivo.is_file():
+        raise HTTPException(404, "logo não encontrada")
+    return FileResponse(arquivo, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/saude")

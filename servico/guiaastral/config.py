@@ -41,6 +41,8 @@ class Config:
     pasta_dados: Path
     pasta_textos: Path
     pasta_marca: Path
+    # Endereço público deste serviço (usado nos links das imagens dos emails)
+    url_publica: str
     # Sites que podem chamar a busca de cidades pelo navegador
     origens_permitidas: tuple[str, ...]
 
@@ -61,6 +63,7 @@ class Config:
             pasta_dados=Path(_texto("PASTA_DADOS", str(base / "dados"))),
             pasta_textos=Path(_texto("PASTA_TEXTOS", str(base / "textos_exemplo"))),
             pasta_marca=Path(_texto("PASTA_MARCA", str(base / "marca"))),
+            url_publica=_texto("URL_PUBLICA", "https://servico.guiaastral.shop").rstrip("/"),
             origens_permitidas=tuple(
                 o.strip()
                 for o in _texto(
