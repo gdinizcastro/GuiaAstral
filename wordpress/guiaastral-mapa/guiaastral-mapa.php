@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       GuiaAstral – Mapa Astral
- * Description:       Pede os dados de nascimento na página do produto, envia os pedidos pagos ao serviço de mapas do GuiaAstral e oferece o download do PDF em "Minha conta".
- * Version:           0.1.1
+ * Description:       Pede os dados de nascimento na página do produto, envia os pedidos pagos ao serviço de mapas do GuiaAstral oferece o download do PDF em "Minha conta" e o mapa grátis com captura de contato ([guiaastral_mapa_gratis]).
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GUIAASTRAL_VERSAO', '0.1.1' );
+define( 'GUIAASTRAL_VERSAO', '0.2.0' );
 define( 'GUIAASTRAL_ARQUIVO', __FILE__ );
 define( 'GUIAASTRAL_URL', plugin_dir_url( __FILE__ ) );
 
@@ -23,6 +23,7 @@ require_once __DIR__ . '/includes/class-guiaastral-config.php';
 require_once __DIR__ . '/includes/class-guiaastral-cliente.php';
 require_once __DIR__ . '/includes/class-guiaastral-formulario.php';
 require_once __DIR__ . '/includes/class-guiaastral-pedidos.php';
+require_once __DIR__ . '/includes/class-guiaastral-gratis.php';
 
 // Compatível com a tabela nova de pedidos (HPOS) e com o checkout em blocos.
 add_action(
@@ -50,5 +51,6 @@ add_action(
 		GuiaAstral_Config::iniciar();
 		GuiaAstral_Formulario::iniciar();
 		GuiaAstral_Pedidos::iniciar();
+		GuiaAstral_Gratis::iniciar();
 	}
 );

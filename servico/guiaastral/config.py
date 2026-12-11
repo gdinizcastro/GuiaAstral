@@ -15,6 +15,11 @@ def _texto(nome: str, padrao: str = "") -> str:
     return os.environ.get(nome, padrao).strip()
 
 
+def _inteiro(nome: str, padrao: int) -> int:
+    valor = _texto(nome)
+    return int(valor) if valor.isdigit() else padrao
+
+
 @dataclass(frozen=True)
 class Config:
     # GeoNames (busca de cidades)
@@ -24,6 +29,12 @@ class Config:
     email_remetente: str
     nome_remetente: str
     email_admin: str
+    # Mapa grátis: lista da Brevo que recebe os contatos (0 = não envia para a Brevo)
+    brevo_lista_leads: int
+    brevo_atributo_nome: str
+    brevo_atributo_whatsapp: str
+    # Limite de mapas grátis por hora no serviço todo (proteção contra abuso)
+    limite_gratis_hora: int
     # Segredo compartilhado com o plugin do WordPress (assinatura dos pedidos)
     segredo_webhook: str
     # Pastas
@@ -42,6 +53,10 @@ class Config:
             email_remetente=_texto("EMAIL_REMETENTE", "contato@guiaastral.shop"),
             nome_remetente=_texto("NOME_REMETENTE", "GuiaAstral"),
             email_admin=_texto("EMAIL_ADMIN"),
+            brevo_lista_leads=_inteiro("BREVO_LISTA_LEADS", 0),
+            brevo_atributo_nome=_texto("BREVO_ATRIBUTO_NOME", "NOME"),
+            brevo_atributo_whatsapp=_texto("BREVO_ATRIBUTO_WHATSAPP", "WHATSAPP"),
+            limite_gratis_hora=_inteiro("LIMITE_GRATIS_HORA", 300),
             segredo_webhook=_texto("SEGREDO_WEBHOOK"),
             pasta_dados=Path(_texto("PASTA_DADOS", str(base / "dados"))),
             pasta_textos=Path(_texto("PASTA_TEXTOS", str(base / "textos_exemplo"))),

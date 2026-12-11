@@ -1,0 +1,24 @@
+/* Mapa grátis: formulário e resultado. Cores herdam do tema quando possível. */
+.guiaastral-gratis { max-width: 640px; margin: 0 auto; }
+.ga-form-gratis .ga-campo-titulo { font-weight: 600; margin: 0.4em 0 0.5em; }
+.ga-form-gratis .ga-campo-titulo span { font-weight: 400; font-size: 0.9em; opacity: 0.75; }
+.ga-form-gratis input[type="email"],
+.ga-form-gratis input[type="tel"] { width: 100%; box-sizing: border-box; }
+.ga-form-gratis .ga-armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ga-form-gratis .ga-erro { color: #a3261b; background: #fdf0ee; border-radius: 6px; padding: 0.6em 0.8em; }
+.ga-form-gratis .ga-botao { width: 100%; font-size: 1.05em; padding: 0.8em 1em; cursor: pointer; }
+.ga-form-gratis .ga-botao[disabled] { opacity: 0.6; cursor: wait; }
+
+.ga-resultado { outline: none; }
+.ga-resultado h2 { margin: 0 0 0.2em; }
+.ga-resultado .ga-nascimento { opacity: 0.75; margin: 0 0 1em; }
+.ga-resultado .ga-roda { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 1.2em; }
+.ga-resultado .ga-item { border: 1px solid #e3dccd; border-radius: 8px; padding: 0.9em 1.1em; margin: 0 0 0.9em; }
+.ga-resultado .ga-item h3 { margin: 0; font-size: 1.15em; }
+.ga-resultado .ga-item .ga-sub { margin: 0.1em 0 0.5em; font-size: 0.9em; color: #8a6d2f; }
+.ga-resultado .ga-item p { margin: 0; }
+.ga-resultado .ga-aviso { font-size: 0.92em; opacity: 0.8; }
+.ga-resultado .ga-oferta { text-align: center; border-radius: 10px; padding: 1.3em 1.1em; margin: 1.4em 0 1em; background: #f6efe0; }
+.ga-resultado .ga-oferta h3 { margin-top: 0; }
+.ga-resultado .ga-oferta .wp-element-button { display: inline-block; text-decoration: none; padding: 0.8em 1.4em; margin-top: 0.4em; }
+.ga-resultado .ga-refazer { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; font: inherit; }

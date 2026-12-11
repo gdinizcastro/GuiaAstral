@@ -10,15 +10,34 @@ Os textos ficam FORA deste repositório público, numa pasta do servidor
       ascendente/leao.md
       aspecto/sol-trigono-lua.md        (planeta1-aspecto-planeta2, na ordem Sol, Lua, Mercúrio...)
       encerramento/despedida.md
+      resumo/sol-aries.md               (opcional: texto curto do mapa grátis)
+
+O mapa grátis usa o primeiro parágrafo do texto completo (ex.: planeta-signo/sol-aries).
+Para escrever um resumo diferente, crie o arquivo em resumo/ com a mesma chave
+(ex.: resumo/planeta-signo/sol-aries.md).
 
 A pasta textos_exemplo/ do repositório mostra o formato com alguns exemplos.
 """
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import markdown
+
+_ENFASE = re.compile(r"(\*\*|__|\*|_)(.+?)\1")
+_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+
+
+def primeiro_paragrafo(texto_md: str) -> str:
+    """Primeiro parágrafo de um texto Markdown, sem formatação (texto puro)."""
+    for bloco in re.split(r"\n\s*\n", texto_md.strip()):
+        bloco = " ".join(linha.strip() for linha in bloco.splitlines()).strip()
+        if bloco and not bloco.startswith("#"):
+            bloco = _LINK.sub(r"\1", bloco)
+            return _ENFASE.sub(r"\2", bloco)
+    return ""
 
 
 class Textos:
@@ -41,6 +60,20 @@ class Textos:
         if html is None and self.mostrar_faltantes:
             return f'<p class="faltando">Texto ainda não escrito: <code>{chave}</code></p>'
         return html
+
+    def resumo(self, chave: str) -> str | None:
+        """Texto curto (puro, sem HTML) para o mapa grátis.
+
+        Usa resumo/<chave>.md se existir; senão, o primeiro parágrafo de <chave>.md.
+        """
+        for arquivo, inteiro in ((self.pasta / "resumo" / f"{chave}.md", True), (self.pasta / f"{chave}.md", False)):
+            if arquivo.is_file():
+                conteudo = arquivo.read_text(encoding="utf-8")
+                if inteiro:
+                    return " ".join(primeiro_paragrafo(b) for b in re.split(r"\n\s*\n", conteudo) if b.strip())
+                return primeiro_paragrafo(conteudo) or None
+        self.faltantes.append(chave)
+        return None
 
 
 def chave_planeta_casa(chave_planeta: str, casa: int) -> str:
