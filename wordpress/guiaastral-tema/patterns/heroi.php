@@ -8,10 +8,10 @@
  * @package GuiaAstral
  */
 ?>
-<!-- wp:group {"tagName":"section","metadata":{"name":"Topo com mapa grátis"},"align":"full","anchor":"mapa-gratis","className":"ga-heroi","style":{"spacing":{"padding":{"top":"80px","bottom":"96px"}}},"textColor":"creme","layout":{"type":"constrained"}} -->
-<section id="mapa-gratis" class="wp-block-group alignfull ga-heroi has-creme-color has-text-color" style="padding-top:80px;padding-bottom:96px"><!-- wp:columns {"verticalAlignment":"center","align":"wide","className":"ga-heroi-colunas","style":{"spacing":{"blockGap":{"left":"56px"}}}} -->
-<div class="wp-block-columns alignwide are-vertically-aligned-center ga-heroi-colunas"><!-- wp:column {"verticalAlignment":"center","width":"58%"} -->
-<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:58%"><!-- wp:paragraph {"className":"ga-sobretitulo"} -->
+<!-- wp:group {"tagName":"section","metadata":{"name":"Topo com mapa grátis"},"align":"full","anchor":"mapa-gratis","className":"ga-heroi","style":{"spacing":{"padding":{"top":"36px","bottom":"72px"}}},"textColor":"creme","layout":{"type":"constrained"}} -->
+<section id="mapa-gratis" class="wp-block-group alignfull ga-heroi has-creme-color has-text-color" style="padding-top:36px;padding-bottom:72px"><!-- wp:columns {"verticalAlignment":"top","align":"wide","className":"ga-heroi-colunas","style":{"spacing":{"blockGap":{"left":"56px"}}}} -->
+<div class="wp-block-columns alignwide are-vertically-aligned-top ga-heroi-colunas"><!-- wp:column {"verticalAlignment":"top","width":"58%","className":"ga-heroi-texto"} -->
+<div class="wp-block-column is-vertically-aligned-top ga-heroi-texto" style="flex-basis:58%"><!-- wp:paragraph {"className":"ga-sobretitulo"} -->
 <p class="ga-sobretitulo">Astrologia em linguagem simples</p>
 <!-- /wp:paragraph -->
 
@@ -42,8 +42,8 @@
 <!-- /wp:paragraph --></div>
 <!-- /wp:column -->
 
-<!-- wp:column {"verticalAlignment":"center","width":"42%"} -->
-<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:42%"><!-- wp:group {"className":"ga-cartao-gratis","layout":{"type":"default"}} -->
+<!-- wp:column {"verticalAlignment":"top","width":"42%"} -->
+<div class="wp-block-column is-vertically-aligned-top" style="flex-basis:42%"><!-- wp:group {"className":"ga-cartao-gratis","layout":{"type":"default"}} -->
 <div class="wp-block-group ga-cartao-gratis"><!-- wp:paragraph {"className":"ga-selo"} -->
 <p class="ga-selo">100% grátis</p>
 <!-- /wp:paragraph -->

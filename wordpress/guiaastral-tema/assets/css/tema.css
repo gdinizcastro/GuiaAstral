@@ -246,12 +246,14 @@
 .ga-texto-heroi { color: #E4D9C6; font-size: 1.125rem; max-width: 520px; }
 .ga-nota-heroi { color: #CFC3AE; margin-top: 26px !important; }
 
-/* O resto da página sobe por cima do topo (computador) */
+/* O resto da página sobe por cima do topo (computador). Só liga depois que o
+   script mede o topo, para nunca cobrir o formulário antes da hora. */
 @media (min-width: 782px) {
-	.ga-heroi { position: sticky; top: var(--ga-heroi-topo, 0px); z-index: 0; }
-	.ga-heroi ~ * { position: relative; z-index: 1; }
-	.ga-heroi ~ *:not(.has-background):not(.ga-faixa) { background-color: var(--wp--preset--color--fundo); }
-	.ga-heroi + * { border-radius: 32px 32px 0 0; box-shadow: 0 -24px 60px rgba(0, 0, 0, .45); }
+	.ga-heroi.ga-fixo { position: sticky; top: var(--ga-heroi-topo, 0px); z-index: 0; }
+	.ga-heroi.ga-fixo ~ * { position: relative; z-index: 1; }
+	.ga-heroi.ga-fixo ~ *:not(.has-background):not(.ga-faixa) { background-color: var(--wp--preset--color--fundo); }
+	.ga-heroi.ga-fixo + * { border-radius: 32px 32px 0 0; box-shadow: 0 -24px 60px rgba(0, 0, 0, .45); }
+	.ga-heroi-texto { padding-top: 28px; }
 }
 
 /* Cartão do mapa grátis */

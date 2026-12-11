@@ -1,15 +1,27 @@
 /* GuiaAstral: movimento das camadas do topo conforme o mouse (efeito parallax). */
 ( function () {
-	// O topo fica parado quando o fim dele chega ao pé da tela; o resto da página passa por cima.
+	// O topo só para quando o formulário inteiro (com o botão) já passou pela tela,
+	// com uma folga embaixo. Aí o resto da página sobe por cima dele.
+	var FOLGA = 140;
+	var telaGrande = window.matchMedia( '(min-width: 782px)' );
 	function ajustarTopo() {
 		document.querySelectorAll( '.ga-heroi' ).forEach( function ( secao ) {
-			var topo = Math.min( 0, window.innerHeight - secao.offsetHeight );
+			if ( ! telaGrande.matches ) {
+				secao.classList.remove( 'ga-fixo' );
+				return;
+			}
+			var topo = Math.min( 0, window.innerHeight - FOLGA - secao.offsetHeight );
 			secao.style.setProperty( '--ga-heroi-topo', topo + 'px' );
+			secao.classList.add( 'ga-fixo' );
 		} );
 	}
 	ajustarTopo();
 	window.addEventListener( 'resize', ajustarTopo );
 	window.addEventListener( 'load', ajustarTopo );
+	if ( window.ResizeObserver ) {
+		var observador = new ResizeObserver( ajustarTopo );
+		document.querySelectorAll( '.ga-heroi' ).forEach( function ( s ) { observador.observe( s ); } );
+	}
 
 	if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
 		return;
