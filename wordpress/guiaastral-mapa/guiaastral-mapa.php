@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       GuiaAstral – Mapa Astral
  * Description:       Pede os dados de nascimento na página do produto, envia os pedidos pagos ao serviço de mapas do GuiaAstral e oferece o download do PDF em "Minha conta".
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GUIAASTRAL_VERSAO', '0.1.0' );
+define( 'GUIAASTRAL_VERSAO', '0.1.1' );
 define( 'GUIAASTRAL_ARQUIVO', __FILE__ );
 define( 'GUIAASTRAL_URL', plugin_dir_url( __FILE__ ) );
 

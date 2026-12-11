@@ -100,7 +100,8 @@ sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaa
      e copie de uma janela para a outra (sem passar por chats ou emails).
    - Clique em **Testar conexão com o serviço**. Deve aparecer "Tudo certo".
 4. Crie o produto: **Produtos > Adicionar novo**, nome "Mapa Astral Completo", preço R$ 69,90,
-   marque **Virtual** e, na aba *Geral*, marque **Produto de mapa astral**.
+   marque **Virtual** e publique. Depois, em **WooCommerce > GuiaAstral**, marque o produto em
+   **Produtos de mapa astral** e salve.
 5. Faça uma compra de teste (dá para usar um cupom de 100% ou o modo de teste do Mercado Pago)
    e confira se o PDF chega no seu email.
 

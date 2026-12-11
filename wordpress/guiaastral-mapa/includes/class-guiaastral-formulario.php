@@ -37,7 +37,8 @@ class GuiaAstral_Formulario {
 			return false;
 		}
 		$id = $produto->get_parent_id() ? $produto->get_parent_id() : $produto->get_id();
-		return 'yes' === get_post_meta( $id, self::META_PRODUTO, true );
+		return in_array( $id, GuiaAstral_Config::produtos(), true )
+			|| 'yes' === get_post_meta( $id, self::META_PRODUTO, true );
 	}
 
 	// ---------- Produto (painel) ----------
