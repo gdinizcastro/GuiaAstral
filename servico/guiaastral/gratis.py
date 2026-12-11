@@ -117,22 +117,43 @@ def guardar_lead(config: Config, lead: dict) -> None:
         arquivo.write(linha + "\n")
 
 
-def _corpo_contato(config: Config, lead: dict, com_atributos: bool) -> dict:
+def _corpo_contato(config: Config, lead: dict, atributos: dict | None = None) -> dict:
     corpo: dict = {"listIds": [config.brevo_lista_leads], "updateEnabled": True}
     if lead.get("email"):
         corpo["email"] = lead["email"]
     else:
         # Só WhatsApp: a Brevo precisa de um identificador, então usamos o número.
         corpo["ext_id"] = f"whatsapp-{lead['whatsapp']}"
-    if com_atributos:
-        atributos = {}
-        if lead.get("nome") and config.brevo_atributo_nome:
-            atributos[config.brevo_atributo_nome] = lead["nome"].split()[0]
-        if lead.get("whatsapp") and config.brevo_atributo_whatsapp:
-            atributos[config.brevo_atributo_whatsapp] = "+" + lead["whatsapp"]
-        if atributos:
-            corpo["attributes"] = atributos
+    if atributos:
+        corpo["attributes"] = atributos
     return corpo
+
+
+def tentativas_de_atributos(config: Config, lead: dict) -> list[dict]:
+    """Combinações de atributos, da mais completa à vazia.
+
+    A Brevo recusa o contato inteiro (erro 400) se um atributo não existe na conta ou se
+    o telefone é recusado. Assim, se NOME ou WHATSAPP falhar, ainda tentamos FIRSTNAME e
+    SMS (atributos padrão da Brevo) antes de salvar o contato só com o email.
+    """
+    nomes = [a for a in dict.fromkeys([config.brevo_atributo_nome, "FIRSTNAME"]) if a]
+    telefones = [a for a in dict.fromkeys([config.brevo_atributo_whatsapp, "SMS"]) if a]
+    primeiro_nome = (lead.get("nome") or "").split()[0] if (lead.get("nome") or "").split() else ""
+    numero = "+" + lead["whatsapp"] if lead.get("whatsapp") else ""
+    opcoes_nome = [{n: primeiro_nome} for n in nomes] if primeiro_nome else []
+    opcoes_tel = [{t: numero} for t in telefones] if numero else []
+    tentativas: list[dict] = []
+    for tel in opcoes_tel or [{}]:
+        for nome in opcoes_nome + [{}]:
+            tentativas.append({**nome, **tel})
+    for nome in opcoes_nome:
+        tentativas.append(nome)
+    tentativas.append({})
+    unicas = []
+    for t in tentativas:
+        if t not in unicas:
+            unicas.append(t)
+    return unicas
 
 
 def enviar_lead_brevo(config: Config, lead: dict) -> bool:
@@ -140,19 +161,20 @@ def enviar_lead_brevo(config: Config, lead: dict) -> bool:
     if not (config.brevo_chave_api and config.brevo_lista_leads):
         return False
     cabecalhos = {"api-key": config.brevo_chave_api, "accept": "application/json"}
-    for com_atributos in (True, False):
-        corpo = _corpo_contato(config, lead, com_atributos)
+    for atributos in tentativas_de_atributos(config, lead):
+        corpo = _corpo_contato(config, lead, atributos)
         try:
             r = httpx.post(URL_CONTATOS_BREVO, json=corpo, headers=cabecalhos, timeout=20)
         except httpx.HTTPError as e:
             log.warning("Brevo (contato) sem resposta: %r", e)
             return False
         if r.status_code < 300:
+            if lead.get("whatsapp") and not any(v.startswith("+") for v in atributos.values()):
+                log.warning("Brevo: contato salvo SEM o telefone (todas as tentativas com telefone falharam)")
             return True
-        log.warning("Brevo recusou o contato (%s): %s", r.status_code, r.text[:300])
-        if r.status_code != 400 or "attributes" not in corpo:
+        log.warning("Brevo recusou o contato com atributos %s (%s): %s", list(atributos), r.status_code, r.text[:300])
+        if r.status_code != 400:
             return False
-        # Talvez o atributo (NOME, WHATSAPP...) não exista na conta: tenta sem atributos.
     return False
 
 
