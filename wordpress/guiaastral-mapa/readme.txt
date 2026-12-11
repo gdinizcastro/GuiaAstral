@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -11,7 +11,7 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 1. Em Plugins > Adicionar novo > Enviar plugin, envie o arquivo guiaastral-mapa.zip e ative.
 2. Em WooCommerce > GuiaAstral, informe o endereço do serviço e o segredo (o mesmo SEGREDO_WEBHOOK do servidor).
 3. Clique em "Testar conexão com o serviço".
-4. Crie um produto virtual e marque "Produto de mapa astral" na aba Geral.
+4. Crie um produto virtual e marque-o em "Produtos de mapa astral", na mesma página de configurações.
 
 == O que o plugin faz ==
 

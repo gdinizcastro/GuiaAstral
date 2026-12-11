@@ -32,6 +32,12 @@ class GuiaAstral_Config {
 		return (string) ( $opcoes['segredo'] ?? '' );
 	}
 
+	/** IDs dos produtos marcados como mapa astral na página de configurações. */
+	public static function produtos() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return array_map( 'absint', (array) ( $opcoes['produtos'] ?? array() ) );
+	}
+
 	public static function concluir_automaticamente() {
 		$opcoes = get_option( self::OPCAO, array() );
 		return ! isset( $opcoes['concluir'] ) || '1' === $opcoes['concluir'];
@@ -57,6 +63,7 @@ class GuiaAstral_Config {
 		$saida = array(
 			'url_servico' => esc_url_raw( trim( (string) ( $entrada['url_servico'] ?? '' ) ) ),
 			'concluir'    => empty( $entrada['concluir'] ) ? '0' : '1',
+			'produtos'    => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos'] ?? array() ) ) ) ),
 			// Campo de senha em branco = manter o segredo que já estava salvo.
 			'segredo'     => '' === trim( (string) ( $entrada['segredo'] ?? '' ) )
 				? (string) ( $atual['segredo'] ?? '' )
@@ -102,6 +109,35 @@ class GuiaAstral_Config {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row">Produtos de mapa astral</th>
+						<td>
+							<?php
+							$produtos = wc_get_products(
+								array(
+									'limit'   => 200,
+									'status'  => array( 'publish', 'draft', 'private' ),
+									'orderby' => 'title',
+									'order'   => 'ASC',
+								)
+							);
+							$marcados = self::produtos();
+							if ( ! $produtos ) {
+								echo '<p>Nenhum produto criado ainda.</p>';
+							}
+							foreach ( $produtos as $p ) {
+								printf(
+									'<label style="display:block;margin-bottom:4px"><input type="checkbox" name="%s[produtos][]" value="%d" %s> %s</label>',
+									esc_attr( self::OPCAO ),
+									(int) $p->get_id(),
+									checked( in_array( $p->get_id(), $marcados, true ) || 'yes' === $p->get_meta( GuiaAstral_Formulario::META_PRODUTO ), true, false ),
+									esc_html( $p->get_name() )
+								);
+							}
+							?>
+							<p class="description">Os produtos marcados pedem os dados de nascimento e geram o PDF após o pagamento.</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row">Concluir pedidos</th>
 						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPCAO ); ?>[concluir]" value="1" <?php checked( self::concluir_automaticamente() ); ?>>
 						Marcar o pedido como <em>Concluído</em> assim que o serviço aceitar gerar o mapa</label></td>
@@ -113,7 +149,7 @@ class GuiaAstral_Config {
 			<h2>Como usar</h2>
 			<ol>
 				<li>Crie um produto <strong>virtual</strong> (ex.: “Mapa Astral Completo”, R$ 69,90).</li>
-				<li>Na aba <em>Geral</em> do produto, marque <strong>Produto de mapa astral</strong>.</li>
+				<li>Marque o produto em <strong>Produtos de mapa astral</strong>, acima, e salve.</li>
 				<li>A página do produto passa a pedir nome, data, hora e cidade de nascimento.</li>
 				<li>Quando o pagamento é aprovado, o pedido vai para o serviço e o PDF chega por email.</li>
 				<li>Se precisar, abra o pedido e use a ação <strong>Reenviar mapa astral</strong>.</li>
