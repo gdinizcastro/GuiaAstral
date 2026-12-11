@@ -80,11 +80,27 @@ class GuiaAstral_Diario {
 			$memoria = false;
 			return null;
 		}
-		$resposta = wp_remote_get( GuiaAstral_Config::url_servico() . '/diario?data=' . rawurlencode( $dia ), array( 'timeout' => 10 ) );
-		$dados    = is_wp_error( $resposta ) ? null : json_decode( (string) wp_remote_retrieve_body( $resposta ), true );
-		if ( ! is_array( $dados ) || ( $dados['data'] ?? '' ) !== $dia || empty( $dados['signos'] ) ) {
-			// Tenta de novo em 5 minutos, sem travar o site enquanto isso.
-			set_transient( $chave, 'erro', 5 * MINUTE_IN_SECONDS );
+		$url      = GuiaAstral_Config::url_servico() . '/diario?data=' . rawurlencode( $dia );
+		$resposta = wp_remote_get( $url, array( 'timeout' => 20 ) );
+		$dados    = null;
+		if ( is_wp_error( $resposta ) ) {
+			$erro = 'Sem resposta de ' . $url . ': ' . $resposta->get_error_message();
+		} else {
+			$codigo = (int) wp_remote_retrieve_response_code( $resposta );
+			$corpo  = (string) wp_remote_retrieve_body( $resposta );
+			$dados  = json_decode( $corpo, true );
+			if ( 200 !== $codigo ) {
+				$erro = sprintf( '%s respondeu %d: %s', $url, $codigo, mb_substr( wp_strip_all_tags( $corpo ), 0, 200 ) );
+			} elseif ( ! is_array( $dados ) ) {
+				$erro = sprintf( 'Resposta de %s não é JSON (%s): %s', $url, json_last_error_msg(), mb_substr( wp_strip_all_tags( $corpo ), 0, 200 ) );
+			} elseif ( ( $dados['data'] ?? '' ) !== $dia || empty( $dados['signos'] ) ) {
+				$erro = sprintf( 'Resposta de %s sem os signos de %s.', $url, $dia );
+			}
+		}
+		if ( isset( $erro ) ) {
+			// Guarda o motivo (mostrado só para administradores) e tenta de novo em 1 minuto.
+			update_option( 'guiaastral_diario_erro', current_time( 'mysql' ) . ' · ' . $erro, false );
+			set_transient( $chave, 'erro', MINUTE_IN_SECONDS );
 			$memoria = false;
 			return null;
 		}
@@ -103,7 +119,16 @@ class GuiaAstral_Diario {
 	}
 
 	private static function indisponivel() {
-		return '<p class="ga-diario-aviso">O céu de hoje está sendo calculado. Volte em alguns minutos. ✨</p>';
+		// Sem conteúdo: o LiteSpeed Cache não deve guardar esta página.
+		do_action( 'litespeed_control_set_nocache', 'guiaastral: horóscopo indisponível' );
+		$html = '<p class="ga-diario-aviso">O céu de hoje está sendo calculado. Volte em alguns minutos. ✨</p>';
+		if ( current_user_can( 'manage_options' ) ) {
+			$motivo = '' === GuiaAstral_Config::url_servico()
+				? 'O endereço do serviço não está preenchido em WooCommerce > GuiaAstral.'
+				: (string) get_option( 'guiaastral_diario_erro', 'sem detalhes' );
+			$html  .= '<p class="ga-diario-aviso"><small>Só administradores veem isto. Motivo: ' . esc_html( $motivo ) . '</small></p>';
+		}
+		return $html;
 	}
 
 	// ---------------------------------------------------------------- desenho da Lua
