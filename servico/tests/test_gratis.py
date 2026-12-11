@@ -99,13 +99,15 @@ def test_brevo_tenta_outro_atributo_de_telefone(monkeypatch):
             self.status_code, self.text = codigo, "erro"
 
     def post(url, json, headers, timeout):
+        if url.endswith("/attributes/normal/TELEFONE"):
+            return Resposta(201)
         enviados.append(json.get("attributes", {}))
         return Resposta(400 if "WHATSAPP" in json.get("attributes", {}) else 201)
 
     monkeypatch.setattr(gratis.httpx, "post", post)
     lead = {"nome": "Ana", "email": "ana@example.com", "whatsapp": "5581999998888"}
     assert gratis.enviar_lead_brevo(config, lead)
-    assert enviados[-1] == {"NOME": "Ana", "SMS": "+5581999998888"}
+    assert enviados[-1] == {"NOME": "Ana", "SMS": "+5581999998888", "TELEFONE": "+5581999998888"}
 
 
 def test_limite():
@@ -129,3 +131,31 @@ def test_email_com_roda_e_logo(monkeypatch, tmp_path):
     assert cliente.get("/imagens/..%2Fpedidos.sqlite3").status_code == 404
     html = gratis.html_email_resumo(resumo, None, "https://x/imagens/a.png", "https://x/marca/logo.png")
     assert 'src="https://x/imagens/a.png"' in html and 'src="https://x/marca/logo.png"' in html
+
+
+def test_brevo_salva_telefone_em_atributo_texto(monkeypatch):
+    config = Config.do_ambiente()
+    config = config.__class__(**{**config.__dict__, "brevo_chave_api": "x", "brevo_lista_leads": 7})
+    gratis._telefone_pronto.clear()
+    enviados, urls = [], []
+
+    class Resposta:
+        def __init__(self, codigo, texto="erro"):
+            self.status_code, self.text = codigo, texto
+
+    def post(url, json, headers, timeout):
+        urls.append(url)
+        if url.endswith("/attributes/normal/TELEFONE"):
+            return Resposta(201)
+        atributos = json.get("attributes", {})
+        enviados.append(atributos)
+        # número já usado em outro contato: WHATSAPP e SMS são recusados
+        if "WHATSAPP" in atributos or "SMS" in atributos:
+            return Resposta(400, '{"code":"duplicate_parameter"}')
+        return Resposta(201)
+
+    monkeypatch.setattr(gratis.httpx, "post", post)
+    lead = {"nome": "Ana", "email": "ana@example.com", "whatsapp": "5581999998888"}
+    assert gratis.enviar_lead_brevo(config, lead)
+    assert enviados[-1] == {"NOME": "Ana", "TELEFONE": "+5581999998888"}
+    assert sum(u.endswith("TELEFONE") for u in urls) == 1

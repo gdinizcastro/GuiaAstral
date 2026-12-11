@@ -194,12 +194,54 @@ def tentativas_de_atributos(config: Config, lead: dict) -> list[dict]:
     return unicas
 
 
+ATRIBUTO_TELEFONE = "TELEFONE"
+_telefone_pronto = threading.Event()
+
+
+def garantir_atributo_telefone(config: Config, cabecalhos: dict) -> bool:
+    """Cria (uma vez) o atributo de texto TELEFONE na Brevo.
+
+    WHATSAPP e SMS são identificadores únicos na Brevo: se o mesmo número já estiver em
+    outro contato (por exemplo, um teste anterior com outro email), ela recusa. Um atributo
+    de texto comum aceita qualquer número, repetido ou não.
+    """
+    if _telefone_pronto.is_set():
+        return True
+    try:
+        r = httpx.post(
+            f"{URL_CONTATOS_BREVO}/attributes/normal/{ATRIBUTO_TELEFONE}",
+            json={"type": "text"},
+            headers=cabecalhos,
+            timeout=20,
+        )
+    except httpx.HTTPError as e:
+        log.warning("Brevo (criar atributo TELEFONE) sem resposta: %r", e)
+        return False
+    # 201 = criado; 400 com "already exists" = já existia
+    if r.status_code < 300 or "exist" in r.text.lower():
+        _telefone_pronto.set()
+        return True
+    log.warning("Brevo não criou o atributo TELEFONE (%s): %s", r.status_code, r.text[:300])
+    return False
+
+
 def enviar_lead_brevo(config: Config, lead: dict) -> bool:
     """Coloca o contato na lista da Brevo. Devolve True se deu certo."""
     if not (config.brevo_chave_api and config.brevo_lista_leads):
         return False
     cabecalhos = {"api-key": config.brevo_chave_api, "accept": "application/json"}
-    for atributos in tentativas_de_atributos(config, lead):
+    tentativas = tentativas_de_atributos(config, lead)
+    if lead.get("whatsapp") and garantir_atributo_telefone(config, cabecalhos):
+        numero = "+" + lead["whatsapp"]
+        com_telefone = [{**t, ATRIBUTO_TELEFONE: numero} for t in tentativas]
+        tentativas = com_telefone + tentativas
+        # sem repetir combinações
+        unicas: list[dict] = []
+        for t in tentativas:
+            if t not in unicas:
+                unicas.append(t)
+        tentativas = unicas
+    for atributos in tentativas:
         corpo = _corpo_contato(config, lead, atributos)
         try:
             r = httpx.post(URL_CONTATOS_BREVO, json=corpo, headers=cabecalhos, timeout=20)

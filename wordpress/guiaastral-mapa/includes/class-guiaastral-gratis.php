@@ -16,7 +16,15 @@ class GuiaAstral_Gratis {
 
 	public static function iniciar() {
 		add_shortcode( 'guiaastral_mapa_gratis', array( __CLASS__, 'shortcode' ) );
+		add_shortcode( 'guiaastral_mapa_gratis_resultado', array( __CLASS__, 'shortcode_resultado' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'rota' ) );
+		// Criou ou mudou uma página: procura de novo a página de resultado.
+		add_action(
+			'save_post_page',
+			function () {
+				delete_transient( 'guiaastral_pagina_resultado' );
+			}
+		);
 	}
 
 	/** Produto oferecido depois do resumo: o primeiro marcado como mapa astral. */
@@ -48,26 +56,82 @@ class GuiaAstral_Gratis {
 		return null;
 	}
 
-	// ---------- Formulário ----------
+	/**
+	 * Endereço da página de resultado: a primeira página publicada que tem o shortcode
+	 * [guiaastral_mapa_gratis_resultado]. Vazio = mostrar o resultado no próprio formulário.
+	 */
+	public static function url_pagina_resultado() {
+		$id = get_transient( 'guiaastral_pagina_resultado' );
+		if ( false === $id ) {
+			$paginas = get_posts(
+				array(
+					'post_type'   => 'page',
+					'post_status' => 'publish',
+					'numberposts' => 1,
+					'fields'      => 'ids',
+					's'           => 'guiaastral_mapa_gratis_resultado',
+				)
+			);
+			$id = $paginas ? (int) $paginas[0] : 0;
+			set_transient( 'guiaastral_pagina_resultado', $id, HOUR_IN_SECONDS );
+		}
+		return $id ? (string) get_permalink( $id ) : '';
+	}
 
-	public static function shortcode() {
+	private static function carregar_arquivos( $com_formulario ) {
 		wp_enqueue_style( 'guiaastral-formulario', GUIAASTRAL_URL . 'assets/formulario.css', array(), GUIAASTRAL_VERSAO );
 		wp_enqueue_style( 'guiaastral-gratis', GUIAASTRAL_URL . 'assets/gratis.css', array( 'guiaastral-formulario' ), GUIAASTRAL_VERSAO );
-		wp_enqueue_script( 'guiaastral-formulario', GUIAASTRAL_URL . 'assets/formulario.js', array(), GUIAASTRAL_VERSAO, true );
-		wp_enqueue_script( 'guiaastral-gratis', GUIAASTRAL_URL . 'assets/gratis.js', array( 'guiaastral-formulario' ), GUIAASTRAL_VERSAO, true );
-		wp_localize_script(
-			'guiaastral-formulario',
-			'GuiaAstral',
-			array( 'urlCidades' => GuiaAstral_Config::url_servico() . '/cidades' )
-		);
+		$dependencias = array();
+		if ( $com_formulario ) {
+			wp_enqueue_script( 'guiaastral-formulario', GUIAASTRAL_URL . 'assets/formulario.js', array(), GUIAASTRAL_VERSAO, true );
+			wp_localize_script(
+				'guiaastral-formulario',
+				'GuiaAstral',
+				array( 'urlCidades' => GuiaAstral_Config::url_servico() . '/cidades' )
+			);
+			$dependencias[] = 'guiaastral-formulario';
+		}
+		wp_enqueue_script( 'guiaastral-gratis', GUIAASTRAL_URL . 'assets/gratis.js', $dependencias, GUIAASTRAL_VERSAO, true );
 		wp_localize_script(
 			'guiaastral-gratis',
 			'GuiaAstralGratis',
 			array(
-				'urlEnvio' => rest_url( 'guiaastral/v1/mapa-gratis' ),
-				'oferta'   => self::oferta(),
+				'urlEnvio'     => rest_url( 'guiaastral/v1/mapa-gratis' ),
+				'urlResultado' => self::$url_resultado,
+				'oferta'       => self::oferta(),
 			)
 		);
+	}
+
+	private static $url_resultado = '';
+
+	// ---------- Página de resultado ----------
+
+	public static function shortcode_resultado() {
+		self::carregar_arquivos( false );
+		ob_start();
+		?>
+		<div class="guiaastral-resultado-pagina" id="ga-resultado-pagina">
+			<p class="ga-carregando">Carregando o seu mapa…</p>
+			<noscript><p>Para ver o seu mapa, ative o JavaScript do navegador.</p></noscript>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	// ---------- Formulário ----------
+
+	/**
+	 * [guiaastral_mapa_gratis] ou [guiaastral_mapa_gratis resultado="/mapa-astral-gratis/resultado/"].
+	 * Sem o atributo, usa a página que tem [guiaastral_mapa_gratis_resultado]; se não houver, mostra no lugar do formulário.
+	 */
+	public static function shortcode( $atributos = array() ) {
+		$atributos = shortcode_atts( array( 'resultado' => '' ), (array) $atributos, 'guiaastral_mapa_gratis' );
+		self::$url_resultado = '' !== $atributos['resultado'] ? esc_url_raw( home_url( $atributos['resultado'] ) ) : self::url_pagina_resultado();
+		if ( preg_match( '#^https?://#', $atributos['resultado'] ) ) {
+			self::$url_resultado = esc_url_raw( $atributos['resultado'] );
+		}
+		self::carregar_arquivos( true );
 
 		$hoje        = wp_date( 'Y-m-d' );
 		$privacidade = get_privacy_policy_url();
