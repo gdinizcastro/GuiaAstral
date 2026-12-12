@@ -375,3 +375,27 @@ function guiaastral_sobre_titulo( $titulo ) {
 	return $titulo;
 }
 add_filter( 'document_title_parts', 'guiaastral_sobre_titulo' );
+
+/**
+ * Garante a seção de combos na home mesmo quando o modelo da página inicial foi salvo
+ * no Editor do Site sem ela: logo depois de "Nossas soluções" ela é inserida, a não ser que
+ * o modelo ou a página já tragam o padrão de combos.
+ *
+ * @param string $html  HTML do bloco.
+ * @param array  $bloco Dados do bloco.
+ * @return string
+ */
+function guiaastral_combos_na_home( $html, $bloco ) {
+	static $feito = false;
+	if ( $feito || empty( $bloco['attrs']['anchor'] ) || 'solucoes' !== $bloco['attrs']['anchor'] || ! shortcode_exists( 'guiaastral_combos' ) ) {
+		return $html;
+	}
+	global $_wp_current_template_content;
+	$fontes = (string) $_wp_current_template_content . ( is_singular() ? (string) get_post_field( 'post_content', get_queried_object_id() ) : '' );
+	if ( false !== strpos( $fontes, 'guiaastral/combos' ) || false !== strpos( $fontes, 'id="combos"' ) || false !== strpos( $fontes, 'guiaastral_combos' ) ) {
+		return $html;
+	}
+	$feito = true;
+	return $html . do_blocks( '<!-- wp:pattern {"slug":"guiaastral/combos"} /-->' );
+}
+add_filter( 'render_block_core/group', 'guiaastral_combos_na_home', 20, 2 );
