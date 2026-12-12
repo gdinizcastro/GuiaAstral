@@ -19,6 +19,73 @@ class GuiaAstral_Receba {
 		add_shortcode( 'guiaastral_receba', array( __CLASS__, 'shortcode' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'rota' ) );
 		add_action( 'admin_init', array( __CLASS__, 'criar_pagina' ) );
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 61 );
+		add_action( 'admin_post_guiaastral_teste_diario', array( __CLASS__, 'enviar_teste' ) );
+	}
+
+	// ---------------------------------------------------------------- E-mail de teste (painel)
+
+	public static function menu() {
+		add_submenu_page( 'woocommerce', 'Receba todo dia', 'Receba todo dia', 'manage_woocommerce', 'guiaastral-receba', array( __CLASS__, 'pagina_teste' ) );
+	}
+
+	public static function pagina_teste() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$aviso = isset( $_GET['resultado'] ) ? sanitize_key( wp_unslash( $_GET['resultado'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$msg   = isset( $_GET['msg'] ) ? sanitize_text_field( wp_unslash( $_GET['msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$user  = wp_get_current_user();
+		?>
+		<div class="wrap">
+			<h1>Receba todo dia: e-mail de teste</h1>
+			<?php if ( 'ok' === $aviso ) : ?>
+				<div class="notice notice-success"><p>E-mail de teste enviado. Confira a caixa de entrada (e o spam) em alguns segundos.</p></div>
+			<?php elseif ( 'erro' === $aviso ) : ?>
+				<div class="notice notice-error"><p>Não foi possível enviar: <?php echo esc_html( $msg ); ?></p></div>
+			<?php endif; ?>
+			<p>Envia agora o e-mail do horóscopo de hoje para o endereço abaixo, igual ao que os inscritos recebem. Ninguém é inscrito por causa do teste.</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="guiaastral_teste_diario">
+				<?php wp_nonce_field( 'guiaastral_teste_diario' ); ?>
+				<table class="form-table" role="presentation">
+					<tr><th scope="row"><label for="ga-t-email">Enviar para</label></th>
+						<td><input type="email" id="ga-t-email" name="email" class="regular-text" required value="<?php echo esc_attr( $user->user_email ); ?>"></td></tr>
+					<tr><th scope="row"><label for="ga-t-signo">Signo</label></th>
+						<td><select id="ga-t-signo" name="signo">
+							<?php foreach ( GuiaAstral_Diario::SIGNOS as $chave => $info ) : ?>
+								<option value="<?php echo esc_attr( $chave ); ?>"><?php echo esc_html( $info[1] . ' ' . $info[0] ); ?></option>
+							<?php endforeach; ?>
+						</select></td></tr>
+				</table>
+				<?php submit_button( 'Enviar e-mail de teste' ); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	public static function enviar_teste() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( 'Sem permissão.' );
+		}
+		check_admin_referer( 'guiaastral_teste_diario' );
+		$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$signo = isset( $_POST['signo'] ) ? sanitize_key( wp_unslash( $_POST['signo'] ) ) : '';
+		$args  = array( 'page' => 'guiaastral-receba' );
+		if ( ! is_email( $email ) || ! isset( GuiaAstral_Diario::SIGNOS[ $signo ] ) ) {
+			$args['resultado'] = 'erro';
+			$args['msg']       = 'e-mail ou signo inválido.';
+		} else {
+			$r = GuiaAstral_Cliente::chamar( 'POST', '/diario/teste', array( 'email' => $email, 'nome' => wp_get_current_user()->display_name, 'signo' => $signo ), 40 );
+			if ( $r['ok'] ) {
+				$args['resultado'] = 'ok';
+			} else {
+				$args['resultado'] = 'erro';
+				$args['msg']       = $r['mensagem'];
+			}
+		}
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+		exit;
 	}
 
 	/** Cria a página /receba-todo-dia/ uma vez. */
@@ -42,53 +109,77 @@ class GuiaAstral_Receba {
 	}
 
 	public static function shortcode() {
-		wp_enqueue_style( 'guiaastral-formulario', GUIAASTRAL_URL . 'assets/formulario.css', array(), GUIAASTRAL_VERSAO );
-		wp_enqueue_style( 'guiaastral-gratis', GUIAASTRAL_URL . 'assets/gratis.css', array( 'guiaastral-formulario' ), GUIAASTRAL_VERSAO );
+		wp_enqueue_style( 'guiaastral-receba', GUIAASTRAL_URL . 'assets/receba.css', array(), GUIAASTRAL_VERSAO );
 		wp_enqueue_script( 'guiaastral-receba', GUIAASTRAL_URL . 'assets/receba.js', array(), GUIAASTRAL_VERSAO, true );
 		wp_localize_script( 'guiaastral-receba', 'GuiaAstralReceba', array( 'urlEnvio' => rest_url( 'guiaastral/v1/receba-todo-dia' ) ) );
 
 		$privacidade = get_privacy_policy_url();
 		ob_start();
 		?>
-		<div class="guiaastral-gratis">
-			<form class="guiaastral-form ga-form-gratis" id="ga-form-receba" novalidate>
-				<p class="ga-campo">
-					<label for="ga-r-nome">Seu nome</label>
-					<input type="text" id="ga-r-nome" name="nome" maxlength="80" required autocomplete="given-name">
-				</p>
-				<p class="ga-campo">
-					<label for="ga-r-email">Seu e-mail</label>
-					<input type="email" id="ga-r-email" name="email" maxlength="120" required autocomplete="email" inputmode="email">
-				</p>
-				<p class="ga-campo">
-					<label for="ga-r-signo">Seu signo</label>
-					<select id="ga-r-signo" name="signo" required>
-						<option value="">Escolha o seu signo</option>
-						<?php foreach ( GuiaAstral_Diario::SIGNOS as $chave => $info ) : ?>
-							<option value="<?php echo esc_attr( $chave ); ?>"><?php echo esc_html( $info[1] . ' ' . $info[0] . ' (' . $info[2] . ')' ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</p>
+		<div class="ga-rd">
+			<aside class="ga-rd-info">
+				<p class="ga-rd-sobre">Receba todo dia</p>
+				<h2>O seu horóscopo, toda manhã no seu e-mail</h2>
+				<p>Escolha o seu signo e receba, de graça, o que o céu reserva para o seu dia.</p>
+				<ul class="ga-rd-lista">
+					<li><span aria-hidden="true">♥</span> Previsão de amor e de trabalho</li>
+					<li><span aria-hidden="true">✦</span> Conselho do dia, número da sorte e cor</li>
+					<li><span aria-hidden="true">☾</span> Fase e signo da Lua, com a reflexão do dia</li>
+					<li><span aria-hidden="true">✉</span> Chega todo dia de manhã, e você cancela com um clique</li>
+				</ul>
+			</aside>
 
-				<p class="ga-armadilha" aria-hidden="true">
-					<label for="ga-r-site">Não preencha este campo</label>
-					<input type="text" id="ga-r-site" name="site" tabindex="-1" autocomplete="off">
-				</p>
+			<div class="ga-rd-cartao">
+				<form class="ga-rd-form" id="ga-form-receba" novalidate>
+					<div class="ga-rd-linha">
+						<p class="ga-rd-campo">
+							<label for="ga-r-nome">Seu nome</label>
+							<input type="text" id="ga-r-nome" name="nome" maxlength="80" required autocomplete="given-name" placeholder="Como podemos te chamar?">
+						</p>
+						<p class="ga-rd-campo">
+							<label for="ga-r-email">Seu e-mail</label>
+							<input type="email" id="ga-r-email" name="email" maxlength="120" required autocomplete="email" inputmode="email" placeholder="voce@email.com">
+						</p>
+					</div>
 
-				<p class="ga-opcao">
-					<label><input type="checkbox" name="consentimento" value="1" required>
-					<span>Quero receber o horóscopo diário do GuiaAstral por e-mail. Posso cancelar quando quiser, com um clique, pelo link no fim de cada e-mail.
-					<?php if ( $privacidade ) : ?>
-						Veja a <a href="<?php echo esc_url( $privacidade ); ?>" target="_blank" rel="noopener">Política de Privacidade</a>.
-					<?php endif; ?></span></label>
-				</p>
+					<fieldset class="ga-rd-signos">
+						<legend>Qual é o seu signo?</legend>
+						<div class="ga-rd-grade">
+							<?php foreach ( GuiaAstral_Diario::SIGNOS as $chave => $info ) : ?>
+								<label class="ga-rd-signo">
+									<input type="radio" name="signo" value="<?php echo esc_attr( $chave ); ?>" required>
+									<span class="ga-rd-signo-cartao">
+										<span class="ga-rd-simbolo" aria-hidden="true"><?php echo esc_html( $info[1] ); ?></span>
+										<span class="ga-rd-nome"><?php echo esc_html( $info[0] ); ?></span>
+										<span class="ga-rd-datas"><?php echo esc_html( $info[2] ); ?></span>
+									</span>
+								</label>
+							<?php endforeach; ?>
+						</div>
+					</fieldset>
 
-				<p class="ga-erro" id="ga-r-erro" role="alert" hidden></p>
-				<p><button type="submit" class="wp-element-button ga-botao" id="ga-r-enviar">Quero receber todo dia</button></p>
-			</form>
-			<div class="ga-resultado" id="ga-r-ok" hidden tabindex="-1">
-				<h2>Tudo certo!</h2>
-				<p>Enviamos o horóscopo de hoje para o seu e-mail e, a partir de amanhã, ele chega toda manhã. Se não encontrar, olhe no spam ou em Promoções.</p>
+					<p class="ga-armadilha" aria-hidden="true">
+						<label for="ga-r-site">Não preencha este campo</label>
+						<input type="text" id="ga-r-site" name="site" tabindex="-1" autocomplete="off">
+					</p>
+
+					<p class="ga-rd-opcao">
+						<label><input type="checkbox" name="consentimento" value="1" required>
+						<span>Quero receber o horóscopo diário do GuiaAstral por e-mail. Posso cancelar quando quiser, com um clique, pelo link no fim de cada e-mail.
+						<?php if ( $privacidade ) : ?>
+							Veja a <a href="<?php echo esc_url( $privacidade ); ?>" target="_blank" rel="noopener">Política de Privacidade</a>.
+						<?php endif; ?></span></label>
+					</p>
+
+					<p class="ga-rd-erro" id="ga-r-erro" role="alert" hidden></p>
+					<button type="submit" class="ga-rd-botao" id="ga-r-enviar">Quero receber todo dia</button>
+				</form>
+
+				<div class="ga-rd-ok" id="ga-r-ok" hidden tabindex="-1">
+					<p class="ga-rd-ok-icone" aria-hidden="true">✦</p>
+					<h3>Tudo certo!</h3>
+					<p>Enviamos o horóscopo de hoje para o seu e-mail e, a partir de amanhã, ele chega toda manhã. Se não encontrar, olhe no spam ou em Promoções.</p>
+				</div>
 			</div>
 		</div>
 		<?php

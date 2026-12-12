@@ -22,6 +22,7 @@ Exemplos:
   guiaastral tarot --nome "Ana Souza" --tema amor --pergunta "O que fazer?" --saida tarot.pdf
   guiaastral textos --tarot --listar       # textos do tarot que faltam
   guiaastral diario --signo leao   # horóscopo e energias de hoje, no terminal
+  guiaastral diario-teste --para voce@email.com --signo leao   # manda o email do horóscopo (precisa do env carregado)
 """
 
 from __future__ import annotations
@@ -255,6 +256,14 @@ def _cmd_teste_email(args, config: Config) -> None:
     print(f"Email enviado para {args.para} (id Brevo: {msg_id}). Confira a caixa de entrada e o spam.")
 
 
+def _cmd_diario_teste(args, config: Config) -> None:
+    from .diario import CacheDiario
+    from .inscritos import enviar_teste
+
+    enviar_teste(config, CacheDiario(Path(config.pasta_textos)), args.para, args.nome, args.signo)
+    print(f"Email do horóscopo ({args.signo}) enviado para {args.para}. Confira a caixa de entrada e o spam.")
+
+
 def _cmd_diario(args, config: Config) -> None:
     dia = date.fromisoformat(args.data) if args.data else hoje()
     r = montar_diario(dia, Path(args.textos or config.pasta_textos))
@@ -406,6 +415,12 @@ def main(argv: list[str] | None = None) -> None:
     d.add_argument("--signo", help="ex.: leao (padrão: todos)")
     d.add_argument("--textos", help="pasta dos textos")
     d.set_defaults(func=_cmd_diario)
+
+    dt = sub.add_parser("diario-teste", help="enviar por email o horóscopo de hoje (testa o Receba todo dia)")
+    dt.add_argument("--para", required=True, help="seu email")
+    dt.add_argument("--signo", default="leao", help="ex.: leao")
+    dt.add_argument("--nome", default="Teste")
+    dt.set_defaults(func=_cmd_diario_teste)
 
     args = p.parse_args(argv)
     if args.comando == "gerar" and args.lat is None and not args.cidade:
