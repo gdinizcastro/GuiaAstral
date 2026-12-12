@@ -419,6 +419,18 @@ class GuiaAstral_Combos {
 		$sina   = GuiaAstral_Config::produtos_sinastria();
 		$din    = GuiaAstral_Config::produtos_dinheiro();
 		$sex    = GuiaAstral_Config::produtos_sexualidade();
+		// Se os produtos ainda não foram marcados em WooCommerce > GuiaAstral, procura pelo endereço (slug).
+		$por_slug = function ( $lista, $slug ) {
+			if ( $lista ) {
+				return $lista;
+			}
+			$p = get_page_by_path( $slug, OBJECT, 'product' );
+			return $p ? array( $p->ID ) : array();
+		};
+		$astral = $por_slug( $astral, 'mapa-astral-completo' );
+		$sina   = $por_slug( $sina, 'sinastria-amorosa' );
+		$din    = $por_slug( $din, 'mapa-do-dinheiro' );
+		$sex    = $por_slug( $sex, 'mapa-da-sexualidade' );
 		$pares  = array(
 			array( 'Combo Mapa Astral + Sinastria', $astral[0] ?? 0, $sina[0] ?? 0 ),
 			array( 'Combo Mapa do Dinheiro + Mapa da Sexualidade', $din[0] ?? 0, $sex[0] ?? 0 ),

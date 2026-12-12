@@ -778,21 +778,29 @@
 
 
 /* ---------- Botão "Finalizar compra" na mensagem do carrinho ---------- */
-a.ga-finalizar,
-.woocommerce-message a.ga-finalizar,
-.wc-block-components-notice-banner a.ga-finalizar {
+body .woocommerce-message a.ga-finalizar,
+body .woocommerce-notices-wrapper a.ga-finalizar,
+body .wc-block-components-notice-banner a.ga-finalizar,
+body .wc-block-store-notices a.ga-finalizar,
+body a.button.wc-forward.ga-finalizar {
+	display: inline-block !important;
+	float: right !important;
+	margin: 0 0 0 16px !important;
 	background: #14532d !important;
 	color: #fff !important;
+	border: 0 !important;
 	border-radius: 999px !important;
-	padding: .65em 1.4em !important;
-	font-weight: 800;
+	padding: .85em 2em !important;
+	font-size: 1rem !important;
+	font-weight: 800 !important;
+	line-height: 1.2 !important;
 	text-decoration: none !important;
-	display: inline-block;
-	float: none !important;
-	margin-right: 12px;
-	order: -1;
+	box-shadow: 0 6px 16px rgba(20, 83, 45, .4) !important;
+	white-space: nowrap;
 }
-a.ga-finalizar:hover { background: #0f3d21 !important; }
+body a.ga-finalizar:hover,
+body a.ga-finalizar:focus { background: #0f3d21 !important; color: #fff !important; text-decoration: none !important; }
+.wc-block-components-notice-banner a.ga-finalizar { margin-left: auto !important; }
 
 /* ---------- Carrossel dos produtos (home) ---------- */
 .ga-carrossel-caixa { position: relative; }
