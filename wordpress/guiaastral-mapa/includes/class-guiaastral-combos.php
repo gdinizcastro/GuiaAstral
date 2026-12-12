@@ -28,6 +28,7 @@ class GuiaAstral_Combos {
 		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'aviso_produto' ), 99 );
 		add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'aviso_carrinho' ), 10, 1 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'estilo' ) );
+		add_shortcode( 'guiaastral_combos', array( __CLASS__, 'shortcode' ) );
 	}
 
 	public static function registrar_tipo() {
@@ -287,6 +288,44 @@ class GuiaAstral_Combos {
 			$html .= '<div class="ga-combo-aviso"><strong>' . esc_html( $c['nome'] ) . ':</strong> adicione ' . implode( ' e ', $links ) . ' e pague ' . esc_html( self::dinheiro( $c['preco'] ) ) . ' pelos dois (economize ' . esc_html( self::dinheiro( $econ ) ) . ').</div>';
 		}
 		return $html . $conteudo;
+	}
+
+
+	/** Vitrine de combos (home): [guiaastral_combos]. Sem combos ativos, devolve só uma marca vazia (o tema esconde a seção). */
+	public static function shortcode() {
+		$cards = '';
+		foreach ( self::combos() as $c ) {
+			$normal = self::preco_normal( $c['produtos'] );
+			$econ   = $normal - $c['preco'];
+			if ( $econ <= 0.009 ) {
+				continue;
+			}
+			$itens = '';
+			foreach ( $c['produtos'] as $id ) {
+				$nome = self::nome_produto( $id );
+				if ( $nome ) {
+					$itens .= '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( $nome ) . '</a></li>';
+				}
+			}
+			$primeiro = get_permalink( $c['produtos'][0] );
+			$pct      = $normal > 0 ? (int) round( $econ / $normal * 100 ) : 0;
+			$cards   .= '<div class="ga-combo-card"><span class="ga-combo-selo">Economize ' . esc_html( self::dinheiro( $econ ) ) . ( $pct ? ' (' . $pct . '%)' : '' ) . '</span>'
+				. '<h3>' . esc_html( $c['nome'] ) . '</h3><ul>' . $itens . '</ul>'
+				. '<p class="ga-combo-preco"><s>' . esc_html( self::dinheiro( $normal ) ) . '</s> <strong>' . esc_html( self::dinheiro( $c['preco'] ) ) . '</strong></p>'
+				. '<a class="ga-combo-botao" href="' . esc_url( $primeiro ) . '">Quero o combo</a>'
+				. '<p class="ga-combo-nota">Coloque os dois no carrinho e o desconto é aplicado sozinho.</p></div>';
+		}
+		if ( ! $cards ) {
+			return '<span class="ga-vazio"></span>';
+		}
+		$css = '<style>.ga-combos-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:860px;margin:0 auto}'
+			. '.ga-combo-card{background:#fff;border:1px solid #EADFCB;border-top:5px solid #DFB365;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 6px 20px rgba(14,20,38,.08)}'
+			. '.ga-combo-card h3{margin:12px 0 8px;font-size:1.25rem}.ga-combo-card ul{list-style:none;margin:0 0 12px;padding:0}.ga-combo-card li{margin:4px 0}.ga-combo-card li a{color:#1F2A44;text-decoration:none;border-bottom:1px dotted #8A6420}'
+			. '.ga-combo-selo{display:inline-block;background:#1f4d36;color:#fff;border-radius:999px;padding:4px 14px;font-size:.8rem;font-weight:700}'
+			. '.ga-combo-preco{margin:8px 0 16px}.ga-combo-preco s{color:#8a8f9c;margin-right:8px}.ga-combo-preco strong{font-size:1.8rem;color:#1f4d36}'
+			. '.ga-combo-botao{display:inline-block;background:#1f4d36;color:#fff!important;border-radius:999px;padding:12px 28px;font-weight:700;text-decoration:none}.ga-combo-botao:hover{background:#163a29}'
+			. '.ga-combo-nota{margin:12px 0 0;font-size:.82rem;color:#4A5368}</style>';
+		return $css . '<div class="ga-combos-grade">' . $cards . '</div>';
 	}
 
 	// ---------- Painel ----------

@@ -278,3 +278,4 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 4. Páginas dos produtos e o carrinho mostram "adicione X e pague menos".
 5. Na primeira abertura do painel (com os produtos marcados em WooCommerce > GuiaAstral), o plugin cria "Mapa Astral + Sinastria" e "Mapa do Dinheiro + Mapa da Sexualidade" a R$ 139,90. Se já estiver tudo marcado, abra o painel uma vez e confira em **Combos**.
 6. Cupons de desconto continuam funcionando em cima dos produtos; o desconto do combo é somado a eles.
+7. Página inicial: o tema 1.0.14 mostra a seção "Combos com preço especial" logo depois de "Nossas soluções" (shortcode `[guiaastral_combos]`). Ela some sozinha se não houver combos publicados. Instale o tema 1.0.14 junto com o plugin 0.13.0.
