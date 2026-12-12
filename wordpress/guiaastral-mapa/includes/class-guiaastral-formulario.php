@@ -13,6 +13,7 @@ class GuiaAstral_Formulario {
 	const META_REVOLUCAO = '_guiaastral_revolucao';
 	const META_PREVISOES = '_guiaastral_previsoes';
 	const META_DINHEIRO  = '_guiaastral_dinheiro';
+	const META_SEXUALIDADE = '_guiaastral_sexualidade';
 	const META_DADOS     = '_guiaastral_dados';
 
 	public static function iniciar() {
@@ -54,7 +55,8 @@ class GuiaAstral_Formulario {
 			|| self::e_produto_de_sinastria( $id )
 			|| self::e_produto_de_revolucao( $id )
 			|| self::e_produto_de_previsoes( $id )
-			|| self::e_produto_de_dinheiro( $id );
+			|| self::e_produto_de_dinheiro( $id )
+			|| self::e_produto_de_sexualidade( $id );
 	}
 
 	/** Produto de sinastria: pede os dados de duas pessoas. */
@@ -97,6 +99,30 @@ class GuiaAstral_Formulario {
 			|| 'yes' === get_post_meta( $id, self::META_DINHEIRO, true );
 	}
 
+	/** Produto de mapa da sexualidade (18+): hora obrigatória e confirmação de maioridade. */
+	public static function e_produto_de_sexualidade( $produto ) {
+		$id = self::id_base( $produto );
+		if ( ! $id ) {
+			return false;
+		}
+		return in_array( $id, GuiaAstral_Config::produtos_sexualidade(), true )
+			|| 'yes' === get_post_meta( $id, self::META_SEXUALIDADE, true );
+	}
+
+	/** Os dados guardados no pedido são de um mapa da sexualidade? */
+	public static function e_sexualidade( array $d ) {
+		return isset( $d['tipo'] ) && 'sexualidade' === $d['tipo'];
+	}
+
+	/** A pessoa nascida em $data (AAAA-MM-DD) já tem 18 anos? */
+	public static function tem_18_anos( $data ) {
+		$nascimento = date_create_immutable( $data, wp_timezone() );
+		if ( ! $nascimento ) {
+			return false;
+		}
+		return $nascimento->modify( '+18 years' ) <= current_datetime();
+	}
+
 	/** Os dados guardados no pedido são de um mapa do dinheiro? */
 	public static function e_dinheiro( array $d ) {
 		return isset( $d['tipo'] ) && 'dinheiro' === $d['tipo'];
@@ -112,7 +138,7 @@ class GuiaAstral_Formulario {
 		return isset( $d['tipo'] ) && 'revolucao' === $d['tipo'] && ! empty( $d['revolucao'] );
 	}
 
-	/** Tipo de produto para a leitura do formulário: 'mapa', 'sinastria', 'revolucao', 'previsoes' ou 'dinheiro'. */
+	/** Tipo de produto para a leitura do formulário: 'mapa', 'sinastria', 'revolucao', 'previsoes', 'dinheiro' ou 'sexualidade'. */
 	public static function tipo_do_produto( $produto ) {
 		if ( self::e_produto_de_sinastria( $produto ) ) {
 			return 'sinastria';
@@ -122,6 +148,9 @@ class GuiaAstral_Formulario {
 		}
 		if ( self::e_produto_de_dinheiro( $produto ) ) {
 			return 'dinheiro';
+		}
+		if ( self::e_produto_de_sexualidade( $produto ) ) {
+			return 'sexualidade';
 		}
 		return self::e_produto_de_revolucao( $produto ) ? 'revolucao' : 'mapa';
 	}
@@ -144,6 +173,9 @@ class GuiaAstral_Formulario {
 		}
 		if ( self::e_dinheiro( $d ) ) {
 			return sprintf( 'Mapa do Dinheiro de %s', $d['nome'] );
+		}
+		if ( self::e_sexualidade( $d ) ) {
+			return sprintf( 'Mapa da Sexualidade de %s', $d['nome'] );
 		}
 		return sprintf( 'Mapa astral de %s', $d['nome'] );
 	}
@@ -186,6 +218,13 @@ class GuiaAstral_Formulario {
 				'description' => 'Pede os dados de nascimento (com hora) e gera o PDF do Mapa do Dinheiro.',
 			)
 		);
+		woocommerce_wp_checkbox(
+			array(
+				'id'          => self::META_SEXUALIDADE,
+				'label'       => 'Produto de mapa da sexualidade',
+				'description' => 'Conteúdo 18+: pede os dados de nascimento (com hora) e a confirmação de maioridade, e gera o PDF do Mapa da Sexualidade.',
+			)
+		);
 	}
 
 	public static function salvar_produto( $produto ) {
@@ -194,6 +233,7 @@ class GuiaAstral_Formulario {
 		$produto->update_meta_data( self::META_REVOLUCAO, isset( $_POST[ self::META_REVOLUCAO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_PREVISOES, isset( $_POST[ self::META_PREVISOES ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_DINHEIRO, isset( $_POST[ self::META_DINHEIRO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
+		$produto->update_meta_data( self::META_SEXUALIDADE, isset( $_POST[ self::META_SEXUALIDADE ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 	}
 
 	// ---------- Página do produto ----------
@@ -257,6 +297,22 @@ class GuiaAstral_Formulario {
 		} elseif ( self::e_produto_de_dinheiro( $product ) ) {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o Mapa do Dinheiro', 'A hora exata é necessária para calcular as casas do dinheiro e a Parte da Fortuna. Ela costuma estar na certidão de nascimento.' );
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se o Mapa do Dinheiro for de outra pessoa, que ela autorizou o uso destes dados.';
+		} elseif ( self::e_produto_de_sexualidade( $product ) ) {
+			?>
+			<div class="ga-aviso-18">
+				<strong>Conteúdo para maiores de 18 anos.</strong>
+				O Mapa da Sexualidade fala de afeto, desejo e intimidade de forma simbólica, elegante e sem conteúdo explícito.
+				Ele não rotula orientação sexual nem identidade e não substitui orientação profissional.
+			</div>
+			<?php
+			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o Mapa da Sexualidade', 'A hora exata é necessária para calcular as casas 5, 7, 8 e 12, ligadas ao prazer, às parcerias e à intimidade. Ela costuma estar na certidão de nascimento.' );
+			?>
+			<p class="ga-opcao ga-autorizacao">
+				<label><input type="checkbox" name="guiaastral_maior_18" value="1" required <?php checked( '1', self::valor( 'guiaastral_maior_18' ) ); ?>>
+				Confirmo que tenho 18 anos ou mais e que quero receber um conteúdo adulto sobre afeto, desejo e intimidade.</label>
+			</p>
+			<?php
+			$autorizacao = 'Se o Mapa da Sexualidade for de outra pessoa, declaro que ela também tem 18 anos ou mais e autorizou o uso destes dados.';
 		} else {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o mapa' );
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se o mapa for de outra pessoa, que ela autorizou o uso destes dados.';
@@ -432,7 +488,7 @@ class GuiaAstral_Formulario {
 	 * Na revolução solar, o ano e a cidade do aniversário ficam em 'revolucao'.
 	 * Nas previsões do ano, o ano fica em 'previsoes'. No mapa do dinheiro, 'tipo' = 'dinheiro'.
 	 *
-	 * @param string|bool $tipo 'mapa', 'sinastria', 'revolucao', 'previsoes' ou 'dinheiro' (true = sinastria, por compatibilidade).
+	 * @param string|bool $tipo 'mapa', 'sinastria', 'revolucao', 'previsoes', 'dinheiro' ou 'sexualidade' (true = sinastria, por compatibilidade).
 	 * @return array{dados: ?array, erros: string[]}
 	 */
 	public static function ler_formulario( $tipo = 'mapa' ) {
@@ -444,7 +500,8 @@ class GuiaAstral_Formulario {
 		$sinastria = 'sinastria' === $tipo;
 		$hora_obr  = array(
 			'revolucao' => 'a Revolução Solar',
-			'dinheiro'  => 'o Mapa do Dinheiro',
+			'dinheiro'    => 'o Mapa do Dinheiro',
+			'sexualidade' => 'o Mapa da Sexualidade',
 		);
 		$p1        = self::ler_pessoa( 'guiaastral', $sinastria ? ' da pessoa 1' : '', $hora_obr[ $tipo ] ?? false );
 		$erros     = $p1['erros'];
@@ -491,6 +548,18 @@ class GuiaAstral_Formulario {
 		}
 		if ( 'dinheiro' === $tipo && $dados ) {
 			$dados['tipo'] = 'dinheiro';
+		}
+		if ( 'sexualidade' === $tipo ) {
+			if ( '1' !== self::valor( 'guiaastral_maior_18' ) ) {
+				$erros[] = 'O Mapa da Sexualidade é um conteúdo adulto: confirme que você tem 18 anos ou mais.';
+			}
+			if ( $dados && ! self::tem_18_anos( $dados['data'] ) ) {
+				$erros[] = 'O Mapa da Sexualidade só pode ser feito para pessoas com 18 anos ou mais.';
+			}
+			if ( $dados && ! $erros ) {
+				$dados['tipo']           = 'sexualidade';
+				$dados['maior_de_idade'] = true;
+			}
 		}
 		if ( '1' !== self::valor( 'guiaastral_autorizacao' ) ) {
 			$erros[] = 'Confirme a autorização para uso dos dados de nascimento.';
@@ -549,6 +618,13 @@ class GuiaAstral_Formulario {
 				'Previsões de' => $d['nome'],
 				'Nascimento'   => self::nascimento_visivel( $d ) . ', ' . $d['cidade'],
 				'Ano'          => (string) $d['previsoes']['ano'],
+			);
+		}
+		if ( self::e_sexualidade( $d ) ) {
+			return array(
+				'Mapa da Sexualidade de' => $d['nome'],
+				'Nascimento'             => self::nascimento_visivel( $d ),
+				'Cidade'                 => $d['cidade'],
 			);
 		}
 		if ( self::e_dinheiro( $d ) ) {

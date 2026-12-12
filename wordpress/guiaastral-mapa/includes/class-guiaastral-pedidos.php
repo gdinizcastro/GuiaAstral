@@ -75,6 +75,9 @@ class GuiaAstral_Pedidos {
 			$corpo['ano_previsoes'] = (int) $d['previsoes']['ano'];
 		} elseif ( GuiaAstral_Formulario::e_dinheiro( $d ) ) {
 			$corpo['produto'] = 'dinheiro';
+		} elseif ( GuiaAstral_Formulario::e_sexualidade( $d ) ) {
+			$corpo['produto']        = 'sexualidade';
+			$corpo['maior_de_idade'] = true;
 		}
 		return $corpo;
 	}
@@ -237,6 +240,8 @@ class GuiaAstral_Pedidos {
 			$rotulo = 'Baixar as Previsões do Ano (PDF)';
 		} elseif ( GuiaAstral_Formulario::e_dinheiro( $d ) ) {
 			$rotulo = 'Baixar o Mapa do Dinheiro (PDF)';
+		} elseif ( GuiaAstral_Formulario::e_sexualidade( $d ) ) {
+			$rotulo = 'Baixar o Mapa da Sexualidade (PDF)';
 		} else {
 			$rotulo = 'Baixar o mapa astral (PDF)';
 		}
@@ -285,6 +290,8 @@ class GuiaAstral_Pedidos {
 			$nome = 'Previsoes ' . $d['previsoes']['ano'] . ' - ' . $d['nome'] . '.pdf';
 		} elseif ( GuiaAstral_Formulario::e_dinheiro( $d ) ) {
 			$nome = 'Mapa do Dinheiro - ' . $d['nome'] . '.pdf';
+		} elseif ( GuiaAstral_Formulario::e_sexualidade( $d ) ) {
+			$nome = 'Mapa da Sexualidade - ' . $d['nome'] . '.pdf';
 		} else {
 			$nome = 'Mapa Astral - ' . $d['nome'] . '.pdf';
 		}

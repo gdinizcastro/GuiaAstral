@@ -212,6 +212,28 @@ Para gerar um Mapa do Dinheiro de teste direto no servidor:
 sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral dinheiro --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --pais BR --saida /var/lib/guiaastral/dados/dinheiro-teste.pdf'
 ```
 
+## 13. Mapa da Sexualidade (leitura do mapa natal sobre afeto, desejo e intimidade, 18+)
+
+1. **Textos:** com o FileZilla, envie a pasta `textos/sexualidade` inteira para
+   `/var/lib/guiaastral/textos/sexualidade` (são 120 arquivos `.md`). Depois, rode no SSH
+   (conectado ao servidor): `chown -R guiaastral: /var/lib/guiaastral/textos` e confira com
+   `sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral textos --sexualidade'`
+   (deve mostrar 120 de 120).
+2. **WordPress:** atualize o plugin para a versão 0.11.0 e o tema para a 1.0.12. Crie o produto
+   **Produtos > Adicionar novo**, nome "Mapa da Sexualidade", endereço (slug) `mapa-da-sexualidade`,
+   preço R$ 79,90, marque **Virtual** e publique. Em **WooCommerce > GuiaAstral**, marque o
+   produto em **Produtos de mapa da sexualidade** (e em nenhuma outra lista) e salve.
+3. É um conteúdo **18+**: a página do produto mostra um aviso, pede a hora de nascimento
+   (obrigatória) e uma caixa "Confirmo que tenho 18 anos ou mais". O plugin e o serviço recusam
+   datas de nascimento de menores de 18 anos. O PDF chega por email com o nome
+   "Mapa da Sexualidade - Fulana.pdf" e traz o aviso de conteúdo adulto na capa e no fim.
+
+Para gerar um Mapa da Sexualidade de teste direto no servidor:
+
+```
+sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral sexualidade --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --pais BR --saida /var/lib/guiaastral/dados/sexualidade-teste.pdf'
+```
+
 ## Atualizar depois de uma mudança no GitHub
 
 ```

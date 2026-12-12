@@ -116,13 +116,16 @@ class PedidoEntrada(BaseModel):
     # "mapa" (mapa astral), "sinastria" (precisa de pessoa2) ou
     # "revolucao" (revolução solar: precisa da hora, de ano_revolucao e de cidade_revolucao) ou
     # "previsoes" (previsões do ano: precisa de ano_previsoes; a hora é opcional) ou
-    # "dinheiro" (mapa do dinheiro: precisa da hora)
-    produto: Literal["mapa", "sinastria", "revolucao", "previsoes", "dinheiro"] = "mapa"
+    # "dinheiro" (mapa do dinheiro: precisa da hora) ou
+    # "sexualidade" (mapa da sexualidade, 18+: precisa da hora e de maior_de_idade)
+    produto: Literal["mapa", "sinastria", "revolucao", "previsoes", "dinheiro", "sexualidade"] = "mapa"
     pessoa2: PessoaEntrada | None = None
     ano_revolucao: int | None = Field(default=None, ge=1901, le=2200)
     # Cidade onde a pessoa vai estar no aniversário
     cidade_revolucao: CidadeEntrada | None = None
     ano_previsoes: int | None = Field(default=None, ge=1901, le=2200)
+    # Confirmação de 18 anos ou mais (obrigatória no mapa da sexualidade)
+    maior_de_idade: bool = False
     reenviar: bool = False
 
     @model_validator(mode="after")
@@ -138,6 +141,11 @@ class PedidoEntrada(BaseModel):
             raise ValueError("as previsões do ano precisam de ano_previsoes")
         if self.produto == "dinheiro" and not self.hora_nascimento:
             raise ValueError("o mapa do dinheiro precisa da hora de nascimento")
+        if self.produto == "sexualidade":
+            if not self.hora_nascimento:
+                raise ValueError("o mapa da sexualidade precisa da hora de nascimento")
+            if not self.maior_de_idade:
+                raise ValueError("o mapa da sexualidade exige a confirmação de maioridade")
         return self
 
 
@@ -242,7 +250,7 @@ async def pdf_pedido(pedido_id: str, request: Request):
     if not pedido or pedido.estado != "enviado" or not arquivo.is_file():
         raise HTTPException(404, "PDF não disponível")
     nome = {"sinastria": "Sinastria.pdf", "revolucao": "Revolução Solar.pdf", "previsoes": "Previsões do Ano.pdf",
-            "dinheiro": "Mapa do Dinheiro.pdf"}.get(
+            "dinheiro": "Mapa do Dinheiro.pdf", "sexualidade": "Mapa da Sexualidade.pdf"}.get(
         pedido.dados.get("produto"), "Mapa Astral.pdf"
     )
     return FileResponse(arquivo, media_type="application/pdf", filename=nome)
