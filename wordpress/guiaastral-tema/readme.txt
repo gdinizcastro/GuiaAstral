@@ -42,3 +42,6 @@ Mapa da Sexualidade disponível (R$ 79,90, conteúdo 18+): card em "Nossas solu�
 
 == 1.0.13 ==
 Tiragem de Tarot disponível (R$ 59,90): card em "Nossas soluções", item no menu Soluções, link no rodapé e na barra lateral do blog, todos para /produto/tiragem-de-tarot/ (precisa do plugin 0.12.0). Imagem tarot.jpg. Com 7 produtos, o último card fica centralizado na terceira linha.
+
+== 1.0.14 ==
+Mensagem "adicionado ao carrinho" com botão verde "Finalizar compra" (vai ao checkout). Produtos da home em carrossel automático (setas, pontos, pausa ao passar o mouse/tocar). Checkout sem "Adicionar uma nota ao pedido" e com preenchimento de rua, cidade e estado pelo CEP (ViaCEP, assets/js/cep.js). Links das redes sociais editáveis em Aparência > Redes sociais (shortcode [guiaastral_redes]).

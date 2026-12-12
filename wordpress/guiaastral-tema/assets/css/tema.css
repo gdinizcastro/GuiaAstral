@@ -73,7 +73,9 @@
 /* ---------- Faixa do app ---------- */
 .ga-faixa-app p { margin: 0; }
 .ga-faixa-app a { color: var(--ga-noite-media); text-decoration: underline; font-weight: 800; }
-.ga-redes.wp-block-social-links { gap: 8px !important; }
+.ga-redes { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; color: var(--ga-noite-media); }
+.ga-redes .wp-social-link a { display: flex; color: inherit; text-decoration: none; }
+.ga-redes-rodape { color: var(--ga-dourado); }
 .ga-redes .wp-social-link {
 	border: 1px solid rgba(20, 28, 51, .35);
 	border-radius: 50%;
@@ -84,7 +86,7 @@
 .ga-redes-rodape .wp-social-link { border-color: rgba(223, 179, 101, .45); }
 .ga-redes-rodape .wp-social-link a { padding: 10px !important; }
 .ga-redes-rodape .wp-social-link:hover { background: var(--ga-dourado); }
-.ga-redes-rodape .wp-social-link:hover svg { fill: var(--ga-noite-media); }
+.ga-redes-rodape .wp-social-link:hover { color: var(--ga-noite-media); }
 
 /* ---------- Cabeçalho ---------- */
 .ga-cabecalho { position: relative; z-index: 50; border-bottom: 1px solid rgba(223, 179, 101, .25); }
@@ -773,3 +775,85 @@
 .ga-form-comentario .comment-form-cookies-consent label { font-weight: 400; }
 .ga-form-comentario .comment-notes { font-size: .875rem; color: var(--ga-texto-suave); }
 .ga-cmt-extra { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+
+/* ---------- Botão "Finalizar compra" na mensagem do carrinho ---------- */
+a.ga-finalizar,
+.woocommerce-message a.ga-finalizar,
+.wc-block-components-notice-banner a.ga-finalizar {
+	background: #14532d !important;
+	color: #fff !important;
+	border-radius: 999px !important;
+	padding: .65em 1.4em !important;
+	font-weight: 800;
+	text-decoration: none !important;
+	display: inline-block;
+	float: none !important;
+	margin-right: 12px;
+	order: -1;
+}
+a.ga-finalizar:hover { background: #0f3d21 !important; }
+
+/* ---------- Carrossel dos produtos (home) ---------- */
+.ga-carrossel-caixa { position: relative; }
+.ga-carrossel-caixa .ga-grade-produtos.ga-carrossel {
+	display: flex !important;
+	grid-template-columns: none !important;
+	gap: 22px;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	padding: 6px 4px 18px;
+	margin: 0;
+	max-width: none;
+}
+.ga-grade-produtos.ga-carrossel::-webkit-scrollbar { display: none; }
+.ga-grade-produtos.ga-carrossel > .ga-produto {
+	grid-column: auto !important;
+	flex: 0 0 calc((100% - 44px) / 3);
+	scroll-snap-align: start;
+	margin: 0;
+}
+@media (min-width: 601px) and (max-width: 900px) {
+	.ga-grade-produtos.ga-carrossel > .ga-produto { flex-basis: calc((100% - 22px) / 2); }
+}
+@media (max-width: 600px) {
+	.ga-grade-produtos.ga-carrossel > .ga-produto { flex-basis: 100%; }
+}
+.ga-seta {
+	position: absolute;
+	top: 40%;
+	z-index: 3;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	border: 1px solid rgba(223, 179, 101, .8);
+	background: var(--ga-azul);
+	color: var(--ga-dourado);
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: 0 6px 18px rgba(14, 20, 38, .25);
+}
+.ga-seta:hover { background: var(--ga-dourado); color: var(--ga-noite-media); }
+.ga-seta-ant { left: -14px; }
+.ga-seta-prox { right: -14px; }
+.ga-pontos { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+.ga-ponto {
+	width: 10px;
+	height: 10px;
+	padding: 0;
+	border-radius: 50%;
+	border: 0;
+	background: var(--ga-borda);
+	cursor: pointer;
+}
+.ga-ponto.ativo { background: var(--ga-dourado); transform: scale(1.25); }
+@media (max-width: 600px) {
+	.ga-seta-ant { left: 2px; }
+	.ga-seta-prox { right: 2px; }
+}
+
+/* Checkout: sem a nota do pedido (reforço do filtro em PHP) */
+.wc-block-checkout__add-note,
+.woocommerce-additional-fields { display: none !important; }

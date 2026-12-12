@@ -15,17 +15,9 @@
 <p class="ga-faixa-app-texto has-pequeno-font-size"><strong>Em breve: o app GuiaAstral, com seu horóscopo e seu mapa no celular.</strong> <a href="#avise-me">Quero ser avisado</a></p>
 <!-- /wp:paragraph -->
 
-<!-- wp:social-links {"iconColor":"noite-media","iconColorValue":"#141C33","size":"has-small-icon-size","className":"is-style-logos-only ga-redes","layout":{"type":"flex","flexWrap":"nowrap"}} -->
-<ul class="wp-block-social-links has-small-icon-size has-icon-color is-style-logos-only ga-redes"><!-- wp:social-link {"url":"https://instagram.com/","service":"instagram"} /-->
-
-<!-- wp:social-link {"url":"https://www.tiktok.com/","service":"tiktok"} /-->
-
-<!-- wp:social-link {"url":"https://www.youtube.com/","service":"youtube"} /-->
-
-<!-- wp:social-link {"url":"https://www.facebook.com/","service":"facebook"} /-->
-
-<!-- wp:social-link {"url":"https://wa.me/","service":"whatsapp"} /--></ul>
-<!-- /wp:social-links --></div>
+<!-- wp:shortcode -->
+[guiaastral_redes]
+<!-- /wp:shortcode --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group -->
 

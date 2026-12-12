@@ -123,3 +123,105 @@
 		}
 	} );
 } )();
+
+
+/* GuiaAstral: carrossel automático dos produtos da home (avança um, pausa, avança outro). */
+( function () {
+	var PAUSA = 4500;
+	var grade = document.querySelector( '#solucoes .ga-grade-produtos' );
+	if ( ! grade || grade.children.length < 2 ) {
+		return;
+	}
+	var caixa = document.createElement( 'div' );
+	caixa.className = 'alignwide ga-carrossel-caixa';
+	caixa.style.marginTop = grade.style.marginTop || '40px';
+	grade.style.marginTop = '0';
+	grade.classList.remove( 'alignwide' );
+	grade.parentNode.insertBefore( caixa, grade );
+	caixa.appendChild( grade );
+	grade.classList.add( 'ga-carrossel' );
+
+	function botao( classe, texto, rotulo ) {
+		var b = document.createElement( 'button' );
+		b.type = 'button';
+		b.className = classe;
+		b.textContent = texto;
+		b.setAttribute( 'aria-label', rotulo );
+		return b;
+	}
+	var ant = botao( 'ga-seta ga-seta-ant', '‹', 'Produto anterior' );
+	var prox = botao( 'ga-seta ga-seta-prox', '›', 'Próximo produto' );
+	var pontos = document.createElement( 'div' );
+	pontos.className = 'ga-pontos';
+	caixa.appendChild( ant );
+	caixa.appendChild( prox );
+	caixa.appendChild( pontos );
+
+	function passo() {
+		var c = grade.children;
+		return c[ 1 ].offsetLeft - c[ 0 ].offsetLeft;
+	}
+	function total() {
+		var visiveis = Math.max( 1, Math.round( grade.clientWidth / passo() ) );
+		return Math.max( 1, grade.children.length - visiveis + 1 );
+	}
+	function atual() {
+		return Math.round( grade.scrollLeft / passo() );
+	}
+	function ir( i ) {
+		var n = total();
+		i = ( i + n ) % n;
+		grade.scrollTo( { left: i * passo(), behavior: 'smooth' } );
+	}
+	function desenharPontos() {
+		var n = total();
+		if ( pontos.children.length !== n ) {
+			pontos.innerHTML = '';
+			for ( var k = 0; k < n; k++ ) {
+				( function ( idx ) {
+					var p = botao( 'ga-ponto', '', 'Ir para o produto ' + ( idx + 1 ) );
+					p.addEventListener( 'click', function () { ir( idx ); reiniciar(); } );
+					pontos.appendChild( p );
+				} )( k );
+			}
+		}
+		var a = Math.min( atual(), n - 1 );
+		Array.prototype.forEach.call( pontos.children, function ( p, idx ) {
+			p.classList.toggle( 'ativo', idx === a );
+		} );
+	}
+	var tempo = null;
+	var pausado = false;
+	function iniciar() {
+		parar();
+		if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			return;
+		}
+		tempo = window.setInterval( function () {
+			if ( ! pausado && ! document.hidden ) {
+				ir( atual() + 1 );
+			}
+		}, PAUSA );
+	}
+	function parar() {
+		if ( tempo ) {
+			window.clearInterval( tempo );
+			tempo = null;
+		}
+	}
+	function reiniciar() { iniciar(); }
+	ant.addEventListener( 'click', function () { ir( atual() - 1 ); reiniciar(); } );
+	prox.addEventListener( 'click', function () { ir( atual() + 1 ); reiniciar(); } );
+	caixa.addEventListener( 'mouseenter', function () { pausado = true; } );
+	caixa.addEventListener( 'mouseleave', function () { pausado = false; } );
+	caixa.addEventListener( 'focusin', function () { pausado = true; } );
+	caixa.addEventListener( 'focusout', function () { pausado = false; } );
+	// Toque: pausa enquanto o dedo está na tela e por um tempo depois.
+	caixa.addEventListener( 'touchstart', function () { pausado = true; }, { passive: true } );
+	caixa.addEventListener( 'touchend', function () { window.setTimeout( function () { pausado = false; }, PAUSA ); }, { passive: true } );
+	grade.addEventListener( 'scroll', function () { window.requestAnimationFrame( desenharPontos ); }, { passive: true } );
+	window.addEventListener( 'resize', desenharPontos );
+	window.addEventListener( 'load', desenharPontos );
+	desenharPontos();
+	iniciar();
+} )();
