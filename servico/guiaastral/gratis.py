@@ -24,7 +24,7 @@ import resvg_py
 
 from .calculo import Mapa
 from .config import Config
-from .email_brevo import ErroEmail, enviar_email
+from .email_brevo import ErroEmail, enviar_email, faixa_logo
 from .pdf import resolver_variaveis_css
 from .textos import Textos
 
@@ -262,16 +262,7 @@ def html_email_resumo(
     resumo: dict, url_oferta: str | None, url_roda: str | None = None, url_logo: str | None = None
 ) -> str:
     primeiro_nome = escape(resumo["nome"].split()[0]) if resumo["nome"].split() else ""
-    logo = ""
-    if url_logo:
-        logo = (
-            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
-            'style="background:#17103E;border-radius:8px;margin:0 0 18px;">'
-            '<tr><td align="center" bgcolor="#17103E" style="padding:22px 16px;">'
-            f'<img src="{escape(url_logo, quote=True)}" alt="GuiaAstral" width="306" '
-            'style="width:306px;max-width:90%;height:auto;border:0;display:block;margin:0 auto;">'
-            "</td></tr></table>"
-        )
+    logo = faixa_logo(url_logo)
     roda = ""
     if url_roda:
         roda = (

@@ -90,3 +90,12 @@ def test_fila_gera_e_envia_sinastria(tmp_path, monkeypatch):
     args, kwargs = enviados[0]
     assert "Sinastria de Ana e Bruno" in args[3]
     assert kwargs["anexo"][0] == "Sinastria - Ana e Bruno.pdf"
+
+
+def test_emails_de_entrega_com_logo():
+    from guiaastral.email_brevo import html_email_cliente, html_email_sinastria
+
+    url = "https://servico.guiaastral.shop/marca/logo.png"
+    for html in (html_email_sinastria("Ana Souza", "Ana e Bruno", url), html_email_cliente("Ana", "Ana", url)):
+        assert "#17103E" in html and url in html
+    assert "#17103E" not in html_email_sinastria("Ana", "Ana e Bruno")
