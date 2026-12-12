@@ -32,6 +32,12 @@ class Config:
     # Mapa grátis: lista da Brevo que recebe os contatos (0 = não envia para a Brevo)
     brevo_lista_leads: int
     brevo_atributo_nome: str
+    # Lista da Brevo que recebe o email de todo cliente que compra (0 = não envia)
+    brevo_lista_clientes: int
+    # Lista da Brevo que espelha quem assinou o "Receba todo dia" (0 = só guarda aqui)
+    brevo_lista_diario: int
+    # Hora (Brasília) a partir da qual o horóscopo por email é enviado
+    hora_envio_diario: int
     brevo_atributo_whatsapp: str
     # Limite de mapas grátis por hora no serviço todo (proteção contra abuso)
     limite_gratis_hora: int
@@ -57,6 +63,9 @@ class Config:
             email_admin=_texto("EMAIL_ADMIN"),
             brevo_lista_leads=_inteiro("BREVO_LISTA_LEADS", 0),
             brevo_atributo_nome=_texto("BREVO_ATRIBUTO_NOME", "NOME"),
+            brevo_lista_clientes=_inteiro("BREVO_LISTA_CLIENTES", 3),
+            brevo_lista_diario=_inteiro("BREVO_LISTA_DIARIO", 0),
+            hora_envio_diario=min(_inteiro("HORA_ENVIO_DIARIO", 7), 23),
             brevo_atributo_whatsapp=_texto("BREVO_ATRIBUTO_WHATSAPP", "WHATSAPP"),
             limite_gratis_hora=_inteiro("LIMITE_GRATIS_HORA", 300),
             segredo_webhook=_texto("SEGREDO_WEBHOOK"),

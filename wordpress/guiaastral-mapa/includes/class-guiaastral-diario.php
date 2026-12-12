@@ -178,8 +178,8 @@ class GuiaAstral_Diario {
 		$atts = shortcode_atts(
 			array(
 				'estreito'     => '',
-				'receba_link'  => home_url( '/#mapa-gratis' ),
-				'receba_texto' => 'Horóscopo e reflexão do dia no seu e-mail ou WhatsApp, de graça.',
+				'receba_link'  => home_url( '/receba-todo-dia/' ),
+				'receba_texto' => 'Horóscopo e reflexão do dia no seu e-mail, de graça.',
 			),
 			$atts,
 			'guiaastral_energias'

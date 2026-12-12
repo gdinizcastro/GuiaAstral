@@ -279,3 +279,28 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 5. Na primeira abertura do painel (com os produtos marcados em WooCommerce > GuiaAstral), o plugin cria "Mapa Astral + Sinastria" e "Mapa do Dinheiro + Mapa da Sexualidade" a R$ 139,90. Se já estiver tudo marcado, abra o painel uma vez e confira em **Combos**.
 6. Cupons de desconto continuam funcionando em cima dos produtos; o desconto do combo é somado a eles.
 7. Página inicial: o tema 1.0.14 mostra a seção "Combos com preço especial" logo depois de "Nossas soluções" (shortcode `[guiaastral_combos]`). Ela some sozinha se não houver combos publicados. Instale o tema 1.0.14 junto com o plugin 0.13.0.
+
+## 16. Receba todo dia, lista da Brevo para clientes (plugin 0.14.0)
+
+**No servidor** (rode no SSH, conectado ao servidor):
+
+1. Atualize o serviço: `bash /opt/guiaastral/deploy/instalar.sh servico.guiaastral.shop`
+2. Confira o arquivo de configuração: `sudo nano /etc/guiaastral/guiaastral.env`. Acrescente (se não existir):
+   - `BREVO_LISTA_CLIENTES=3` (lista "Segunda Compra"; já é o padrão)
+   - `HORA_ENVIO_DIARIO=7` (horário de Brasília; já é o padrão)
+   - `BREVO_LISTA_DIARIO=` com o número de uma lista da Brevo (opcional, só para você ver quem assinou; crie uma lista "Receba todo dia" e copie o número). Deixe 0 para não usar.
+3. Reinicie: `sudo systemctl restart guiaastral`
+
+**No WordPress:**
+
+4. Plugins > Adicionar novo > Enviar plugin: envie `guiaastral-mapa-0.14.0.zip` e substitua a versão atual.
+5. O plugin cria sozinho (ao abrir o painel) a página **Receba todo dia** (`/receba-todo-dia/`)
+6. Limpe o cache do LiteSpeed. O card "Quero receber" da página inicial passa a levar para `/receba-todo-dia/`.
+7. Política de privacidade: copie o texto novo de `paginas-legais/politica-de-privacidade.md` (menu Configurações > Privacidade, ou a página da política) para o site.
+
+**Como funciona:**
+
+- A pessoa informa nome, e-mail e signo e marca a autorização. Ela recebe na hora um e-mail de boas-vindas com o horóscopo de hoje e, depois, o do signo dela todo dia a partir das 7h (Brasília). Todo e-mail tem o link de cancelar (um clique, sem login).
+- As inscrições ficam no servidor (arquivo `inscritos.sqlite3`). Teste: inscreva um e-mail seu e confira o e-mail de boas-vindas. Para testar o envio das 7h, no dia seguinte confira a caixa de entrada.
+- Atenção ao limite do plano grátis da Brevo (300 e-mails por dia): a partir de ~300 inscritos, passe para um plano pago.
+- Todo pedido pago (qualquer produto) coloca o e-mail do cliente na lista #3 da Brevo, sem duplicar. Em cada pedido aparece a nota "Email do cliente adicionado à lista da Brevo". Se falhar, o plugin tenta de novo sozinho. O checkout avisa que o e-mail recebe novidades.
