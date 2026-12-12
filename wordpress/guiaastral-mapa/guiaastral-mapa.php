@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       GuiaAstral – Mapa Astral
  * Description:       Pede os dados de nascimento na página do produto (uma pessoa no mapa astral e na revolução solar, duas na sinastria), envia os pedidos pagos ao serviço de mapas do GuiaAstral, oferece o download do PDF em "Minha conta" e o mapa grátis com captura de contato ([guiaastral_mapa_gratis]), o horóscopo e as energias do dia ([guiaastral_horoscopo], [guiaastral_energias]), os depoimentos e logos de mídia cadastrados no painel o formulário da página Contato ([guiaastral_contato]) os comentários do blog com moderação e proteção contra spam os combos de produtos com desconto automático, o Receba todo dia (horóscopo por email) e a lista da Brevo para quem compra.
- * Version:           0.15.0
+ * Version:           0.15.1
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GUIAASTRAL_VERSAO', '0.15.0' );
+define( 'GUIAASTRAL_VERSAO', '0.15.1' );
 define( 'GUIAASTRAL_ARQUIVO', __FILE__ );
 define( 'GUIAASTRAL_URL', plugin_dir_url( __FILE__ ) );
 

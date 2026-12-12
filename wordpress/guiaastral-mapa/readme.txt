@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.15.0
+Stable tag: 0.15.1
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -30,6 +30,7 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * Mapa da Sexualidade (0.13.0): marque um produto em "Produtos de mapa da sexualidade". É um conteúdo 18+: a página do produto mostra um aviso, pede os dados de nascimento com hora obrigatória e uma confirmação de maioridade, e recusa datas de nascimento de menores de 18 anos. O serviço lê Vênus, Marte, Lua, Plutão, Lua Negra e as casas 5, 7, 8 e 12 e envia o PDF com perfil, ingredientes da intimidade e textos de cada ponto, sem conteúdo explícito.
 * Tiragem de Tarot (0.13.0): marque um produto em "Produtos de tiragem de tarot". A página do produto pede só nome, tema (geral, amor, trabalho e dinheiro ou crescimento) e uma pergunta opcional, sem dados de nascimento. O serviço sorteia 5 cartas do baralho original do GuiaAstral (78 cartas) e envia o PDF com a leitura de cada posição e síntese final.
 * Combos (0.13.0): menu "Combos" no painel. Cada combo tem nome, produtos e preço do conjunto. Quando todos os produtos estão no carrinho, o desconto é aplicado sozinho (linha "Combo: ..." nos totais) e cada produto continua no pedido, então cada PDF é gerado. Avisos "adicione X e pague menos" na página dos produtos e no carrinho, e a vitrine [guiaastral_combos] para a página inicial (o tema 1.0.14 já a mostra depois de "Nossas soluções"). Na primeira abertura do painel após os produtos estarem marcados, cria "Mapa Astral + Sinastria" e "Mapa do Dinheiro + Mapa da Sexualidade" a R$ 139,90.
+* Combo em etapas (0.15.1): como cada produto pede os dados na própria página, o botão "Quero o combo" abre o primeiro produto com o combo marcado; ao adicionar, o cliente é levado ao próximo produto do combo e, no fim, ao carrinho, onde o desconto aparece.
 * Horóscopo do dia: ao abrir o painel pela primeira vez depois de instalar a versão 0.4.0, o plugin cria a página /horoscopo/ (os 12 signos com o resumo do dia) e as 12 páginas /horoscopo/aries/, /horoscopo/touro/ etc., com a previsão completa de cada signo (panorama, amor, trabalho, conselho, número da sorte, cor do dia e fase da Lua). O conteúdo vem do serviço (rota /diario) e muda sozinho à meia-noite de Brasília. Shortcodes: [guiaastral_horoscopo] e [guiaastral_horoscopo signo="aries"].
 * Energias do dia: o shortcode [guiaastral_energias] mostra reflexão do dia, cor da semana, número da sorte, fase da Lua (desenhada como é vista no Brasil) e cor do mês. O tema GuiaAstral 1.0.3 já usa esse shortcode na página inicial.
 * Com o LiteSpeed Cache, as páginas que mostram o horóscopo ou as energias ficam guardadas no máximo até a meia-noite.
@@ -39,5 +40,5 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * Receba todo dia (0.14.0): o shortcode [guiaastral_receba] (página /receba-todo-dia/, criada sozinha) pede nome, e-mail e signo, com autorização. O serviço manda um e-mail de boas-vindas com o horóscopo de hoje e, depois, o horóscopo do signo todo dia a partir das 7h de Brasília. Cada e-mail tem link para cancelar com um clique. O card "Receba todo dia" da página inicial aponta para essa página.
 * Lista da Brevo para clientes (0.14.0): todo pedido pago (Processando ou Concluído), de qualquer produto, coloca o e-mail do cliente na lista da Brevo configurada no servidor (BREVO_LISTA_CLIENTES, padrão 3 = "Segunda Compra"), sem duplicar. Se falhar, tenta de novo sozinho e o pedido não é afetado. O checkout avisa que o e-mail recebe novidades.
 * 0.13.1: os combos iniciais também são criados quando os produtos ainda não foram marcados em WooCommerce > GuiaAstral (o plugin procura pelos endereços mapa-astral-completo, sinastria-amorosa, mapa-do-dinheiro e mapa-da-sexualidade).
-* 0.15.0: nova aparência do Receba todo dia (painel escuro, cartão, signos para escolher com um toque) e menu WooCommerce > Receba todo dia, com o botão "Enviar e-mail de teste".
+* 0.15.1: nova aparência do Receba todo dia (painel escuro, cartão, signos para escolher com um toque) e menu WooCommerce > Receba todo dia, com o botão "Enviar e-mail de teste".
 * 0.14.1: o desconto dos combos agora baixa o preço de cada produto no carrinho (aparece na linha do produto, com o preço normal riscado, no carrinho em blocos, no checkout e no pedido), em vez de uma linha "Combo: ..." nos totais. Também vale para outro produto marcado no mesmo tipo (mesma lista em WooCommerce > GuiaAstral).

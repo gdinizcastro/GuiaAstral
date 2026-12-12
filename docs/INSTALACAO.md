@@ -310,3 +310,5 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 - Atualize o serviço (rode no SSH, conectado ao servidor): `bash /opt/guiaastral/deploy/instalar.sh servico.guiaastral.shop` e depois `sudo systemctl restart guiaastral`.
 - Instale o plugin 0.15.0 e abra **WooCommerce > Receba todo dia**. Confira o e-mail (vem preenchido com o seu), escolha um signo e clique em **Enviar e-mail de teste**. O e-mail chega em segundos, igual ao dos inscritos. Ninguém é inscrito por causa do teste.
 - Alternativa pelo SSH (conectado ao servidor): `set -a; . /etc/guiaastral/guiaastral.env; set +a; /opt/guiaastral/.venv/bin/guiaastral diario-teste --para SEUEMAIL --signo leao`
+
+Combos em etapas (plugin 0.15.1): cada produto pede dados de nascimento na própria página, então o combo é montado passo a passo. "Quero o combo" abre o primeiro produto; ao adicionar, o cliente vai para o próximo produto do combo e depois para o carrinho, onde o desconto aparece.
