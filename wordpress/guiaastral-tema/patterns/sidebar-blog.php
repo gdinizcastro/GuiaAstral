@@ -15,6 +15,7 @@ $produtos = array(
 	array( 'revolucao-solar', 'Revolução Solar', 'revolucao-solar.jpg', 'R$ 79,90' ),
 	array( 'previsoes-do-ano', 'Previsões do Ano', 'previsoes.jpg', 'R$ 79,90' ),
 	array( 'mapa-do-dinheiro', 'Mapa do Dinheiro', 'dinheiro.jpg', 'R$ 79,90' ),
+	array( 'mapa-da-sexualidade', 'Mapa da Sexualidade', 'sexualidade.jpg', 'R$ 79,90' ),
 );
 $itens = '';
 foreach ( $produtos as $p ) {

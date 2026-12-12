@@ -19,8 +19,9 @@ from .calculo import DadosNascimento, ErroDados, calcular_mapa
 from .cidades import Cidade, ErroCidade, cidade_por_id
 from .config import Config
 from .dinheiro import calcular_dinheiro
-from .email_brevo import enviar_email, html_email_cliente, html_email_dinheiro, html_email_previsoes, html_email_revolucao, html_email_sinastria
-from .pdf import gerar_pdf, gerar_pdf_dinheiro, gerar_pdf_previsoes, gerar_pdf_revolucao, gerar_pdf_sinastria
+from .sexualidade import calcular_sexualidade
+from .email_brevo import enviar_email, html_email_cliente, html_email_dinheiro, html_email_previsoes, html_email_revolucao, html_email_sexualidade, html_email_sinastria
+from .pdf import gerar_pdf, gerar_pdf_dinheiro, gerar_pdf_previsoes, gerar_pdf_revolucao, gerar_pdf_sexualidade, gerar_pdf_sinastria
 from .previsoes import calcular_previsoes
 from .revolucao import calcular_revolucao
 from .sinastria import calcular_sinastria, primeiro_nome
@@ -207,6 +208,11 @@ class Fila:
                 assunto = f"O Mapa do Dinheiro de {nascimento.nome} chegou ✨"
                 html = html_email_dinheiro(destinatario, nascimento.nome, url_logo)
                 arquivo = f"Mapa do Dinheiro - {nascimento.nome}.pdf"
+            elif pedido.dados.get("produto") == "sexualidade":
+                pdf = gerar_pdf_sexualidade(calcular_sexualidade(nascimento), textos, self.config.pasta_marca)
+                assunto = f"O Mapa da Sexualidade de {nascimento.nome} chegou ✨"
+                html = html_email_sexualidade(destinatario, nascimento.nome, url_logo)
+                arquivo = f"Mapa da Sexualidade - {nascimento.nome}.pdf"
             else:
                 pdf = gerar_pdf(calcular_mapa(nascimento), textos, self.config.pasta_marca)
                 assunto = f"O Mapa Astral de {nascimento.nome} chegou ✨"

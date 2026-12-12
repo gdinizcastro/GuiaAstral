@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Mapa da Sexualidade de {{ d.nome }}</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+{% set venus = m.planeta("venus") %}{% set marte = m.planeta("mars") %}{% set lua = m.planeta("moon") %}{% set plutao = m.planeta("pluto") %}
+{% set lilith = m.lilith %}
+
+{# ---------- Capa ---------- #}
+<section class="capa">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="GuiaAstral">{% else %}<p class="marca">GuiaAstral</p>{% endif %}
+  <div class="capa-titulo">
+    <p class="sobretitulo">Mapa da Sexualidade</p>
+    <h1>{{ d.nome }}</h1>
+    <p class="capa-dados">
+      {{ d.data_extenso }} · {{ d.hora_extenso }}<br>
+      {{ d.cidade.descricao }}
+    </p>
+  </div>
+  <p class="capa-rodape">Conteúdo para maiores de 18 anos · guiaastral.shop</p>
+</section>
+
+{# ---------- Introdução ---------- #}
+<section class="capitulo">
+  <h2>Antes de começar</h2>
+  {{ texto("sexualidade/introducao/o-que-e-mapa-da-sexualidade") | safe }}
+  <div class="momento">
+    <p class="momento-titulo">Um combinado importante</p>
+    <p>Este material é para maiores de 18 anos. Ele fala de afeto, desejo e intimidade de um jeito
+    simbólico e respeitoso, sem conteúdo explícito. Não define nem rotula orientação sexual ou
+    identidade de ninguém: cada pessoa vive o amor e o desejo do seu jeito, com quem quiser, sempre
+    com consentimento. Também não promete resultados e não substitui a orientação de profissionais
+    de saúde, como psicólogos, terapeutas sexuais e médicos.</p>
+  </div>
+  {{ texto("sexualidade/introducao/como-ler") | safe }}
+</section>
+
+{# ---------- Roda e pontos ---------- #}
+<section class="capitulo">
+  <h2>Os pontos da intimidade no seu mapa</h2>
+  <img class="roda roda-rs" src="{{ roda }}" alt="Roda do mapa astral">
+  <table class="posicoes">
+    <thead><tr><th>Ponto</th><th>Signo</th><th>Grau</th><th>Casa</th></tr></thead>
+    <tbody>
+      {% for p in [venus, marte, lua, plutao] %}
+      <tr><td><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }}{% if p.retrogrado %} <span class="rx" title="retrógrado">R</span>{% endif %}</td><td><span class="simbolo">{{ p.signo_simbolo }}</span> {{ p.signo }}</td><td>{{ p.grau }}</td><td>{{ p.casa }}</td></tr>
+      {% endfor %}
+      <tr class="destaque"><td><span class="simbolo">{{ lilith.simbolo }}</span> {{ lilith.nome }}</td><td><span class="simbolo">{{ lilith.signo_simbolo }}</span> {{ lilith.signo }}</td><td>{{ lilith.grau }}</td><td>{{ lilith.casa }}</td></tr>
+      {% for casa, rotulo in [(5, "Casa 5: prazer e romance"), (7, "Casa 7: parcerias"), (8, "Casa 8: intimidade profunda"), (12, "Casa 12: fantasias e segredos")] %}
+      {% set c = m.cuspides[casa] %}
+      <tr><td>{{ rotulo }}</td><td><span class="simbolo">{{ c.signo_simbolo }}</span> {{ c.signo }}</td><td>{{ c.grau }}</td><td>{{ casa }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="nota">Casas no sistema Placidus. Quando a tabela mostra o signo de uma casa, é o signo em que ela começa.
+  A Lua Negra usada aqui é a Lilith média.</p>
+</section>
+
+{# ---------- Perfil ---------- #}
+<section class="capitulo">
+  <h2>Seu jeito de amar e desejar</h2>
+  <h3>{{ m.nome_perfil }}</h3>
+  <div class="barras">
+    {% for nome, pct in m.elementos.items() %}
+    <div class="barra"><span class="rotulo">{{ nome }}</span><span class="trilho"><span class="cheio el-{{ loop.index }}" style="width: {{ pct }}%"></span></span><span class="pct">{{ pct }}%</span></div>
+    {% endfor %}
+  </div>
+  <p class="nota">Proporção dos elementos em Vênus, Marte, Lua, Lua Negra, Ascendente e nas casas 5 e 8.</p>
+  {{ texto("sexualidade/perfil/" ~ m.perfil) | safe }}
+
+  {# ---------- Ingredientes ---------- #}
+  <h3>Os ingredientes da sua intimidade</h3>
+  {{ texto("sexualidade/introducao/ingredientes") | safe }}
+  <div class="barras afinidade">
+    {% for i in m.ingredientes %}
+    <div class="barra"><span class="rotulo">{{ i.nome }}</span><span class="trilho"><span class="cheio afin" style="width: {{ i.intensidade }}%"></span></span><span class="pct">{{ i.intensidade }}%</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---------- Vênus, Marte e Lua ---------- #}
+<section class="capitulo">
+  <h2>Amor, desejo e emoção</h2>
+  <div class="bloco">
+  <h3><span class="simbolo">♀</span> Vênus em {{ venus.signo }}, na casa {{ venus.casa }}</h3>
+  <p class="subtitulo">Como você ama, o que te encanta e como gosta de receber carinho</p>
+  {{ texto("sexualidade/venus-signo/" ~ venus.signo_chave) | safe }}
+  </div>
+
+  <div class="bloco">
+  <h3><span class="simbolo">♂</span> Marte em {{ marte.signo }}, na casa {{ marte.casa }}</h3>
+  <p class="subtitulo">Como o desejo desperta e como você toma a iniciativa</p>
+  {{ texto("sexualidade/marte-signo/" ~ marte.signo_chave) | safe }}
+  </div>
+
+  <div class="bloco">
+  <h3><span class="simbolo">☽</span> Lua em {{ lua.signo }}, na casa {{ lua.casa }}</h3>
+  <p class="subtitulo">O que você precisa sentir para se entregar de verdade</p>
+  {{ texto("sexualidade/lua-signo/" ~ lua.signo_chave) | safe }}
+  </div>
+
+  <div class="bloco">
+  <h3>{{ m.nome_venus_marte }}</h3>
+  <p class="subtitulo">A conversa entre o seu jeito de amar e o seu jeito de desejar</p>
+  {{ texto("sexualidade/venus-marte/" ~ m.venus_marte) | safe }}
+  </div>
+</section>
+
+{# ---------- Casas ---------- #}
+<section class="capitulo">
+  <h2>As casas da intimidade</h2>
+  <div class="bloco">
+  <h3>Casa 5 em {{ m.cuspides[5].signo }}</h3>
+  <p class="subtitulo">Prazer, romance, flerte e o lado brincalhão do amor</p>
+  {{ texto("sexualidade/casa5-signo/" ~ m.cuspides[5].signo_chave) | safe }}
+  </div>
+
+  <div class="bloco">
+  <h3>Casa 7 em {{ m.cuspides[7].signo }}</h3>
+  <p class="subtitulo">O que você busca em quem caminha ao seu lado</p>
+  {{ texto("sexualidade/casa7-signo/" ~ m.cuspides[7].signo_chave) | safe }}
+  </div>
+
+  <div class="bloco">
+  <h3>Casa 8 em {{ m.cuspides[8].signo }}</h3>
+  <p class="subtitulo">Intimidade profunda, confiança e entrega</p>
+  {{ texto("sexualidade/casa8-signo/" ~ m.cuspides[8].signo_chave) | safe }}
+  </div>
+
+  <div class="bloco">
+  <h3>Casa 12 em {{ m.cuspides[12].signo }}</h3>
+  <p class="subtitulo">Fantasias, imaginação e o que você guarda só para si</p>
+  {{ texto("sexualidade/casa12-signo/" ~ m.cuspides[12].signo_chave) | safe }}
+  </div>
+</section>
+
+{# ---------- Plutão e Lilith ---------- #}
+<section class="capitulo">
+  <h2>Intensidade e desejo autêntico</h2>
+  <h3><span class="simbolo">♇</span> Plutão na casa {{ plutao.casa }}</h3>
+  <p class="subtitulo">Onde mora a sua intensidade e o poder de transformação</p>
+  {{ texto(chave_casa("plutao-casa", plutao.casa)) | safe }}
+  {% if m.plutao_toca %}
+  <p>No seu mapa, Plutão conversa diretamente com {{ m.plutao_toca | map(attribute="nome") | join(" e ") }}.
+  Isso costuma trazer profundidade aos vínculos: você tende a sentir as coisas por inteiro, e
+  relações mornas raramente te satisfazem. O caminho é usar essa força para criar laços verdadeiros,
+  sem se perder no controle ou no ciúme.</p>
+  {% endif %}
+
+  <h3><span class="simbolo">⚸</span> Lua Negra em {{ lilith.signo }}, na casa {{ lilith.casa }}</h3>
+  <p class="subtitulo">O desejo que é só seu e que não aceita ser domado</p>
+  <p>A Lua Negra, ou Lilith, não é um planeta: é um ponto da órbita da Lua. Na astrologia, ela
+  representa o lado do desejo que não se encaixa em expectativas alheias, aquilo que você sente
+  com força e que às vezes aprendeu a esconder. Olhar para ela com carinho é um convite à
+  autenticidade.</p>
+  {{ texto("sexualidade/lilith-signo/" ~ lilith.signo_chave) | safe }}
+</section>
+
+{# ---------- Encerramento ---------- #}
+<section class="capitulo final">
+  <h2>Para levar com você</h2>
+  {{ texto("sexualidade/encerramento/despedida") | safe }}
+  <p class="legal">
+    Conteúdo para maiores de 18 anos, voltado ao autoconhecimento e ao entretenimento. Não define
+    orientação sexual nem identidade de gênero, não promete resultados e não substitui a orientação
+    de psicólogos, terapeutas ou médicos. Toda forma de intimidade pressupõe consentimento e respeito.
+    A astrologia descreve tendências simbólicas, não acontecimentos certos.
+    Calculado em {{ gerado_em }} com efemérides astronômicas, zodíaco tropical, casas Placidus e
+    Lua Negra média.
+  </p>
+</section>
+
+</body>
+</html>

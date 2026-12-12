@@ -135,6 +135,7 @@
 .ga-menu .ga-item-revolucao > a::before { background-image: url(../img/revolucao-solar.jpg) !important; }
 .ga-menu .ga-item-previsoes > a::before { background-image: url(../img/previsoes.jpg) !important; }
 .ga-menu .ga-item-dinheiro > a::before { background-image: url(../img/dinheiro.jpg) !important; }
+.ga-menu .ga-item-sexualidade > a::before { background-image: url(../img/sexualidade.jpg) !important; }
 .ga-menu .wp-block-navigation-item__description {
 	display: block;
 	font-size: .8125rem;
@@ -352,7 +353,7 @@
 .ga-produto-rodape { margin-top: 6px; }
 .ga-preco { margin: 0; white-space: nowrap; font-family: var(--wp--preset--font-family--titulo); font-size: 1.75rem; font-weight: 700; }
 .ga-produto .ga-botao .wp-block-button__link { padding: .6em 1.2em; font-size: .875rem; white-space: nowrap; }
-/* Grade de produtos: 3 por linha no computador; com 5 produtos, os 2 da segunda linha ficam centralizados */
+/* Grade de produtos: 3 por linha no computador; com 5 produtos, os 2 da segunda linha ficam centralizados (com 6, duas linhas cheias) */
 @media (min-width: 901px) {
 	.ga-grade-produtos { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 	.ga-grade-produtos > .ga-produto { grid-column: span 2; }

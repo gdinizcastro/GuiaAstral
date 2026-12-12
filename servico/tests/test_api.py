@@ -132,3 +132,15 @@ def test_pedido_de_mapa_do_dinheiro():
     r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
     assert r.status_code == 202
     assert api.fila.obter("6002").dados["produto"] == "dinheiro"
+
+
+def test_pedido_de_mapa_da_sexualidade():
+    base = {**PEDIDO, "produto": "sexualidade"}
+    sem_hora = json.dumps({**base, "pedido_id": "7001", "hora_nascimento": None, "maior_de_idade": True}).encode()
+    assert cliente.post("/pedidos", content=sem_hora, headers=_assinado(sem_hora)).status_code == 422
+    sem_18 = json.dumps({**base, "pedido_id": "7002"}).encode()
+    assert cliente.post("/pedidos", content=sem_18, headers=_assinado(sem_18)).status_code == 422
+    corpo = json.dumps({**base, "pedido_id": "7003", "maior_de_idade": True}).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 202
+    assert api.fila.obter("7003").dados["produto"] == "sexualidade"
