@@ -70,6 +70,9 @@ class GuiaAstral_Pedidos {
 			$corpo['produto']          = 'revolucao';
 			$corpo['ano_revolucao']    = (int) $d['revolucao']['ano'];
 			$corpo['cidade_revolucao'] = array( 'geonames_id' => (int) $d['revolucao']['geonames_id'] );
+		} elseif ( GuiaAstral_Formulario::e_previsoes( $d ) ) {
+			$corpo['produto']       = 'previsoes';
+			$corpo['ano_previsoes'] = (int) $d['previsoes']['ano'];
 		}
 		return $corpo;
 	}
@@ -228,6 +231,8 @@ class GuiaAstral_Pedidos {
 			$rotulo = 'Baixar a sinastria (PDF)';
 		} elseif ( GuiaAstral_Formulario::e_revolucao( $d ) ) {
 			$rotulo = 'Baixar a Revolução Solar (PDF)';
+		} elseif ( GuiaAstral_Formulario::e_previsoes( $d ) ) {
+			$rotulo = 'Baixar as Previsões do Ano (PDF)';
 		} else {
 			$rotulo = 'Baixar o mapa astral (PDF)';
 		}
@@ -272,6 +277,8 @@ class GuiaAstral_Pedidos {
 			$nome = 'Sinastria - ' . $d['nome'] . ' e ' . $d['pessoa2']['nome'] . '.pdf';
 		} elseif ( GuiaAstral_Formulario::e_revolucao( $d ) ) {
 			$nome = 'Revolucao Solar ' . $d['revolucao']['ano'] . ' - ' . $d['nome'] . '.pdf';
+		} elseif ( GuiaAstral_Formulario::e_previsoes( $d ) ) {
+			$nome = 'Previsoes ' . $d['previsoes']['ano'] . ' - ' . $d['nome'] . '.pdf';
 		} else {
 			$nome = 'Mapa Astral - ' . $d['nome'] . '.pdf';
 		}

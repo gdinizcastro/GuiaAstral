@@ -18,8 +18,9 @@ from pathlib import Path
 from .calculo import DadosNascimento, ErroDados, calcular_mapa
 from .cidades import Cidade, ErroCidade, cidade_por_id
 from .config import Config
-from .email_brevo import enviar_email, html_email_cliente, html_email_revolucao, html_email_sinastria
-from .pdf import gerar_pdf, gerar_pdf_revolucao, gerar_pdf_sinastria
+from .email_brevo import enviar_email, html_email_cliente, html_email_previsoes, html_email_revolucao, html_email_sinastria
+from .pdf import gerar_pdf, gerar_pdf_previsoes, gerar_pdf_revolucao, gerar_pdf_sinastria
+from .previsoes import calcular_previsoes
 from .revolucao import calcular_revolucao
 from .sinastria import calcular_sinastria, primeiro_nome
 from .textos import Textos
@@ -91,6 +92,14 @@ def dados_revolucao(dados: dict, geonames_usuario: str) -> tuple[int, Cidade]:
         return int(dados["ano_revolucao"]), _cidade(dados["cidade_revolucao"], geonames_usuario)
     except (KeyError, ValueError, TypeError) as e:
         raise ErroDados(f"Dados da revolução solar incompletos ou inválidos: {e}") from e
+
+
+def ano_previsoes(dados: dict) -> int:
+    """Ano pedido nas previsões do ano."""
+    try:
+        return int(dados["ano_previsoes"])
+    except (KeyError, ValueError, TypeError) as e:
+        raise ErroDados(f"Ano das previsões ausente ou inválido: {e}") from e
 
 
 class Fila:
@@ -186,6 +195,12 @@ class Fila:
                 assunto = f"A Revolução Solar {ano} de {nascimento.nome} chegou ✨"
                 html = html_email_revolucao(destinatario, nascimento.nome, ano, url_logo)
                 arquivo = f"Revolução Solar {ano} - {nascimento.nome}.pdf"
+            elif pedido.dados.get("produto") == "previsoes":
+                ano = ano_previsoes(pedido.dados)
+                pdf = gerar_pdf_previsoes(calcular_previsoes(nascimento, ano), textos, self.config.pasta_marca)
+                assunto = f"As Previsões {ano} de {nascimento.nome} chegaram ✨"
+                html = html_email_previsoes(destinatario, nascimento.nome, ano, url_logo)
+                arquivo = f"Previsões {ano} - {nascimento.nome}.pdf"
             else:
                 pdf = gerar_pdf(calcular_mapa(nascimento), textos, self.config.pasta_marca)
                 assunto = f"O Mapa Astral de {nascimento.nome} chegou ✨"

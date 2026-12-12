@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Previsões {{ p.ano }} de {{ d.nome }}</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+{% macro periodos(t) -%}
+  {%- for x in t.periodos -%}
+    {%- if not loop.first %}{% if loop.last %} e {% else %}, {% endif %}{% endif -%}
+    {%- if x.comeca_antes and x.segue_depois -%}o ano todo
+    {%- elif x.comeca_antes -%}de janeiro (já vinha de {{ p.ano - 1 }}) até {{ data_curta(x.fim) }}
+    {%- elif x.segue_depois -%}de {{ data_curta(x.inicio) }} até dezembro (segue em {{ p.ano + 1 }})
+    {%- else -%}de {{ data_curta(x.inicio) }} a {{ data_curta(x.fim) }}{%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+{% macro picos(lista) -%}
+  {%- for dia in lista -%}{% if not loop.first %}{% if loop.last %} e {% else %}, {% endif %}{% endif %}{{ data_extenso(dia) }}{%- endfor -%}
+{%- endmacro %}
+
+{# ---------- Capa ---------- #}
+<section class="capa">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="GuiaAstral">{% else %}<p class="marca">GuiaAstral</p>{% endif %}
+  <div class="capa-titulo">
+    <p class="sobretitulo">Previsões do Ano</p>
+    <h1>{{ d.nome }}</h1>
+    <p class="capa-dados">
+      Seu céu de janeiro a dezembro de {{ p.ano }}<br>
+      Nascimento: {{ d.data_extenso }} · {{ d.hora_extenso }} · {{ d.cidade.descricao }}
+    </p>
+  </div>
+  <p class="capa-rodape">guiaastral.shop</p>
+</section>
+
+{# ---------- Introdução ---------- #}
+<section class="capitulo">
+  <h2>Antes de começar</h2>
+  {{ texto("previsoes/introducao/o-que-sao-previsoes") | safe }}
+  {{ texto("previsoes/introducao/como-ler") | safe }}
+  {% for aviso in p.avisos %}<p class="aviso">{{ aviso }}</p>{% endfor %}
+</section>
+
+{# ---------- Visão geral ---------- #}
+<section class="capitulo">
+  <h2>Seu {{ p.ano }} num olhar</h2>
+  {% if p.transitos %}
+  <p>Cada linha abaixo é um planeta lento passando por um ponto importante do seu mapa. As barras mostram
+  quando essa influência está ativa, a cor diz o tom dela, e o losango marca o dia de pico, quando ela
+  fica mais forte.</p>
+  <div class="linha-tempo">
+    <div class="lt-linha lt-cabecalho">
+      <span class="lt-rotulo"></span>
+      <span class="lt-trilho">{% for m in ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"] %}<span class="lt-mes" style="left: {{ (loop.index0 * 100 / 12) | round(2) }}%">{{ m }}</span>{% endfor %}</span>
+    </div>
+    {% for t in p.transitos %}
+    <div class="lt-linha">
+      <span class="lt-rotulo"><span class="simbolo">{{ t.simbolo }}</span> {{ t.rotulo_curto }}</span>
+      <span class="lt-trilho">
+        {% for g in range(1, 12) %}<span class="lt-grade" style="left: {{ (g * 100 / 12) | round(2) }}%"></span>{% endfor %}
+        {% for x in t.periodos %}<span class="lt-barra lt-{{ t.tom }}" style="left: {{ p.posicao_pct(x.inicio) }}%; width: {{ p.largura_pct(x) }}%"></span>{% endfor %}
+        {% for dia in t.picos %}<span class="lt-pico" style="left: {{ p.posicao_pct(dia) }}%"></span>{% endfor %}
+      </span>
+    </div>
+    {% endfor %}
+    <p class="lt-legenda"><span class="lt-amostra lt-conjuncao"></span> encontro
+      <span class="lt-amostra lt-harmonia"></span> harmonia
+      <span class="lt-amostra lt-tensao"></span> tensão
+      <span class="lt-pico-legenda"></span> dia de pico</p>
+  </div>
+  {% else %}
+  <p>Neste ano, nenhum planeta lento faz contato forte com os pontos principais do seu mapa. Isso é raro
+  e costuma indicar um ano mais leve, com espaço para você escolher o ritmo. Os meses abaixo mostram o
+  que se move no seu céu.</p>
+  {% endif %}
+
+  {% if p.grandes %}
+  <h3>Os grandes temas do seu ano</h3>
+  <ol class="grandes">
+    {% for t in p.grandes %}
+    <li><strong>{{ t.titulo }}</strong><br><span class="nota">{{ t.tema | capitalize }} · {{ periodos(t) }}</span></li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+
+  {% if p.retrogrados %}
+  <div class="bloco">
+  <h3>Mercúrio retrógrado em {{ p.ano }}</h3>
+  {{ texto("previsoes/mercurio-retrogrado") | safe }}
+  <ul class="datas">
+    {% for r in p.retrogrados %}<li>De {{ data_extenso(r.inicio) }} a {{ data_extenso(r.fim) }}, em {{ r.signo }}</li>{% endfor %}
+  </ul>
+  </div>
+  {% endif %}
+</section>
+
+{# ---------- Júpiter e Saturno nas casas ---------- #}
+{% if p.casas %}
+<section class="capitulo">
+  <h2>Onde a sorte ajuda e onde o ano cobra</h2>
+  <p>Júpiter e Saturno são os planetas que marcam o ritmo do ano. Júpiter mostra a área da vida em que as
+  coisas tendem a crescer com mais facilidade. Saturno mostra onde o ano pede compromisso, paciência e
+  trabalho bem feito. Veja por quais áreas do seu mapa eles passam em {{ p.ano }}.</p>
+  {% for planeta, subtitulo in [("jupiter", "Onde as portas se abrem"), ("saturn", "Onde o ano pede esforço e maturidade")] %}
+    {% for c in p.casas[planeta] %}
+    <div class="bloco">
+      <h3><span class="simbolo">{{ c.simbolo }}</span> {{ c.planeta_nome }} na sua casa {{ c.casa }}</h3>
+      <p class="subtitulo">{{ subtitulo }} · {{ c.area }} ·
+        {% if c.inicio.month == 1 and c.inicio.day == 1 and c.fim.month == 12 and c.fim.day == 31 %}o ano todo
+        {% elif c.inicio.month == 1 and c.inicio.day == 1 %}até {{ data_extenso(c.fim) }}
+        {% elif c.fim.month == 12 and c.fim.day == 31 %}a partir de {{ data_extenso(c.inicio) }}
+        {% else %}de {{ data_extenso(c.inicio) }} a {{ data_extenso(c.fim) }}{% endif %}</p>
+      {{ texto(c.chave) | safe }}
+    </div>
+    {% endfor %}
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ---------- Trânsitos ---------- #}
+{% if p.transitos %}
+<section class="capitulo">
+  <h2>As fases do seu ano</h2>
+  <p>Aqui estão, em ordem de chegada, todas as influências que vão marcar o seu {{ p.ano }}. Cada uma tem
+  um começo, um momento de pico e um fim. Releia a de cada fase quando ela estiver chegando.</p>
+  {% for t in p.transitos %}
+  <div class="bloco transito">
+    <h3><span class="simbolo">{{ t.simbolo }}</span> {{ t.titulo }}</h3>
+    <p class="subtitulo">{{ t.tema | capitalize }}</p>
+    <p class="quando"><strong>Quando:</strong> {{ periodos(t) }}.{% if t.picos %} <strong>Pico:</strong> {{ picos(t.picos) }}.{% endif %}</p>
+    {{ texto(t.chave) | safe }}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ---------- Mês a mês ---------- #}
+<section class="capitulo">
+  <h2>Mês a mês</h2>
+  <p>Um resumo de cada mês: o clima geral, o que está ativo no seu céu e os dias que merecem atenção.
+  Volte a esta parte no começo de cada mês.</p>
+  {% for m in p.meses %}
+  <div class="mes">
+    <h3>{{ m.nome }} <span class="clima clima-{{ m.clima }}">{{ m.clima_nome }}</span></h3>
+    {{ texto_clima(m) | safe }}
+    {% if m.itens or m.casas or m.retrogrados %}
+    <ul class="mes-itens">
+      {% for i in m.itens %}
+      <li><span class="simbolo">{{ i.transito.simbolo }}</span> <strong>{{ i.transito.titulo }}</strong>, {{ i.quando }}{% if i.picos %} · pico em {{ picos(i.picos) }}{% endif %}<br>
+        <span class="nota">{{ i.transito.tema | capitalize }}</span></li>
+      {% endfor %}
+      {% for c in m.casas if c.inicio.month == m.numero and not (c.inicio.month == 1 and c.inicio.day == 1) %}
+      <li><span class="simbolo">{{ c.simbolo }}</span> <strong>{{ c.planeta_nome }} entra na sua casa {{ c.casa }}</strong> em {{ data_extenso(c.inicio) }}<br>
+        <span class="nota">{{ c.area }}</span></li>
+      {% endfor %}
+      {% for r in m.retrogrados %}
+      <li><span class="simbolo">☿</span> <strong>Mercúrio retrógrado</strong>
+        {% if r.inicio.month == m.numero and r.fim.month == m.numero %}de {{ r.inicio.day }} a {{ data_curta(r.fim) }}
+        {% elif r.inicio.month == m.numero %}a partir de {{ data_curta(r.inicio) }}
+        {% elif r.fim.month == m.numero %}até {{ data_curta(r.fim) }}
+        {% else %}o mês todo{% endif %}<br>
+        <span class="nota">Revise antes de assinar, confirme combinados e tenha paciência com atrasos</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+{# ---------- Encerramento ---------- #}
+<section class="capitulo final">
+  <h2>Para levar com você</h2>
+  {{ texto("previsoes/encerramento/despedida") | safe }}
+  <p class="legal">
+    Este material é voltado ao autoconhecimento e ao entretenimento e não substitui
+    orientação médica, psicológica, jurídica ou financeira. As previsões descrevem tendências
+    simbólicas, não acontecimentos certos.
+    Calculado em {{ gerado_em }} com efemérides astronômicas, zodíaco tropical{% if p.casas %} e casas Placidus{% endif %},
+    a partir do nascimento em {{ d.cidade.descricao }}. Datas aproximadas, com margem de um dia.
+  </p>
+</section>
+
+</body>
+</html>

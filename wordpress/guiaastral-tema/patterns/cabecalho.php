@@ -39,17 +39,17 @@
 <!-- wp:navigation-link {"label":"Início","url":"/","kind":"custom"} /-->
 
 <!-- wp:navigation-submenu {"label":"Soluções","url":"#solucoes","kind":"custom","className":"ga-solucoes"} -->
-<!-- wp:navigation-link {"label":"Mapa Astral Completo","url":"/?post_type=product&p=14","kind":"custom","description":"PDF por e-mail · R$ 89,90","className":"ga-item ga-item-mapa"} /-->
+<!-- wp:navigation-link {"label":"Mapa Astral Completo","url":"/produto/mapa-astral-completo/","kind":"custom","description":"PDF por e-mail · R$ 89,90","className":"ga-item ga-item-mapa"} /-->
 
 <!-- wp:navigation-link {"label":"Mapa Astral Grátis","url":"/#mapa-gratis","kind":"custom","description":"Sol, Lua e Ascendente","className":"ga-item ga-item-gratis"} /-->
 
 <!-- wp:navigation-link {"label":"Horóscopo do Dia","url":"/horoscopo/","kind":"custom","description":"Grátis · 12 signos","className":"ga-item ga-item-horoscopo"} /-->
 
-<!-- wp:navigation-link {"label":"Sinastria Amorosa","url":"/?product=sinastria-amorosa","kind":"custom","description":"Para casais · R$ 69,90","className":"ga-item ga-item-sinastria"} /-->
+<!-- wp:navigation-link {"label":"Sinastria Amorosa","url":"/produto/sinastria-amorosa/","kind":"custom","description":"Para casais · R$ 69,90","className":"ga-item ga-item-sinastria"} /-->
 
-<!-- wp:navigation-link {"label":"Revolução Solar","url":"/?product=revolucao-solar","kind":"custom","description":"Seu novo ano · R$ 79,90","className":"ga-item ga-item-revolucao"} /-->
+<!-- wp:navigation-link {"label":"Revolução Solar","url":"/produto/revolucao-solar/","kind":"custom","description":"Seu novo ano · R$ 79,90","className":"ga-item ga-item-revolucao"} /-->
 
-<!-- wp:navigation-link {"label":"Previsões do Ano","url":"#","kind":"custom","description":"Em breve","className":"ga-item ga-item-previsoes"} /-->
+<!-- wp:navigation-link {"label":"Previsões do Ano","url":"/produto/previsoes-do-ano/","kind":"custom","description":"Mês a mês · R$ 79,90","className":"ga-item ga-item-previsoes"} /-->
 <!-- /wp:navigation-submenu -->
 
 <!-- wp:navigation-link {"label":"Blog","url":"/blog/","kind":"custom"} /-->

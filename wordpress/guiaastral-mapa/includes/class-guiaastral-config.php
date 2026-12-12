@@ -50,6 +50,12 @@ class GuiaAstral_Config {
 		return array_map( 'absint', (array) ( $opcoes['produtos_revolucao'] ?? array() ) );
 	}
 
+	/** IDs dos produtos marcados como previsões do ano (pedem o ano). */
+	public static function produtos_previsoes() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return array_map( 'absint', (array) ( $opcoes['produtos_previsoes'] ?? array() ) );
+	}
+
 	public static function concluir_automaticamente() {
 		$opcoes = get_option( self::OPCAO, array() );
 		return ! isset( $opcoes['concluir'] ) || '1' === $opcoes['concluir'];
@@ -78,6 +84,7 @@ class GuiaAstral_Config {
 			'produtos'    => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos'] ?? array() ) ) ) ),
 			'produtos_sinastria' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_sinastria'] ?? array() ) ) ) ),
 			'produtos_revolucao' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_revolucao'] ?? array() ) ) ) ),
+			'produtos_previsoes' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_previsoes'] ?? array() ) ) ) ),
 			// Campo de senha em branco = manter o segredo que já estava salvo.
 			'segredo'     => '' === trim( (string) ( $entrada['segredo'] ?? '' ) )
 				? (string) ( $atual['segredo'] ?? '' )
@@ -191,6 +198,27 @@ class GuiaAstral_Config {
 							}
 							?>
 							<p class="description">Os produtos marcados aqui pedem os dados de nascimento (com hora obrigatória), o ano e a cidade onde a pessoa vai estar no aniversário, e geram o PDF da Revolução Solar. Marque cada produto em uma lista só.</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Produtos de previsões do ano</th>
+						<td>
+							<?php
+							$marcados_pv = self::produtos_previsoes();
+							if ( ! $produtos ) {
+								echo '<p>Nenhum produto criado ainda.</p>';
+							}
+							foreach ( $produtos as $p ) {
+								printf(
+									'<label style="display:block;margin-bottom:4px"><input type="checkbox" name="%s[produtos_previsoes][]" value="%d" %s> %s</label>',
+									esc_attr( self::OPCAO ),
+									(int) $p->get_id(),
+									checked( in_array( $p->get_id(), $marcados_pv, true ) || 'yes' === $p->get_meta( GuiaAstral_Formulario::META_PREVISOES ), true, false ),
+									esc_html( $p->get_name() )
+								);
+							}
+							?>
+							<p class="description">Os produtos marcados aqui pedem os dados de nascimento e o ano (janeiro a dezembro), e geram o PDF das Previsões do Ano com os trânsitos mês a mês. Marque cada produto em uma lista só.</p>
 						</td>
 					</tr>
 					<tr>

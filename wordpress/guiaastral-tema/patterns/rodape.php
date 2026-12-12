@@ -40,7 +40,7 @@
 
 <!-- wp:list {"className":"ga-lista-limpa","fontSize":"pequeno"} -->
 <ul class="wp-block-list ga-lista-limpa has-pequeno-font-size"><!-- wp:list-item -->
-<li><a href="/?post_type=product&amp;p=14">Mapa Astral Completo</a></li>
+<li><a href="/produto/mapa-astral-completo/">Mapa Astral Completo</a></li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
@@ -49,6 +49,18 @@
 
 <!-- wp:list-item -->
 <li><a href="/horoscopo/">Horóscopo do Dia</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/produto/sinastria-amorosa/">Sinastria Amorosa</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/produto/revolucao-solar/">Revolução Solar</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/produto/previsoes-do-ano/">Previsões do Ano</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:column -->

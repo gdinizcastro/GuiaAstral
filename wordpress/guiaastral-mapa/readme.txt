@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -23,6 +23,7 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * Em Minha conta > Pedidos: botão "Baixar o mapa astral (PDF)".
 * Sinastria: marque um produto em "Produtos de sinastria" (WooCommerce > GuiaAstral). A página do produto passa a pedir os dados de duas pessoas, e o serviço gera e envia o PDF da sinastria amorosa (os dois mapas, afinidade por área, como cada um ama e os encontros entre os planetas).
 * Revolução Solar (0.6.0): marque um produto em "Produtos de revolução solar". A página do produto pede os dados de nascimento (hora obrigatória), o ano do aniversário e a cidade onde a pessoa vai estar no aniversário (se não souber, a cidade onde mora). O serviço calcula o momento exato em que o Sol volta ao grau do nascimento e envia o PDF do ano (ascendente do ano, áreas em destaque, Sol, Lua e planetas nas casas).
+* Previsões do Ano (0.7.0): marque um produto em "Produtos de previsões do ano". A página do produto pede os dados de nascimento (hora opcional) e o ano (este ou o próximo; a partir de outubro o próximo vem marcado). O serviço calcula os trânsitos de Júpiter, Saturno, Urano, Netuno e Plutão sobre o mapa natal, de janeiro a dezembro, e envia o PDF com linha do tempo, grandes temas, casas de Júpiter e Saturno, fases do ano com datas de pico e resumo mês a mês.
 * Mapa grátis: o shortcode [guiaastral_mapa_gratis] mostra um formulário que pede nome, nascimento e email ou WhatsApp, e devolve na hora um resumo (Sol, Lua e Ascendente, com a roda do mapa) e um convite para comprar o mapa completo. O contato vai para a lista da Brevo configurada no servidor (BREVO_LISTA_LEADS), e quem informou email recebe o resumo por email. Limite: 5 mapas grátis por hora por visitante.
 * Página de resultado: crie uma página com o shortcode [guiaastral_mapa_gratis_resultado] (de preferência com o modelo "Página larga"). O formulário passa a levar o visitante para ela, que mostra a roda grande, o resumo e o convite para o mapa completo. Sem essa página, o resultado aparece no lugar do formulário.
 * Horóscopo do dia: ao abrir o painel pela primeira vez depois de instalar a versão 0.4.0, o plugin cria a página /horoscopo/ (os 12 signos com o resumo do dia) e as 12 páginas /horoscopo/aries/, /horoscopo/touro/ etc., com a previsão completa de cada signo (panorama, amor, trabalho, conselho, número da sorte, cor do dia e fase da Lua). O conteúdo vem do serviço (rota /diario) e muda sozinho à meia-noite de Brasília. Shortcodes: [guiaastral_horoscopo] e [guiaastral_horoscopo signo="aries"].

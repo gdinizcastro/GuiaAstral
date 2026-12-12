@@ -167,3 +167,20 @@ function guiaastral_sem_blocos_extras_do_woo( $blocos ) {
 	return array_values( array_diff( $blocos, array( 'woocommerce/mini-cart', 'woocommerce/customer-account' ) ) );
 }
 add_filter( 'hooked_block_types', 'guiaastral_sem_blocos_extras_do_woo', 99 );
+
+/**
+ * Carrinho vazio em português.
+ *
+ * O título do carrinho vazio fica gravado no conteúdo da página Carrinho no idioma em que
+ * ela foi criada ("Your cart is empty"). Aqui ele é trocado na hora de mostrar a página,
+ * sem precisar editar o bloco.
+ */
+function guiaastral_carrinho_vazio_pt( $html ) {
+	return str_replace(
+		array( 'Your cart is currently empty!', 'Your cart is currently empty.', 'Your cart is empty.', 'Your cart is empty', 'New in store', 'Browse store' ),
+		array( 'Seu carrinho está vazio', 'Seu carrinho está vazio.', 'Seu carrinho está vazio.', 'Seu carrinho está vazio', 'Novidades na loja', 'Ver a loja' ),
+		$html
+	);
+}
+add_filter( 'render_block_woocommerce/empty-cart-block', 'guiaastral_carrinho_vazio_pt' );
+add_filter( 'render_block_woocommerce/empty-mini-cart-contents-block', 'guiaastral_carrinho_vazio_pt' );
