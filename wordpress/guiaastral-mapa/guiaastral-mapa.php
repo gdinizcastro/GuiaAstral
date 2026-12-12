@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       GuiaAstral – Mapa Astral
- * Description:       Pede os dados de nascimento na página do produto (uma pessoa no mapa astral e na revolução solar, duas na sinastria), envia os pedidos pagos ao serviço de mapas do GuiaAstral, oferece o download do PDF em "Minha conta" e o mapa grátis com captura de contato ([guiaastral_mapa_gratis]), o horóscopo e as energias do dia ([guiaastral_horoscopo], [guiaastral_energias]), os depoimentos e logos de mídia cadastrados no painel o formulário da página Contato ([guiaastral_contato]) e os comentários do blog com moderação e proteção contra spam.
- * Version:           0.12.0
+ * Description:       Pede os dados de nascimento na página do produto (uma pessoa no mapa astral e na revolução solar, duas na sinastria), envia os pedidos pagos ao serviço de mapas do GuiaAstral, oferece o download do PDF em "Minha conta" e o mapa grátis com captura de contato ([guiaastral_mapa_gratis]), o horóscopo e as energias do dia ([guiaastral_horoscopo], [guiaastral_energias]), os depoimentos e logos de mídia cadastrados no painel o formulário da página Contato ([guiaastral_contato]) os comentários do blog com moderação e proteção contra spam e os combos de produtos com desconto automático.
+ * Version:           0.13.0
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GUIAASTRAL_VERSAO', '0.12.0' );
+define( 'GUIAASTRAL_VERSAO', '0.13.0' );
 define( 'GUIAASTRAL_ARQUIVO', __FILE__ );
 define( 'GUIAASTRAL_URL', plugin_dir_url( __FILE__ ) );
 
@@ -28,6 +28,7 @@ require_once __DIR__ . '/includes/class-guiaastral-diario.php';
 require_once __DIR__ . '/includes/class-guiaastral-conteudo.php';
 require_once __DIR__ . '/includes/class-guiaastral-contato.php';
 require_once __DIR__ . '/includes/class-guiaastral-comentarios.php';
+require_once __DIR__ . '/includes/class-guiaastral-combos.php';
 
 // Compatível com a tabela nova de pedidos (HPOS) e com o checkout em blocos.
 add_action(
@@ -60,5 +61,6 @@ add_action(
 		GuiaAstral_Conteudo::iniciar();
 		GuiaAstral_Contato::iniciar();
 		GuiaAstral_Comentarios::iniciar();
+		GuiaAstral_Combos::iniciar();
 	}
 );
