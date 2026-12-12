@@ -280,7 +280,7 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 6. Cupons de desconto continuam funcionando em cima dos produtos; o desconto do combo é somado a eles.
 7. Página inicial: o tema 1.0.14 mostra a seção "Combos com preço especial" logo depois de "Nossas soluções" (shortcode `[guiaastral_combos]`). Ela some sozinha se não houver combos publicados. Instale o tema 1.0.14 junto com o plugin 0.13.0.
 
-## 16. Receba todo dia, lista da Brevo para clientes e página Sobre (plugin 0.14.0)
+## 16. Receba todo dia, lista da Brevo para clientes (plugin 0.14.0)
 
 **No servidor** (rode no SSH, conectado ao servidor):
 
@@ -294,7 +294,7 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 **No WordPress:**
 
 4. Plugins > Adicionar novo > Enviar plugin: envie `guiaastral-mapa-0.14.0.zip` e substitua a versão atual.
-5. O plugin cria sozinho (ao abrir o painel) a página **Receba todo dia** (`/receba-todo-dia/`) e a página **Sobre** como **rascunho**. Abra Páginas > Sobre, troque o texto provisório pelo seu e publique. Depois coloque "Sobre" no menu (Aparência > Editor > Navegação).
+5. O plugin cria sozinho (ao abrir o painel) a página **Receba todo dia** (`/receba-todo-dia/`)
 6. Limpe o cache do LiteSpeed. O card "Quero receber" da página inicial passa a levar para `/receba-todo-dia/`.
 7. Política de privacidade: copie o texto novo de `paginas-legais/politica-de-privacidade.md` (menu Configurações > Privacidade, ou a página da política) para o site.
 

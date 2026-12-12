@@ -31,7 +31,6 @@ require_once __DIR__ . '/includes/class-guiaastral-comentarios.php';
 require_once __DIR__ . '/includes/class-guiaastral-combos.php';
 require_once __DIR__ . '/includes/class-guiaastral-clientes.php';
 require_once __DIR__ . '/includes/class-guiaastral-receba.php';
-require_once __DIR__ . '/includes/class-guiaastral-sobre.php';
 
 // Compatível com a tabela nova de pedidos (HPOS) e com o checkout em blocos.
 add_action(
@@ -67,6 +66,5 @@ add_action(
 		GuiaAstral_Combos::iniciar();
 		GuiaAstral_Clientes::iniciar();
 		GuiaAstral_Receba::iniciar();
-		GuiaAstral_Sobre::iniciar();
 	}
 );
