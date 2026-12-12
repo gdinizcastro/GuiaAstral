@@ -144,3 +144,16 @@ def test_pedido_de_mapa_da_sexualidade():
     r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
     assert r.status_code == 202
     assert api.fila.obter("7003").dados["produto"] == "sexualidade"
+
+
+def test_pedido_de_tarot_nao_pede_nascimento():
+    base = {"pedido_id": "8001", "nome": "Ana", "email": "ana@example.com", "produto": "tarot"}
+    sem_tema = json.dumps(base).encode()
+    assert cliente.post("/pedidos", content=sem_tema, headers=_assinado(sem_tema)).status_code == 422
+    corpo = json.dumps({**base, "tema_tarot": "amor", "pergunta_tarot": "Devo?"}).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 202
+    assert api.fila.obter("8001").dados["produto"] == "tarot"
+    # os outros produtos continuam exigindo os dados de nascimento
+    sem_data = json.dumps({"pedido_id": "8002", "nome": "Ana", "email": "ana@example.com"}).encode()
+    assert cliente.post("/pedidos", content=sem_data, headers=_assinado(sem_data)).status_code == 422

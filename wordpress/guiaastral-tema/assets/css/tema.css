@@ -136,6 +136,7 @@
 .ga-menu .ga-item-previsoes > a::before { background-image: url(../img/previsoes.jpg) !important; }
 .ga-menu .ga-item-dinheiro > a::before { background-image: url(../img/dinheiro.jpg) !important; }
 .ga-menu .ga-item-sexualidade > a::before { background-image: url(../img/sexualidade.jpg) !important; }
+.ga-menu .ga-item-tarot > a::before { background-image: url(../img/tarot.jpg) !important; }
 .ga-menu .wp-block-navigation-item__description {
 	display: block;
 	font-size: .8125rem;
@@ -358,6 +359,7 @@
 	.ga-grade-produtos { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 	.ga-grade-produtos > .ga-produto { grid-column: span 2; }
 	.ga-grade-produtos > .ga-produto:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+	.ga-grade-produtos > .ga-produto:nth-child(7):last-child { grid-column: 3 / span 2; }
 }
 @media (min-width: 601px) and (max-width: 900px) {
 	.ga-grade-produtos { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }

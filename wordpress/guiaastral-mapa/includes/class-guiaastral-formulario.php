@@ -14,6 +14,7 @@ class GuiaAstral_Formulario {
 	const META_PREVISOES = '_guiaastral_previsoes';
 	const META_DINHEIRO  = '_guiaastral_dinheiro';
 	const META_SEXUALIDADE = '_guiaastral_sexualidade';
+	const META_TAROT     = '_guiaastral_tarot';
 	const META_DADOS     = '_guiaastral_dados';
 
 	public static function iniciar() {
@@ -56,7 +57,8 @@ class GuiaAstral_Formulario {
 			|| self::e_produto_de_revolucao( $id )
 			|| self::e_produto_de_previsoes( $id )
 			|| self::e_produto_de_dinheiro( $id )
-			|| self::e_produto_de_sexualidade( $id );
+			|| self::e_produto_de_sexualidade( $id )
+			|| self::e_produto_de_tarot( $id );
 	}
 
 	/** Produto de sinastria: pede os dados de duas pessoas. */
@@ -109,6 +111,31 @@ class GuiaAstral_Formulario {
 			|| 'yes' === get_post_meta( $id, self::META_SEXUALIDADE, true );
 	}
 
+	/** Produto de tiragem de tarot: não pede dados de nascimento, só nome, tema e pergunta. */
+	public static function e_produto_de_tarot( $produto ) {
+		$id = self::id_base( $produto );
+		if ( ! $id ) {
+			return false;
+		}
+		return in_array( $id, GuiaAstral_Config::produtos_tarot(), true )
+			|| 'yes' === get_post_meta( $id, self::META_TAROT, true );
+	}
+
+	/** Os dados guardados no pedido são de uma tiragem de tarot? */
+	public static function e_tarot( array $d ) {
+		return isset( $d['tipo'] ) && 'tarot' === $d['tipo'];
+	}
+
+	/** Temas da tiragem de tarot (chave => rótulo). */
+	public static function temas_tarot() {
+		return array(
+			'geral'       => 'Visão geral da minha vida',
+			'amor'        => 'Amor e relacionamentos',
+			'trabalho'    => 'Trabalho e dinheiro',
+			'crescimento' => 'Crescimento pessoal',
+		);
+	}
+
 	/** Os dados guardados no pedido são de um mapa da sexualidade? */
 	public static function e_sexualidade( array $d ) {
 		return isset( $d['tipo'] ) && 'sexualidade' === $d['tipo'];
@@ -152,6 +179,9 @@ class GuiaAstral_Formulario {
 		if ( self::e_produto_de_sexualidade( $produto ) ) {
 			return 'sexualidade';
 		}
+		if ( self::e_produto_de_tarot( $produto ) ) {
+			return 'tarot';
+		}
 		return self::e_produto_de_revolucao( $produto ) ? 'revolucao' : 'mapa';
 	}
 
@@ -176,6 +206,9 @@ class GuiaAstral_Formulario {
 		}
 		if ( self::e_sexualidade( $d ) ) {
 			return sprintf( 'Mapa da Sexualidade de %s', $d['nome'] );
+		}
+		if ( self::e_tarot( $d ) ) {
+			return sprintf( 'Tiragem de Tarot de %s', $d['nome'] );
 		}
 		return sprintf( 'Mapa astral de %s', $d['nome'] );
 	}
@@ -220,6 +253,13 @@ class GuiaAstral_Formulario {
 		);
 		woocommerce_wp_checkbox(
 			array(
+				'id'          => self::META_TAROT,
+				'label'       => 'Produto de tiragem de tarot',
+				'description' => 'Pede nome, tema e pergunta (sem dados de nascimento) e gera o PDF da Tiragem de Tarot de 5 cartas.',
+			)
+		);
+		woocommerce_wp_checkbox(
+			array(
 				'id'          => self::META_SEXUALIDADE,
 				'label'       => 'Produto de mapa da sexualidade',
 				'description' => 'Conteúdo 18+: pede os dados de nascimento (com hora) e a confirmação de maioridade, e gera o PDF do Mapa da Sexualidade.',
@@ -233,6 +273,7 @@ class GuiaAstral_Formulario {
 		$produto->update_meta_data( self::META_REVOLUCAO, isset( $_POST[ self::META_REVOLUCAO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_PREVISOES, isset( $_POST[ self::META_PREVISOES ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_DINHEIRO, isset( $_POST[ self::META_DINHEIRO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
+		$produto->update_meta_data( self::META_TAROT, isset( $_POST[ self::META_TAROT ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_SEXUALIDADE, isset( $_POST[ self::META_SEXUALIDADE ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 	}
 
@@ -281,6 +322,10 @@ class GuiaAstral_Formulario {
 		if ( ! self::e_produto_de_mapa( $product ) ) {
 			return;
 		}
+		if ( self::e_produto_de_tarot( $product ) ) {
+			self::campos_tarot();
+			return;
+		}
 		$sinastria = self::e_produto_de_sinastria( $product );
 		if ( $sinastria ) {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento: pessoa 1', 'Nome completo da pessoa 1' );
@@ -321,6 +366,36 @@ class GuiaAstral_Formulario {
 		<p class="ga-opcao ga-autorizacao">
 			<label><input type="checkbox" name="guiaastral_autorizacao" value="1" required>
 			<?php echo esc_html( $autorizacao ); ?></label>
+		</p>
+		<?php
+	}
+
+	/** Campos da tiragem de tarot: nome, tema e pergunta opcional. */
+	private static function campos_tarot() {
+		?>
+		<fieldset class="guiaastral-form ga-pessoa">
+			<legend>Sua tiragem de Tarot</legend>
+			<p class="ga-campo">
+				<label for="ga-tarot-nome">Nome de quem vai receber a tiragem</label>
+				<input type="text" id="ga-tarot-nome" name="guiaastral_nome" maxlength="120" required autocomplete="name" value="<?php echo esc_attr( self::valor( 'guiaastral_nome' ) ); ?>">
+			</p>
+			<p class="ga-campo">
+				<label for="ga-tarot-tema">Sobre o que você quer a leitura?</label>
+				<select id="ga-tarot-tema" name="guiaastral_tema" required>
+					<?php foreach ( self::temas_tarot() as $chave => $rotulo ) : ?>
+					<option value="<?php echo esc_attr( $chave ); ?>" <?php selected( $chave, self::valor( 'guiaastral_tema' ) ); ?>><?php echo esc_html( $rotulo ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</p>
+			<p class="ga-campo">
+				<label for="ga-tarot-pergunta">Sua pergunta (opcional)</label>
+				<textarea id="ga-tarot-pergunta" name="guiaastral_pergunta" rows="3" maxlength="200" placeholder="Ex.: O que preciso entender sobre este momento?"><?php echo esc_textarea( self::valor( 'guiaastral_pergunta' ) ); ?></textarea>
+				<span class="ga-ajuda">Não é preciso informar data nem hora de nascimento. As cinco cartas são sorteadas quando o pagamento é confirmado.</span>
+			</p>
+		</fieldset>
+		<p class="ga-opcao ga-autorizacao">
+			<label><input type="checkbox" name="guiaastral_autorizacao" value="1" required>
+			Declaro que tenho 18 anos ou mais e que entendo que o Tarot é uma ferramenta de reflexão e entretenimento, e não uma previsão certa do futuro.</label>
 		</p>
 		<?php
 	}
@@ -497,6 +572,9 @@ class GuiaAstral_Formulario {
 		} elseif ( ! $tipo ) {
 			$tipo = 'mapa';
 		}
+		if ( 'tarot' === $tipo ) {
+			return self::ler_tarot();
+		}
 		$sinastria = 'sinastria' === $tipo;
 		$hora_obr  = array(
 			'revolucao' => 'a Revolução Solar',
@@ -570,6 +648,32 @@ class GuiaAstral_Formulario {
 		);
 	}
 
+	/** Lê e valida os campos da tiragem de tarot. */
+	private static function ler_tarot() {
+		$erros    = array();
+		$nome     = trim( self::valor( 'guiaastral_nome' ) );
+		$tema     = self::valor( 'guiaastral_tema' );
+		$pergunta = trim( preg_replace( '/\s+/u', ' ', self::valor( 'guiaastral_pergunta' ) ) );
+		if ( '' === $nome ) {
+			$erros[] = 'Informe o nome de quem vai receber a tiragem.';
+		}
+		if ( ! isset( self::temas_tarot()[ $tema ] ) ) {
+			$erros[] = 'Escolha o tema da tiragem.';
+		}
+		if ( '1' !== self::valor( 'guiaastral_autorizacao' ) ) {
+			$erros[] = 'Confirme a declaração para continuar.';
+		}
+		return array(
+			'dados' => $erros ? null : array(
+				'tipo'     => 'tarot',
+				'nome'     => mb_substr( $nome, 0, 120 ),
+				'tema'     => $tema,
+				'pergunta' => mb_substr( $pergunta, 0, 200 ),
+			),
+			'erros' => $erros,
+		);
+	}
+
 	public static function validar( $valido, $produto_id ) {
 		if ( ! self::e_produto_de_mapa( $produto_id ) ) {
 			return $valido;
@@ -619,6 +723,16 @@ class GuiaAstral_Formulario {
 				'Nascimento'   => self::nascimento_visivel( $d ) . ', ' . $d['cidade'],
 				'Ano'          => (string) $d['previsoes']['ano'],
 			);
+		}
+		if ( self::e_tarot( $d ) ) {
+			$linhas = array(
+				'Tiragem de Tarot de' => $d['nome'],
+				'Tema'                => self::temas_tarot()[ $d['tema'] ] ?? $d['tema'],
+			);
+			if ( '' !== $d['pergunta'] ) {
+				$linhas['Pergunta'] = $d['pergunta'];
+			}
+			return $linhas;
 		}
 		if ( self::e_sexualidade( $d ) ) {
 			return array(
