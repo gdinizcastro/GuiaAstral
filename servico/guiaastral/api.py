@@ -11,6 +11,7 @@ Rotas:
   GET  /marca/logo.png     -> logo para os emails (público)
   GET  /diario?data=...    -> horóscopo dos 12 signos e energias do dia (público)
   POST /clientes           -> email de quem comprou entra na lista da Brevo (assinado)
+  POST /diario/teste       -> envia um email de teste do horóscopo (assinado)
   POST /diario/inscrever   -> inscrição no "Receba todo dia" (assinado)
   GET|POST /diario/cancelar?e=...&t=... -> cancela o envio (link assinado, no email)
 """
@@ -42,6 +43,7 @@ from .inscritos import (
     Agendador,
     Inscritos,
     cancelar_inscricao,
+    enviar_teste,
     inscrever_e_dar_boas_vindas,
     pagina_cancelamento,
     token_valido,
@@ -277,6 +279,30 @@ async def inscrever_diario(request: Request, tarefas: BackgroundTasks):
     if nova:
         tarefas.add_task(inscrever_e_dar_boas_vindas, config, inscritos, diario, email, entrada.nome.strip(), entrada.signo)
     return {"ok": True, "nova": nova}
+
+
+class TesteEntrada(BaseModel):
+    email: EmailStr
+    nome: str = Field(default="Teste", max_length=80)
+    signo: Literal[SIGNOS_VALIDOS]  # type: ignore[valid-type]
+
+
+@app.post("/diario/teste")
+async def teste_diario(request: Request):
+    """Envia uma vez o email do horóscopo para o endereço indicado (não inscreve ninguém)."""
+    corpo = await verificar_assinatura(request)
+    try:
+        entrada = TesteEntrada.model_validate_json(corpo)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+    try:
+        await run_in_threadpool(
+            enviar_teste, config, diario, str(entrada.email), entrada.nome.strip() or "Teste", entrada.signo
+        )
+    except Exception as e:  # noqa: BLE001
+        log.warning("email de teste do diário falhou: %r", e)
+        raise HTTPException(502, f"não foi possível enviar o email: {e}")
+    return {"ok": True}
 
 
 @app.api_route("/diario/cancelar", methods=["GET", "POST"], response_class=HTMLResponse)

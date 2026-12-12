@@ -18,12 +18,16 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     erro.hidden = true;
+    if (!form.querySelector('input[name="signo"]:checked')) {
+      mostrarErro('Escolha o seu signo.');
+      return;
+    }
     if (!form.reportValidity()) return;
 
     var dados = {
       nome: form.elements.nome.value.trim(),
       email: form.elements.email.value.trim(),
-      signo: form.elements.signo.value,
+      signo: (form.querySelector('input[name="signo"]:checked') || {}).value || '',
       consentimento: form.elements.consentimento.checked,
       site: form.elements.site.value,
       tempo: Date.now() - carregadoEm

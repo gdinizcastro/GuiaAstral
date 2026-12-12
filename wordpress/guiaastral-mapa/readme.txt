@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.14.0
+Stable tag: 0.15.0
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -39,3 +39,4 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * Receba todo dia (0.14.0): o shortcode [guiaastral_receba] (página /receba-todo-dia/, criada sozinha) pede nome, e-mail e signo, com autorização. O serviço manda um e-mail de boas-vindas com o horóscopo de hoje e, depois, o horóscopo do signo todo dia a partir das 7h de Brasília. Cada e-mail tem link para cancelar com um clique. O card "Receba todo dia" da página inicial aponta para essa página.
 * Lista da Brevo para clientes (0.14.0): todo pedido pago (Processando ou Concluído), de qualquer produto, coloca o e-mail do cliente na lista da Brevo configurada no servidor (BREVO_LISTA_CLIENTES, padrão 3 = "Segunda Compra"), sem duplicar. Se falhar, tenta de novo sozinho e o pedido não é afetado. O checkout avisa que o e-mail recebe novidades.
 * 0.13.1: os combos iniciais também são criados quando os produtos ainda não foram marcados em WooCommerce > GuiaAstral (o plugin procura pelos endereços mapa-astral-completo, sinastria-amorosa, mapa-do-dinheiro e mapa-da-sexualidade).
+* 0.15.0: nova aparência do Receba todo dia (painel escuro, cartão, signos para escolher com um toque) e menu WooCommerce > Receba todo dia, com o botão "Enviar e-mail de teste".

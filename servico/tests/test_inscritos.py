@@ -85,3 +85,18 @@ def test_enviar_diario_marca_enviado(monkeypatch):
     envios.clear()
     ins.enviar_diario(cfg, banco, api.diario, dia)
     assert "carla@example.com" not in envios
+
+
+def test_teste_diario_envia_sem_inscrever(monkeypatch):
+    envios = []
+    monkeypatch.setattr(api, "enviar_teste", lambda cfg, d, email, nome, signo: envios.append((email, signo)))
+    corpo = json.dumps({"email": "dono@example.com", "nome": "Dono", "signo": "virgem"}).encode()
+    r = cliente.post("/diario/teste", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 200 and envios == [("dono@example.com", "virgem")]
+
+    def falha(*a):
+        raise RuntimeError("Brevo respondeu 401")
+
+    monkeypatch.setattr(api, "enviar_teste", falha)
+    r = cliente.post("/diario/teste", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 502 and "401" in r.json()["detail"]

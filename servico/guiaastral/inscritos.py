@@ -195,6 +195,11 @@ def _enviar_um(config: Config, diario: CacheDiario, dia: date, email: str, nome:
 
 # ---------- Ações ----------
 
+def enviar_teste(config: Config, diario: CacheDiario, email: str, nome: str, chave: str) -> None:
+    """Manda o email do horóscopo uma vez, sem inscrever ninguém (para o dono ver como fica)."""
+    _enviar_um(config, diario, hoje(), email, nome, chave, boas_vindas=True)
+
+
 def inscrever_e_dar_boas_vindas(config: Config, inscritos: Inscritos, diario: CacheDiario, email: str, nome: str, chave: str) -> None:
     """Tarefa de fundo da inscrição: email de boas-vindas (já com o horóscopo de hoje) e lista da Brevo."""
     dia = hoje()

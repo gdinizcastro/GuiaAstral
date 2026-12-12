@@ -293,7 +293,7 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 
 **No WordPress:**
 
-4. Plugins > Adicionar novo > Enviar plugin: envie `guiaastral-mapa-0.14.0.zip` e substitua a versão atual.
+4. Plugins > Adicionar novo > Enviar plugin: envie `guiaastral-mapa-0.15.0.zip` e substitua a versão atual.
 5. O plugin cria sozinho (ao abrir o painel) a página **Receba todo dia** (`/receba-todo-dia/`)
 6. Limpe o cache do LiteSpeed. O card "Quero receber" da página inicial passa a levar para `/receba-todo-dia/`.
 7. Política de privacidade: copie o texto novo de `paginas-legais/politica-de-privacidade.md` (menu Configurações > Privacidade, ou a página da política) para o site.
@@ -304,3 +304,9 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 - As inscrições ficam no servidor (arquivo `inscritos.sqlite3`). Teste: inscreva um e-mail seu e confira o e-mail de boas-vindas. Para testar o envio das 7h, no dia seguinte confira a caixa de entrada.
 - Atenção ao limite do plano grátis da Brevo (300 e-mails por dia): a partir de ~300 inscritos, passe para um plano pago.
 - Todo pedido pago (qualquer produto) coloca o e-mail do cliente na lista #3 da Brevo, sem duplicar. Em cada pedido aparece a nota "Email do cliente adicionado à lista da Brevo". Se falhar, o plugin tenta de novo sozinho. O checkout avisa que o e-mail recebe novidades.
+
+**E-mail de teste do Receba todo dia (plugin 0.15.0):**
+
+- Atualize o serviço (rode no SSH, conectado ao servidor): `bash /opt/guiaastral/deploy/instalar.sh servico.guiaastral.shop` e depois `sudo systemctl restart guiaastral`.
+- Instale o plugin 0.15.0 e abra **WooCommerce > Receba todo dia**. Confira o e-mail (vem preenchido com o seu), escolha um signo e clique em **Enviar e-mail de teste**. O e-mail chega em segundos, igual ao dos inscritos. Ninguém é inscrito por causa do teste.
+- Alternativa pelo SSH (conectado ao servidor): `set -a; . /etc/guiaastral/guiaastral.env; set +a; /opt/guiaastral/.venv/bin/guiaastral diario-teste --para SEUEMAIL --signo leao`
