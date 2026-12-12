@@ -158,17 +158,20 @@ class Fila:
             nascimento, email = dados_do_pedido(pedido.dados, self.config.geonames_usuario)
             textos = Textos(self.config.pasta_textos)
             destinatario = pedido.dados.get("nome_destinatario") or nascimento.nome
+            url_logo = None
+            if self.config.url_publica and (self.config.pasta_marca / "logo.png").is_file():
+                url_logo = f"{self.config.url_publica}/marca/logo.png"
             if pedido.dados.get("produto") == "sinastria":
                 pessoa2 = segunda_pessoa(pedido.dados, self.config.geonames_usuario)
                 pdf = gerar_pdf_sinastria(calcular_sinastria(nascimento, pessoa2), textos, self.config.pasta_marca)
                 casal = f"{primeiro_nome(nascimento.nome)} e {primeiro_nome(pessoa2.nome)}"
                 assunto = f"A Sinastria de {casal} chegou ✨"
-                html = html_email_sinastria(destinatario, casal)
+                html = html_email_sinastria(destinatario, casal, url_logo)
                 arquivo = f"Sinastria - {casal}.pdf"
             else:
                 pdf = gerar_pdf(calcular_mapa(nascimento), textos, self.config.pasta_marca)
                 assunto = f"O Mapa Astral de {nascimento.nome} chegou ✨"
-                html = html_email_cliente(destinatario, nascimento.nome)
+                html = html_email_cliente(destinatario, nascimento.nome, url_logo)
                 arquivo = f"Mapa Astral - {nascimento.nome}.pdf"
             if textos.faltantes:
                 log.warning("pedido %s: textos faltando: %s", pedido_id, ", ".join(textos.faltantes))

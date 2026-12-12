@@ -46,14 +46,29 @@ def enviar_email(
     return resposta.json().get("messageId", "")
 
 
-def html_email_cliente(destinatario: str, nome_mapa: str) -> str:
+def faixa_logo(url_logo: str | None) -> str:
+    """Faixa escura (#17103E) com a logo no topo dos emails. Vazia sem URL da logo."""
+    if not url_logo:
+        return ""
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+        'style="background:#17103E;border-radius:8px;margin:0 0 18px;">'
+        '<tr><td align="center" bgcolor="#17103E" style="padding:22px 16px;">'
+        f'<img src="{escape(url_logo, quote=True)}" alt="GuiaAstral" width="306" '
+        'style="width:306px;max-width:90%;height:auto;border:0;display:block;margin:0 auto;">'
+        "</td></tr></table>"
+    )
+
+
+def html_email_cliente(destinatario: str, nome_mapa: str, url_logo: str | None = None) -> str:
     primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
     if destinatario.strip().lower() == nome_mapa.strip().lower():
         frase = "Seu <strong>Mapa Astral</strong> está pronto e segue em anexo, em PDF."
     else:
         frase = f"O <strong>Mapa Astral de {escape(nome_mapa)}</strong> está pronto e segue em anexo, em PDF."
     return f"""\
-<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px;">
+<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px; line-height: 1.5;">
+  {faixa_logo(url_logo)}
   <p>Olá, {primeiro_nome}!</p>
   <p>{frase}</p>
   <p>Leia com calma, de preferência num momento tranquilo. Se tiver qualquer dúvida
@@ -63,10 +78,11 @@ def html_email_cliente(destinatario: str, nome_mapa: str) -> str:
 </div>"""
 
 
-def html_email_sinastria(destinatario: str, casal: str) -> str:
+def html_email_sinastria(destinatario: str, casal: str, url_logo: str | None = None) -> str:
     primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
     return f"""\
-<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px;">
+<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px; line-height: 1.5;">
+  {faixa_logo(url_logo)}
   <p>Olá, {primeiro_nome}!</p>
   <p>A <strong>Sinastria de {escape(casal)}</strong> está pronta e segue em anexo, em PDF.</p>
   <p>Uma dica: leiam juntos, com calma. A sinastria mostra onde a relação flui com facilidade

@@ -114,7 +114,7 @@ def _cmd_teste_email(args, config: Config) -> None:
         (config.nome_remetente, config.email_remetente),
         ("Teste", args.para),
         "Teste do GuiaAstral ✨",
-        html_email_cliente("Teste", dados.nome),
+        html_email_cliente("Teste", dados.nome, f"{config.url_publica}/marca/logo.png" if config.url_publica else None),
         anexo=("Mapa Astral - Teste.pdf", pdf),
     )
     print(f"Email enviado para {args.para} (id Brevo: {msg_id}). Confira a caixa de entrada e o spam.")
