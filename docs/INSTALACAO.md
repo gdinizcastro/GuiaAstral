@@ -99,7 +99,7 @@ sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaa
    - *Segredo do webhook*: veja no servidor com `grep SEGREDO /etc/guiaastral/guiaastral.env`
      e copie de uma janela para a outra (sem passar por chats ou emails).
    - Clique em **Testar conexão com o serviço**. Deve aparecer "Tudo certo".
-4. Crie o produto: **Produtos > Adicionar novo**, nome "Mapa Astral Completo", preço R$ 69,90,
+4. Crie o produto: **Produtos > Adicionar novo**, nome "Mapa Astral Completo", preço R$ 89,90,
    marque **Virtual** e publique. Depois, em **WooCommerce > GuiaAstral**, marque o produto em
    **Produtos de mapa astral** e salve.
 5. Faça uma compra de teste (dá para usar um cupom de 100% ou o modo de teste do Mercado Pago)
@@ -129,6 +129,26 @@ sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaa
 O resumo usa o primeiro parágrafo dos textos completos (Sol, Lua e Ascendente). Para escrever um
 resumo próprio, crie o arquivo em `textos/resumo/` com o mesmo caminho, por exemplo
 `textos/resumo/planeta-signo/sol-aries.md`.
+
+## 9. Sinastria amorosa (duas pessoas)
+
+1. **Textos:** com o FileZilla, envie a pasta `textos/sinastria` inteira para
+   `/var/lib/guiaastral/textos/sinastria` (são 136 arquivos `.md`). Depois, rode no SSH
+   (conectado ao servidor): `chown -R guiaastral: /var/lib/guiaastral/textos` e confira com
+   `sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral textos --sinastria'`
+   (deve mostrar 136 de 136).
+2. **WordPress:** crie o produto **Produtos > Adicionar novo**, nome "Sinastria Amorosa",
+   endereço (slug) `sinastria-amorosa`, preço R$ 69,90, marque **Virtual** e publique. Em
+   **WooCommerce > GuiaAstral**, marque o produto em **Produtos de sinastria** (e não em
+   Produtos de mapa astral) e salve.
+3. Faça uma compra de teste: a página do produto pede os dados das duas pessoas e o PDF chega
+   por email com o nome "Sinastria - Fulano e Ciclano.pdf".
+
+Para gerar uma sinastria de teste direto no servidor:
+
+```
+sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral sinastria --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --nome2 "Bruno" --data2 1988-11-02 --hora2 22:40 --cidade2 "Belo Horizonte" --pais BR --saida /var/lib/guiaastral/dados/sinastria-teste.pdf'
+```
 
 ## Atualizar depois de uma mudança no GitHub
 

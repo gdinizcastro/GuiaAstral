@@ -61,3 +61,17 @@ def html_email_cliente(destinatario: str, nome_mapa: str) -> str:
   <p>Com carinho,<br>Equipe GuiaAstral</p>
   <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
 </div>"""
+
+
+def html_email_sinastria(destinatario: str, casal: str) -> str:
+    primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
+    return f"""\
+<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px;">
+  <p>Olá, {primeiro_nome}!</p>
+  <p>A <strong>Sinastria de {escape(casal)}</strong> está pronta e segue em anexo, em PDF.</p>
+  <p>Uma dica: leiam juntos, com calma. A sinastria mostra onde a relação flui com facilidade
+  e onde pede mais cuidado, e conversar sobre isso costuma aproximar. Se tiver qualquer dúvida
+  ou problema com o arquivo, é só responder a este email.</p>
+  <p>Com carinho,<br>Equipe GuiaAstral</p>
+  <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
+</div>"""

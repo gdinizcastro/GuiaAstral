@@ -46,8 +46,8 @@ class GuiaAstral_Pedidos {
 	}
 
 	public static function corpo_do_pedido( WC_Order $pedido, WC_Order_Item_Product $item, $reenviar = false ) {
-		$d = $item->get_meta( GuiaAstral_Formulario::META_DADOS );
-		return array(
+		$d     = $item->get_meta( GuiaAstral_Formulario::META_DADOS );
+		$corpo = array(
 			'pedido_id'         => self::id_no_servico( $pedido->get_id(), $item->get_id() ),
 			'nome'              => $d['nome'],
 			'email'             => $pedido->get_billing_email(),
@@ -57,6 +57,17 @@ class GuiaAstral_Pedidos {
 			'cidade'            => array( 'geonames_id' => (int) $d['geonames_id'] ),
 			'reenviar'          => (bool) $reenviar,
 		);
+		if ( GuiaAstral_Formulario::e_sinastria( $d ) ) {
+			$p2                = $d['pessoa2'];
+			$corpo['produto']  = 'sinastria';
+			$corpo['pessoa2']  = array(
+				'nome'            => $p2['nome'],
+				'data_nascimento' => $p2['data'],
+				'hora_nascimento' => $p2['hora'] ? $p2['hora'] : null,
+				'cidade'          => array( 'geonames_id' => (int) $p2['geonames_id'] ),
+			);
+		}
+		return $corpo;
 	}
 
 	/**
@@ -75,17 +86,17 @@ class GuiaAstral_Pedidos {
 				continue;
 			}
 			$r    = GuiaAstral_Cliente::chamar( 'POST', '/pedidos', self::corpo_do_pedido( $pedido, $item, $reenviar ) );
-			$nome = $item->get_meta( GuiaAstral_Formulario::META_DADOS )['nome'];
+			$nome = GuiaAstral_Formulario::descricao( $item->get_meta( GuiaAstral_Formulario::META_DADOS ) );
 			if ( $r['ok'] ) {
 				$item->update_meta_data( self::META_ESTADO, 'aceito' );
 				$item->save();
-				$pedido->add_order_note( sprintf( 'Mapa astral de %s enviado para geração. O PDF chega por email em alguns minutos.', $nome ) );
+				$pedido->add_order_note( sprintf( '%s enviado para geração. O PDF chega por email em alguns minutos.', $nome ) );
 				continue;
 			}
 			$todos_aceitos = false;
 			$item->update_meta_data( self::META_ESTADO, 'falhou' );
 			$item->save();
-			$pedido->add_order_note( sprintf( 'Não consegui enviar o mapa de %s ao serviço. %s', $nome, $r['mensagem'] ) );
+			$pedido->add_order_note( sprintf( 'Não consegui enviar ao serviço: %s. %s', $nome, $r['mensagem'] ) );
 			if ( $r['codigo'] >= 400 && $r['codigo'] < 500 && 401 !== $r['codigo'] ) {
 				// Dados recusados pelo serviço: tentar de novo não resolve.
 				self::avisar_admin( $pedido, $r['mensagem'] );
@@ -172,19 +183,19 @@ class GuiaAstral_Pedidos {
 			'erro'        => 'com erro',
 		);
 		foreach ( self::itens_de_mapa( $pedido ) as $item ) {
-			$nome = $item->get_meta( GuiaAstral_Formulario::META_DADOS )['nome'];
+			$nome = GuiaAstral_Formulario::descricao( $item->get_meta( GuiaAstral_Formulario::META_DADOS ) );
 			$r    = GuiaAstral_Cliente::chamar( 'GET', '/pedidos/' . self::id_no_servico( $pedido->get_id(), $item->get_id() ) );
 			if ( $r['ok'] ) {
 				$j      = json_decode( $r['corpo'], true );
 				$estado = $nomes[ $j['estado'] ] ?? $j['estado'];
-				$nota   = sprintf( 'Mapa de %s: %s.', $nome, $estado );
+				$nota   = sprintf( '%s: %s.', $nome, $estado );
 				if ( ! empty( $j['erro'] ) ) {
 					$nota .= ' Erro: ' . $j['erro'];
 				}
 			} elseif ( 404 === $r['codigo'] ) {
-				$nota = sprintf( 'Mapa de %s: o serviço não recebeu este pedido. Use "Reenviar mapa astral".', $nome );
+				$nota = sprintf( '%s: o serviço não recebeu este pedido. Use "Reenviar mapa astral".', $nome );
 			} else {
-				$nota = sprintf( 'Mapa de %s: não consegui consultar. %s', $nome, $r['mensagem'] );
+				$nota = sprintf( '%s: não consegui consultar. %s', $nome, $r['mensagem'] );
 			}
 			$pedido->add_order_note( $nota );
 		}
@@ -208,7 +219,8 @@ class GuiaAstral_Pedidos {
 			wp_create_nonce( 'wp_rest' ),
 			rest_url( sprintf( 'guiaastral/v1/pdf/%d/%d', $pedido->get_id(), $item_id ) )
 		);
-		printf( '<p class="guiaastral-download"><a class="button" href="%s">Baixar o mapa astral (PDF)</a></p>', esc_url( $url ) );
+		$rotulo = GuiaAstral_Formulario::e_sinastria( (array) $item->get_meta( GuiaAstral_Formulario::META_DADOS ) ) ? 'Baixar a sinastria (PDF)' : 'Baixar o mapa astral (PDF)';
+		printf( '<p class="guiaastral-download"><a class="button" href="%s">%s</a></p>', esc_url( $url ), esc_html( $rotulo ) );
 	}
 
 	public static function rota_download() {
@@ -244,7 +256,11 @@ class GuiaAstral_Pedidos {
 				array( 'status' => 404 )
 			);
 		}
-		$nome = sanitize_file_name( 'Mapa Astral - ' . $item->get_meta( GuiaAstral_Formulario::META_DADOS )['nome'] . '.pdf' );
+		$d    = $item->get_meta( GuiaAstral_Formulario::META_DADOS );
+		$nome = GuiaAstral_Formulario::e_sinastria( $d )
+			? 'Sinastria - ' . $d['nome'] . ' e ' . $d['pessoa2']['nome'] . '.pdf'
+			: 'Mapa Astral - ' . $d['nome'] . '.pdf';
+		$nome = sanitize_file_name( $nome );
 		nocache_headers();
 		header( 'Content-Type: application/pdf' );
 		header( 'Content-Disposition: attachment; filename="' . $nome . '"' );

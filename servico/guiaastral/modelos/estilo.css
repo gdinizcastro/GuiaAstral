@@ -121,3 +121,17 @@ table.posicoes { width: 100%; border-collapse: collapse; font-size: 9.5pt; margi
   border: 1px dashed #c4b28a; color: #8a7a55; background: #fcfaf4;
   padding: 3mm 4mm; font-size: 9pt;
 }
+
+/* ---------- Sinastria ---------- */
+.capa .e-comercial { color: var(--dourado); font-style: italic; }
+.legenda-roda { text-align: center; }
+.posicoes .grau { color: var(--cinza); font-size: 8.5pt; }
+.afinidade .barra .rotulo { width: 60mm; }
+.afinidade .barra .pct { width: 32mm; font-weight: 700; color: var(--dourado-escuro); }
+.afin { background: linear-gradient(90deg, var(--dourado) 0%, #d98a7a 100%); }
+h3.tom { margin-top: 9mm; }
+h4 {
+  font-family: "EB Garamond", "DejaVu Serif", serif; font-weight: 500;
+  font-size: 12.5pt; color: var(--noite-2); margin: 5mm 0 1.5mm; break-after: avoid;
+}
+.encontro h4 + h4 { margin-top: 0; }

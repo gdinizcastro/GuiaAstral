@@ -38,6 +38,12 @@ class GuiaAstral_Config {
 		return array_map( 'absint', (array) ( $opcoes['produtos'] ?? array() ) );
 	}
 
+	/** IDs dos produtos marcados como sinastria (dados de duas pessoas). */
+	public static function produtos_sinastria() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return array_map( 'absint', (array) ( $opcoes['produtos_sinastria'] ?? array() ) );
+	}
+
 	public static function concluir_automaticamente() {
 		$opcoes = get_option( self::OPCAO, array() );
 		return ! isset( $opcoes['concluir'] ) || '1' === $opcoes['concluir'];
@@ -64,6 +70,7 @@ class GuiaAstral_Config {
 			'url_servico' => esc_url_raw( trim( (string) ( $entrada['url_servico'] ?? '' ) ) ),
 			'concluir'    => empty( $entrada['concluir'] ) ? '0' : '1',
 			'produtos'    => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos'] ?? array() ) ) ) ),
+			'produtos_sinastria' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_sinastria'] ?? array() ) ) ) ),
 			// Campo de senha em branco = manter o segredo que já estava salvo.
 			'segredo'     => '' === trim( (string) ( $entrada['segredo'] ?? '' ) )
 				? (string) ( $atual['segredo'] ?? '' )
@@ -138,6 +145,27 @@ class GuiaAstral_Config {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row">Produtos de sinastria</th>
+						<td>
+							<?php
+							$marcados_sin = self::produtos_sinastria();
+							if ( ! $produtos ) {
+								echo '<p>Nenhum produto criado ainda.</p>';
+							}
+							foreach ( $produtos as $p ) {
+								printf(
+									'<label style="display:block;margin-bottom:4px"><input type="checkbox" name="%s[produtos_sinastria][]" value="%d" %s> %s</label>',
+									esc_attr( self::OPCAO ),
+									(int) $p->get_id(),
+									checked( in_array( $p->get_id(), $marcados_sin, true ) || 'yes' === $p->get_meta( GuiaAstral_Formulario::META_SINASTRIA ), true, false ),
+									esc_html( $p->get_name() )
+								);
+							}
+							?>
+							<p class="description">Os produtos marcados aqui pedem os dados de <strong>duas pessoas</strong> e geram o PDF da sinastria. Não marque o mesmo produto nas duas listas.</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row">Concluir pedidos</th>
 						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPCAO ); ?>[concluir]" value="1" <?php checked( self::concluir_automaticamente() ); ?>>
 						Marcar o pedido como <em>Concluído</em> assim que o serviço aceitar gerar o mapa</label></td>
@@ -148,10 +176,11 @@ class GuiaAstral_Config {
 			<p><a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=guiaastral&testar=1' ), 'guiaastral_testar' ) ); ?>">Testar conexão com o serviço</a></p>
 			<h2>Como usar</h2>
 			<ol>
-				<li>Crie um produto <strong>virtual</strong> (ex.: “Mapa Astral Completo”, R$ 69,90).</li>
+				<li>Crie um produto <strong>virtual</strong> (ex.: “Mapa Astral Completo”, R$ 89,90).</li>
 				<li>Marque o produto em <strong>Produtos de mapa astral</strong>, acima, e salve.</li>
 				<li>A página do produto passa a pedir nome, data, hora e cidade de nascimento.</li>
 				<li>Quando o pagamento é aprovado, o pedido vai para o serviço e o PDF chega por email.</li>
+				<li>Para a sinastria, crie outro produto virtual (ex.: “Sinastria Amorosa”) e marque em <strong>Produtos de sinastria</strong>: a página pede os dados das duas pessoas.</li>
 				<li>Se precisar, abra o pedido e use a ação <strong>Reenviar mapa astral</strong>.</li>
 			</ol>
 		</div>

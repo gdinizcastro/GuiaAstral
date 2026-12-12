@@ -77,6 +77,7 @@ class Posicao:
     grau: str
     casa: int | None
     retrogrado: bool
+    longitude: float = 0.0  # posição absoluta no zodíaco (0-360), usada na sinastria
 
 
 @dataclass
@@ -101,6 +102,8 @@ class Mapa:
     avisos: list[str] = field(default_factory=list)
     # Sem hora, a Lua pode ter trocado de signo no dia: (nome, chave) do outro signo possível
     lua_alternativa: tuple[str, str] | None = None
+    # Objeto da Kerykeion, usado para desenhar a roda dupla da sinastria
+    sujeito: object = field(default=None, repr=False, compare=False)
 
     def planeta(self, atributo: str) -> Posicao:
         return next(p for p in self.planetas if p.atributo == atributo)
@@ -121,6 +124,7 @@ def _posicao(atributo: str, nome: str, chave: str, simbolo: str, ponto, com_casa
         grau=formatar_grau(ponto.position),
         casa=CASAS.get(ponto.house) if com_casa and ponto.house else None,
         retrogrado=bool(ponto.retrograde),
+        longitude=float(ponto.abs_pos),
     )
 
 
@@ -232,4 +236,5 @@ def calcular_mapa(dados: DadosNascimento) -> Mapa:
         roda_svg=desenho.generate_wheel_only_svg_string(),
         avisos=avisos,
         lua_alternativa=lua_alternativa,
+        sujeito=sujeito,
     )

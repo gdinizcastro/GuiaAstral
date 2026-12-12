@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Sinastria de {{ m1.dados.nome }} e {{ m2.dados.nome }}</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+{# ---------- Capa ---------- #}
+<section class="capa">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="GuiaAstral">{% else %}<p class="marca">GuiaAstral</p>{% endif %}
+  <div class="capa-titulo">
+    <p class="sobretitulo">Sinastria amorosa</p>
+    <h1>{{ s.nome1 }} <span class="e-comercial">&amp;</span> {{ s.nome2 }}</h1>
+    <p class="capa-dados">
+      {% for m in (m1, m2) %}
+      <strong>{{ m.dados.nome }}</strong><br>
+      {{ m.dados.data_extenso }} · {{ m.dados.hora_extenso }} · {{ m.dados.cidade.descricao }}<br>
+      {% endfor %}
+    </p>
+  </div>
+  <p class="capa-rodape">guiaastral.shop</p>
+</section>
+
+{# ---------- Introdução ---------- #}
+<section class="capitulo">
+  <h2>Antes de começar</h2>
+  {{ texto("sinastria/introducao/o-que-e-sinastria") | safe }}
+  {{ texto("sinastria/introducao/como-ler") | safe }}
+</section>
+
+{# ---------- Roda dupla e posições ---------- #}
+<section class="capitulo">
+  <h2>O céu de vocês dois</h2>
+  <img class="roda" src="{{ roda }}" alt="Roda da sinastria">
+  <p class="nota legenda-roda">No círculo de dentro estão os planetas de {{ s.nome1 }}; no anel de fora, os de {{ s.nome2 }}.</p>
+
+  {% for aviso in s.avisos %}<p class="aviso">{{ aviso }}</p>{% endfor %}
+
+  <table class="posicoes">
+    <thead><tr><th>Planeta</th><th>{{ s.nome1 }}</th><th>{{ s.nome2 }}</th></tr></thead>
+    <tbody>
+    {% if m1.ascendente or m2.ascendente %}
+      <tr class="destaque"><td>Ascendente</td>
+        {% for m in (m1, m2) %}<td>{% if m.ascendente %}<span class="simbolo">{{ m.ascendente.signo_simbolo }}</span> {{ m.ascendente.signo }}{% else %}<span class="nota">sem hora</span>{% endif %}</td>{% endfor %}
+      </tr>
+    {% endif %}
+    {% for p in m1.planetas %}
+      {% set q = m2.planeta(p.atributo) %}
+      <tr><td><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }}</td>
+        <td><span class="simbolo">{{ p.signo_simbolo }}</span> {{ p.signo }} <span class="grau">{{ p.grau }}</span></td>
+        <td><span class="simbolo">{{ q.signo_simbolo }}</span> {{ q.signo }} <span class="grau">{{ q.grau }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{# ---------- Afinidade por área ---------- #}
+<section class="capitulo">
+  <h2>A afinidade de vocês</h2>
+  {{ texto("sinastria/introducao/afinidade") | safe }}
+  <div class="barras afinidade">
+    {% for a in s.areas %}
+    <div class="barra"><span class="rotulo">{{ a.nome }}</span><span class="trilho"><span class="cheio afin" style="width: {{ a.nota }}%"></span></span><span class="pct">{{ a.rotulo }}</span></div>
+    {% endfor %}
+  </div>
+
+  {% set sol1 = m1.planeta("sun") %}{% set sol2 = m2.planeta("sun") %}
+  <h3><span class="simbolo">☉</span> Sol em {{ sol1.signo }} e Sol em {{ sol2.signo }}</h3>
+  <p class="subtitulo">Como as essências de vocês combinam ({{ sol1.elemento }} e {{ sol2.elemento }})</p>
+  {{ texto(s.chave_sol) | safe }}
+
+  {% set lua1 = m1.planeta("moon") %}{% set lua2 = m2.planeta("moon") %}
+  <h3><span class="simbolo">☽</span> Lua em {{ lua1.signo }} e Lua em {{ lua2.signo }}</h3>
+  <p class="subtitulo">Como vocês se sentem juntos ({{ lua1.elemento }} e {{ lua2.elemento }})</p>
+  {{ texto(s.chave_lua) | safe }}
+</section>
+
+{# ---------- Como cada um ama ---------- #}
+{% for m in (m1, m2) %}
+{% set nome = s.nome1 if loop.first else s.nome2 %}
+{% set lua = m.planeta("moon") %}{% set venus = m.planeta("venus") %}{% set marte = m.planeta("mars") %}
+<section class="capitulo">
+  <h2>Como {{ nome }} ama</h2>
+
+  <h3><span class="simbolo">☽</span> Lua em {{ lua.signo }}</h3>
+  <p class="subtitulo">Do que {{ nome }} precisa para sentir amor e segurança</p>
+  {{ texto_pessoa("sinastria/lua/" ~ lua.signo_chave, nome) | safe }}
+  {% if m.lua_alternativa %}
+  <h3><span class="simbolo">☽</span> Ou Lua em {{ m.lua_alternativa[0] }}</h3>
+  {{ texto_pessoa("sinastria/lua/" ~ m.lua_alternativa[1], nome) | safe }}
+  {% endif %}
+
+  <h3><span class="simbolo">♀</span> Vênus em {{ venus.signo }}</h3>
+  <p class="subtitulo">O jeito de {{ nome }} demonstrar carinho</p>
+  {{ texto_pessoa("sinastria/venus/" ~ venus.signo_chave, nome) | safe }}
+
+  <h3><span class="simbolo">♂</span> Marte em {{ marte.signo }}</h3>
+  <p class="subtitulo">O que desperta o desejo e a iniciativa de {{ nome }}</p>
+  {{ texto_pessoa("sinastria/marte/" ~ marte.signo_chave, nome) | safe }}
+</section>
+{% endfor %}
+
+{# ---------- Encontros entre os mapas ---------- #}
+{% if s.encontros %}
+<section class="capitulo">
+  <h2>Os encontros entre os mapas</h2>
+  {{ texto("sinastria/introducao/encontros") | safe }}
+  {% for tom, titulo, sub in (
+      ("conjuncao", "Onde vocês se fundem", "Planetas que ocupam o mesmo ponto do céu e somam forças"),
+      ("harmonia", "O que flui com naturalidade", "Os encontros que trazem leveza e facilidade"),
+      ("tensao", "O que pede paciência", "Os encontros que geram atrito, e também crescimento")) %}
+  {% set lista = s.encontros_do_tom(tom) %}
+  {% if lista %}
+  <h3 class="tom tom-{{ tom }}">{{ titulo }}</h3>
+  <p class="subtitulo">{{ sub }}</p>
+  {% for e in lista %}
+  {% set t = texto(e.chave) %}
+  {% if t %}
+  <div class="bloco encontro">
+    {% for c in e.contatos %}
+    <h4><span class="simbolo">{{ c.planeta_a.simbolo }}</span> {{ c.planeta_a.nome }} de {{ s.nome1 }} em {{ c.nome | lower }} com {{ c.planeta_b.nome }} de {{ s.nome2 }} <span class="simbolo">{{ c.planeta_b.simbolo }}</span></h4>
+    {% endfor %}
+    {{ t | safe }}
+  </div>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+
+{# ---------- Encerramento ---------- #}
+<section class="capitulo final">
+  <h2>Para levar com vocês</h2>
+  {{ texto("sinastria/encerramento/despedida") | safe }}
+  <p class="legal">
+    Este material é voltado ao autoconhecimento e ao entretenimento e não substitui
+    orientação médica, psicológica, jurídica ou financeira. A afinidade por área é uma leitura
+    simbólica dos encontros entre os mapas, não uma previsão sobre o relacionamento.
+    Mapas calculados em {{ gerado_em }} com efemérides astronômicas, zodíaco tropical e casas Placidus.
+  </p>
+</section>
+
+</body>
+</html>

@@ -38,7 +38,7 @@
 
 <!-- wp:group {"className":"ga-produto-rodape","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group ga-produto-rodape"><!-- wp:paragraph {"className":"ga-preco"} -->
-<p class="ga-preco">R$ 69,90</p>
+<p class="ga-preco">R$ 89,90</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
@@ -55,8 +55,8 @@
 <figure class="wp-block-image size-full ga-produto-imagem"><img src="<?php echo guiaastral_img( 'sinastria.jpg' ); ?>" alt=""/></figure>
 <!-- /wp:image -->
 
-<!-- wp:paragraph {"className":"ga-produto-selo ga-selo-breve"} -->
-<p class="ga-produto-selo ga-selo-breve">Em breve</p>
+<!-- wp:paragraph {"className":"ga-produto-selo ga-selo-disponivel"} -->
+<p class="ga-produto-selo ga-selo-disponivel">Disponível</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:group {"className":"ga-produto-corpo","layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
@@ -65,17 +65,17 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"className":"ga-produto-texto","fontSize":"pequeno"} -->
-<p class="ga-produto-texto has-pequeno-font-size">Compare dois mapas e entenda a química do casal.</p>
+<p class="ga-produto-texto has-pequeno-font-size">Compare os mapas de vocês dois: afinidade no amor, nas emoções e na conversa, em um PDF para ler juntos.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:group {"className":"ga-produto-rodape","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group ga-produto-rodape"><!-- wp:paragraph {"className":"ga-preco"} -->
-<p class="ga-preco">[preço]</p>
+<p class="ga-preco">R$ 69,90</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
-<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-outline ga-botao-escuro"} -->
-<div class="wp-block-button is-style-outline ga-botao-escuro"><a class="wp-block-button__link wp-element-button" href="#avise-me">Avise-me</a></div>
+<div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?product=sinastria-amorosa">Quero a nossa</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>

@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.4.1
+Stable tag: 0.5.0
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -21,6 +21,7 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * Se o serviço estiver fora do ar, tenta de novo sozinho (2, 10, 30, 120 e 360 minutos) e depois avisa o email do administrador.
 * No pedido: ações "Reenviar mapa astral" e "Consultar estado do mapa astral".
 * Em Minha conta > Pedidos: botão "Baixar o mapa astral (PDF)".
+* Sinastria: marque um produto em "Produtos de sinastria" (WooCommerce > GuiaAstral). A página do produto passa a pedir os dados de duas pessoas, e o serviço gera e envia o PDF da sinastria amorosa (os dois mapas, afinidade por área, como cada um ama e os encontros entre os planetas).
 * Mapa grátis: o shortcode [guiaastral_mapa_gratis] mostra um formulário que pede nome, nascimento e email ou WhatsApp, e devolve na hora um resumo (Sol, Lua e Ascendente, com a roda do mapa) e um convite para comprar o mapa completo. O contato vai para a lista da Brevo configurada no servidor (BREVO_LISTA_LEADS), e quem informou email recebe o resumo por email. Limite: 5 mapas grátis por hora por visitante.
 * Página de resultado: crie uma página com o shortcode [guiaastral_mapa_gratis_resultado] (de preferência com o modelo "Página larga"). O formulário passa a levar o visitante para ela, que mostra a roda grande, o resumo e o convite para o mapa completo. Sem essa página, o resultado aparece no lugar do formulário.
 * Horóscopo do dia: ao abrir o painel pela primeira vez depois de instalar a versão 0.4.0, o plugin cria a página /horoscopo/ (os 12 signos com o resumo do dia) e as 12 páginas /horoscopo/aries/, /horoscopo/touro/ etc., com a previsão completa de cada signo (panorama, amor, trabalho, conselho, número da sorte, cor do dia e fase da Lua). O conteúdo vem do serviço (rota /diario) e muda sozinho à meia-noite de Brasília. Shortcodes: [guiaastral_horoscopo] e [guiaastral_horoscopo signo="aries"].

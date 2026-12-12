@@ -76,3 +76,19 @@ def test_processar_pedido_gera_pdf_e_envia(monkeypatch):
     r = cliente.get("/pedidos/2002/pdf", headers=_assinado(b""))
     assert r.status_code == 200 and r.content.startswith(b"%PDF")
     assert cliente.get("/pedidos/1001/pdf", headers=_assinado(b"")).status_code == 404
+
+
+def test_pedido_de_sinastria():
+    pessoa2 = {
+        "nome": "Bruno Teste",
+        "data_nascimento": "1988-11-02",
+        "cidade": {"nome": "Belo Horizonte", "lat": -19.92, "lng": -43.94, "fuso": "America/Sao_Paulo"},
+    }
+    sem_pessoa2 = json.dumps({**PEDIDO, "pedido_id": "3001", "produto": "sinastria"}).encode()
+    r = cliente.post("/pedidos", content=sem_pessoa2, headers=_assinado(sem_pessoa2))
+    assert r.status_code == 422
+    corpo = json.dumps({**PEDIDO, "pedido_id": "3002", "produto": "sinastria", "pessoa2": pessoa2}).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 202
+    dados = api.fila.obter("3002").dados
+    assert dados["produto"] == "sinastria" and dados["pessoa2"]["nome"] == "Bruno Teste"

@@ -10,7 +10,10 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from weasyprint import HTML
 
+from markupsafe import escape
+
 from .calculo import Mapa
+from .sinastria import Sinastria
 from .textos import Textos, chave_planeta_casa
 
 PASTA_MODELOS = Path(__file__).parent / "modelos"
@@ -61,4 +64,29 @@ def montar_html(mapa: Mapa, textos: Textos, pasta_marca: Path) -> str:
 
 def gerar_pdf(mapa: Mapa, textos: Textos, pasta_marca: Path) -> bytes:
     html = montar_html(mapa, textos, pasta_marca)
+    return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()
+
+
+def montar_html_sinastria(sinastria: Sinastria, textos: Textos, pasta_marca: Path) -> str:
+    logo = Path(pasta_marca) / "logo.png"
+
+    def texto_pessoa(chave: str, nome: str) -> str | None:
+        """Texto com {nome} trocado pelo primeiro nome da pessoa."""
+        html = textos(chave)
+        return html.replace("{nome}", str(escape(nome))) if html else html
+
+    return _ambiente.get_template("sinastria.html").render(
+        s=sinastria,
+        m1=sinastria.mapa1,
+        m2=sinastria.mapa2,
+        texto=textos,
+        texto_pessoa=texto_pessoa,
+        roda=_data_uri(resolver_variaveis_css(sinastria.roda_svg).encode("utf-8"), "image/svg+xml"),
+        logo=_data_uri(logo.read_bytes(), "image/png") if logo.is_file() else None,
+        gerado_em=date.today().strftime("%d/%m/%Y"),
+    )
+
+
+def gerar_pdf_sinastria(sinastria: Sinastria, textos: Textos, pasta_marca: Path) -> bytes:
+    html = montar_html_sinastria(sinastria, textos, pasta_marca)
     return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()

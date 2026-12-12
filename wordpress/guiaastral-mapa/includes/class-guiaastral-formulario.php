@@ -8,8 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 class GuiaAstral_Formulario {
 
-	const META_PRODUTO = '_guiaastral_mapa';
-	const META_DADOS   = '_guiaastral_dados';
+	const META_PRODUTO   = '_guiaastral_mapa';
+	const META_SINASTRIA = '_guiaastral_sinastria';
+	const META_DADOS     = '_guiaastral_dados';
 
 	public static function iniciar() {
 		// Produto: caixa "Produto de mapa astral"
@@ -31,14 +32,46 @@ class GuiaAstral_Formulario {
 		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'dados_no_pedido' ), 10, 3 );
 	}
 
-	public static function e_produto_de_mapa( $produto ) {
+	private static function id_base( $produto ) {
 		$produto = wc_get_product( $produto );
 		if ( ! $produto ) {
+			return 0;
+		}
+		return $produto->get_parent_id() ? $produto->get_parent_id() : $produto->get_id();
+	}
+
+	/** Produto que pede dados de nascimento: mapa astral ou sinastria. */
+	public static function e_produto_de_mapa( $produto ) {
+		$id = self::id_base( $produto );
+		if ( ! $id ) {
 			return false;
 		}
-		$id = $produto->get_parent_id() ? $produto->get_parent_id() : $produto->get_id();
 		return in_array( $id, GuiaAstral_Config::produtos(), true )
-			|| 'yes' === get_post_meta( $id, self::META_PRODUTO, true );
+			|| 'yes' === get_post_meta( $id, self::META_PRODUTO, true )
+			|| self::e_produto_de_sinastria( $id );
+	}
+
+	/** Produto de sinastria: pede os dados de duas pessoas. */
+	public static function e_produto_de_sinastria( $produto ) {
+		$id = self::id_base( $produto );
+		if ( ! $id ) {
+			return false;
+		}
+		return in_array( $id, GuiaAstral_Config::produtos_sinastria(), true )
+			|| 'yes' === get_post_meta( $id, self::META_SINASTRIA, true );
+	}
+
+	/** Os dados guardados no pedido são de uma sinastria? */
+	public static function e_sinastria( array $d ) {
+		return isset( $d['tipo'] ) && 'sinastria' === $d['tipo'] && ! empty( $d['pessoa2'] );
+	}
+
+	/** Ex.: "Mapa astral de Ana Souza" ou "Sinastria de Ana Souza e Bruno Lima". */
+	public static function descricao( array $d ) {
+		if ( self::e_sinastria( $d ) ) {
+			return sprintf( 'Sinastria de %s e %s', $d['nome'], $d['pessoa2']['nome'] );
+		}
+		return sprintf( 'Mapa astral de %s', $d['nome'] );
 	}
 
 	// ---------- Produto (painel) ----------
@@ -51,10 +84,18 @@ class GuiaAstral_Formulario {
 				'description' => 'Pede os dados de nascimento e gera o PDF automaticamente após o pagamento.',
 			)
 		);
+		woocommerce_wp_checkbox(
+			array(
+				'id'          => self::META_SINASTRIA,
+				'label'       => 'Produto de sinastria',
+				'description' => 'Pede os dados de nascimento de duas pessoas e gera o PDF da sinastria.',
+			)
+		);
 	}
 
 	public static function salvar_produto( $produto ) {
 		$produto->update_meta_data( self::META_PRODUTO, isset( $_POST[ self::META_PRODUTO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
+		$produto->update_meta_data( self::META_SINASTRIA, isset( $_POST[ self::META_SINASTRIA ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 	}
 
 	// ---------- Página do produto ----------
@@ -102,44 +143,61 @@ class GuiaAstral_Formulario {
 		if ( ! self::e_produto_de_mapa( $product ) ) {
 			return;
 		}
+		$sinastria = self::e_produto_de_sinastria( $product );
+		if ( $sinastria ) {
+			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento: pessoa 1', 'Nome completo da pessoa 1' );
+			self::campos_pessoa( 'guiaastral2', 'ga2', 'Dados de nascimento: pessoa 2', 'Nome completo da pessoa 2' );
+			$autorizacao = 'Declaro que tenho 18 anos ou mais e que a outra pessoa autorizou o uso dos dados de nascimento dela.';
+		} else {
+			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o mapa' );
+			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se o mapa for de outra pessoa, que ela autorizou o uso destes dados.';
+		}
+		?>
+		<p class="ga-opcao ga-autorizacao">
+			<label><input type="checkbox" name="guiaastral_autorizacao" value="1" required>
+			<?php echo esc_html( $autorizacao ); ?></label>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Campos de uma pessoa. $campo é o prefixo dos nomes enviados (guiaastral, guiaastral2)
+	 * e $id o prefixo dos ids no HTML (ga, ga2), que o formulario.js usa.
+	 */
+	private static function campos_pessoa( $campo, $id, $legenda, $rotulo_nome ) {
 		$hoje = wp_date( 'Y-m-d' );
 		?>
-		<fieldset class="guiaastral-form">
-			<legend>Dados de nascimento</legend>
+		<fieldset class="guiaastral-form ga-pessoa" data-prefixo="<?php echo esc_attr( $id ); ?>">
+			<legend><?php echo esc_html( $legenda ); ?></legend>
 
 			<p class="ga-campo">
-				<label for="ga-nome">Nome completo de quem vai receber o mapa</label>
-				<input type="text" id="ga-nome" name="guiaastral_nome" maxlength="120" required autocomplete="name" value="<?php echo esc_attr( self::valor( 'guiaastral_nome' ) ); ?>">
+				<label for="<?php echo esc_attr( $id ); ?>-nome"><?php echo esc_html( $rotulo_nome ); ?></label>
+				<input type="text" id="<?php echo esc_attr( $id ); ?>-nome" name="<?php echo esc_attr( $campo ); ?>_nome" maxlength="120" required autocomplete="<?php echo 'ga' === $id ? 'name' : 'off'; ?>" value="<?php echo esc_attr( self::valor( $campo . '_nome' ) ); ?>">
 			</p>
 
 			<div class="ga-linha">
 				<p class="ga-campo">
-					<label for="ga-data">Data de nascimento</label>
-					<input type="date" id="ga-data" name="guiaastral_data" min="1900-01-01" max="<?php echo esc_attr( $hoje ); ?>" required value="<?php echo esc_attr( self::valor( 'guiaastral_data' ) ); ?>">
+					<label for="<?php echo esc_attr( $id ); ?>-data">Data de nascimento</label>
+					<input type="date" id="<?php echo esc_attr( $id ); ?>-data" name="<?php echo esc_attr( $campo ); ?>_data" min="1900-01-01" max="<?php echo esc_attr( $hoje ); ?>" required value="<?php echo esc_attr( self::valor( $campo . '_data' ) ); ?>">
 				</p>
 				<p class="ga-campo">
-					<label for="ga-hora">Hora de nascimento</label>
-					<input type="time" id="ga-hora" name="guiaastral_hora" value="<?php echo esc_attr( self::valor( 'guiaastral_hora' ) ); ?>">
+					<label for="<?php echo esc_attr( $id ); ?>-hora">Hora de nascimento</label>
+					<input type="time" id="<?php echo esc_attr( $id ); ?>-hora" name="<?php echo esc_attr( $campo ); ?>_hora" value="<?php echo esc_attr( self::valor( $campo . '_hora' ) ); ?>">
 				</p>
 			</div>
 			<p class="ga-opcao">
-				<label><input type="checkbox" id="ga-sem-hora" name="guiaastral_sem_hora" value="1" <?php checked( '1', self::valor( 'guiaastral_sem_hora' ) ); ?>>
+				<label><input type="checkbox" id="<?php echo esc_attr( $id ); ?>-sem-hora" name="<?php echo esc_attr( $campo ); ?>_sem_hora" value="1" <?php checked( '1', self::valor( $campo . '_sem_hora' ) ); ?>>
 				Não sei a hora do nascimento</label>
-				<span class="ga-ajuda" id="ga-aviso-hora" hidden>Sem a hora, o mapa sai sem ascendente e sem casas astrológicas. Se puder, confira a certidão de nascimento.</span>
+				<span class="ga-ajuda" id="<?php echo esc_attr( $id ); ?>-aviso-hora" hidden>Sem a hora, algumas partes ficam menos precisas (ascendente, casas e a posição exata da Lua). Se puder, confira a certidão de nascimento.</span>
 			</p>
 
 			<div class="ga-campo ga-cidade">
-				<label for="ga-cidade">Cidade de nascimento</label>
-				<input type="text" id="ga-cidade" name="guiaastral_cidade" required autocomplete="off" placeholder="Digite e escolha na lista" value="<?php echo esc_attr( self::valor( 'guiaastral_cidade' ) ); ?>"
-					role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ga-sugestoes">
-				<input type="hidden" id="ga-geonames-id" name="guiaastral_geonames_id" value="<?php echo esc_attr( self::valor( 'guiaastral_geonames_id' ) ); ?>">
-				<ul id="ga-sugestoes" class="ga-sugestoes" role="listbox" hidden></ul>
+				<label for="<?php echo esc_attr( $id ); ?>-cidade">Cidade de nascimento</label>
+				<input type="text" id="<?php echo esc_attr( $id ); ?>-cidade" name="<?php echo esc_attr( $campo ); ?>_cidade" required autocomplete="off" placeholder="Digite e escolha na lista" value="<?php echo esc_attr( self::valor( $campo . '_cidade' ) ); ?>"
+					role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="<?php echo esc_attr( $id ); ?>-sugestoes">
+				<input type="hidden" id="<?php echo esc_attr( $id ); ?>-geonames-id" name="<?php echo esc_attr( $campo ); ?>_geonames_id" value="<?php echo esc_attr( self::valor( $campo . '_geonames_id' ) ); ?>">
+				<ul id="<?php echo esc_attr( $id ); ?>-sugestoes" class="ga-sugestoes" role="listbox" hidden></ul>
 			</div>
-
-			<p class="ga-opcao">
-				<label><input type="checkbox" name="guiaastral_autorizacao" value="1" required>
-				Declaro que tenho 18 anos ou mais e, se o mapa for de outra pessoa, que ela autorizou o uso destes dados.</label>
-			</p>
 		</fieldset>
 		<?php
 	}
@@ -147,53 +205,70 @@ class GuiaAstral_Formulario {
 	// ---------- Validação e carrinho ----------
 
 	/**
-	 * Lê e valida os campos enviados. Devolve o array de dados ou uma lista de erros.
+	 * Lê e valida os campos de uma pessoa.
 	 *
 	 * @return array{dados: ?array, erros: string[]}
 	 */
-	public static function ler_formulario() {
-		$erros   = array();
-		$nome    = self::valor( 'guiaastral_nome' );
-		$data    = self::valor( 'guiaastral_data' );
-		$hora    = self::valor( 'guiaastral_hora' );
-		$sem_hora = '1' === self::valor( 'guiaastral_sem_hora' );
-		$cidade  = self::valor( 'guiaastral_cidade' );
-		$geo_id  = absint( self::valor( 'guiaastral_geonames_id' ) );
+	private static function ler_pessoa( $campo, $quem ) {
+		$erros    = array();
+		$nome     = self::valor( $campo . '_nome' );
+		$data     = self::valor( $campo . '_data' );
+		$hora     = self::valor( $campo . '_hora' );
+		$sem_hora = '1' === self::valor( $campo . '_sem_hora' );
+		$cidade   = self::valor( $campo . '_cidade' );
+		$geo_id   = absint( self::valor( $campo . '_geonames_id' ) );
 
 		if ( '' === $nome ) {
-			$erros[] = 'Informe o nome completo.';
+			$erros[] = 'Informe o nome completo' . $quem . '.';
 		}
 		$dt = DateTime::createFromFormat( '!Y-m-d', $data );
 		if ( ! $dt || $dt->format( 'Y-m-d' ) !== $data || $data < '1900-01-01' || $data > wp_date( 'Y-m-d' ) ) {
-			$erros[] = 'Informe uma data de nascimento válida.';
+			$erros[] = 'Informe uma data de nascimento válida' . $quem . '.';
 		}
 		if ( $sem_hora ) {
 			$hora = null;
 		} elseif ( ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $hora ) ) {
-			$erros[] = 'Informe a hora de nascimento ou marque “Não sei a hora do nascimento”.';
+			$erros[] = 'Informe a hora de nascimento' . $quem . ' ou marque “Não sei a hora do nascimento”.';
 		}
 		if ( ! $geo_id || '' === $cidade ) {
-			$erros[] = 'Escolha a cidade de nascimento na lista de sugestões.';
-		}
-		if ( '1' !== self::valor( 'guiaastral_autorizacao' ) ) {
-			$erros[] = 'Confirme a autorização para uso dos dados de nascimento.';
-		}
-
-		if ( $erros ) {
-			return array(
-				'dados' => null,
-				'erros' => $erros,
-			);
+			$erros[] = 'Escolha a cidade de nascimento' . $quem . ' na lista de sugestões.';
 		}
 		return array(
-			'dados' => array(
+			'dados' => $erros ? null : array(
 				'nome'        => $nome,
 				'data'        => $data,
 				'hora'        => $hora,
 				'cidade'      => $cidade,
 				'geonames_id' => $geo_id,
 			),
-			'erros' => array(),
+			'erros' => $erros,
+		);
+	}
+
+	/**
+	 * Lê e valida os campos enviados. Devolve o array de dados ou uma lista de erros.
+	 * Na sinastria, os dados da pessoa 1 ficam no primeiro nível e os da pessoa 2 em 'pessoa2'.
+	 *
+	 * @return array{dados: ?array, erros: string[]}
+	 */
+	public static function ler_formulario( $sinastria = false ) {
+		$p1    = self::ler_pessoa( 'guiaastral', $sinastria ? ' da pessoa 1' : '' );
+		$erros = $p1['erros'];
+		$dados = $p1['dados'];
+		if ( $sinastria ) {
+			$p2    = self::ler_pessoa( 'guiaastral2', ' da pessoa 2' );
+			$erros = array_merge( $erros, $p2['erros'] );
+			if ( $dados && $p2['dados'] ) {
+				$dados['tipo']    = 'sinastria';
+				$dados['pessoa2'] = $p2['dados'];
+			}
+		}
+		if ( '1' !== self::valor( 'guiaastral_autorizacao' ) ) {
+			$erros[] = 'Confirme a autorização para uso dos dados de nascimento.';
+		}
+		return array(
+			'dados' => $erros ? null : $dados,
+			'erros' => $erros,
 		);
 	}
 
@@ -201,7 +276,7 @@ class GuiaAstral_Formulario {
 		if ( ! self::e_produto_de_mapa( $produto_id ) ) {
 			return $valido;
 		}
-		$r = self::ler_formulario();
+		$r = self::ler_formulario( self::e_produto_de_sinastria( $produto_id ) );
 		foreach ( $r['erros'] as $erro ) {
 			wc_add_notice( $erro, 'error' );
 		}
@@ -210,7 +285,7 @@ class GuiaAstral_Formulario {
 
 	public static function dados_no_carrinho( $dados_item, $produto_id ) {
 		if ( self::e_produto_de_mapa( $produto_id ) ) {
-			$r = self::ler_formulario();
+			$r = self::ler_formulario( self::e_produto_de_sinastria( $produto_id ) );
 			if ( $r['dados'] ) {
 				$dados_item['guiaastral'] = $r['dados'];
 			}
@@ -218,14 +293,24 @@ class GuiaAstral_Formulario {
 		return $dados_item;
 	}
 
+	private static function nascimento_visivel( array $d ) {
+		$data       = DateTime::createFromFormat( '!Y-m-d', $d['data'] );
+		$nascimento = $data ? $data->format( 'd/m/Y' ) : $d['data'];
+		return $nascimento . ( $d['hora'] ? ' às ' . $d['hora'] : ' (hora desconhecida)' );
+	}
+
 	/** Linhas mostradas no carrinho, no checkout e nos emails. */
 	public static function linhas_visiveis( array $d ) {
-		$data = DateTime::createFromFormat( '!Y-m-d', $d['data'] );
-		$nascimento = $data ? $data->format( 'd/m/Y' ) : $d['data'];
-		$nascimento .= $d['hora'] ? ' às ' . $d['hora'] : ' (hora desconhecida)';
+		if ( self::e_sinastria( $d ) ) {
+			$linhas = array();
+			foreach ( array( 'Pessoa 1' => $d, 'Pessoa 2' => $d['pessoa2'] ) as $rotulo => $p ) {
+				$linhas[ $rotulo ] = sprintf( '%s, %s, %s', $p['nome'], self::nascimento_visivel( $p ), $p['cidade'] );
+			}
+			return $linhas;
+		}
 		return array(
 			'Mapa de'    => $d['nome'],
-			'Nascimento' => $nascimento,
+			'Nascimento' => self::nascimento_visivel( $d ),
 			'Cidade'     => $d['cidade'],
 		);
 	}
