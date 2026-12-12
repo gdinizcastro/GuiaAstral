@@ -54,3 +54,6 @@ Botão "Finalizar compra" bem destacado (verde escuro, letra branca, à direita 
 
 == 1.0.17 ==
 Checkout: o campo CEP vem logo depois do sobrenome, antes de País, e País ganhou espaço acima. (Checkout em blocos: CSS; clássico: prioridade dos campos.)
+
+== 1.0.18 ==
+Loja, categoria de produto e busca de produtos: título e "Início / Loja" não aparecem mais duplicados (ficam só os do WooCommerce). Seletor "Ordenação padrão" com o estilo dos demais campos do site.
