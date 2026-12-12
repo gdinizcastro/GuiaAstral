@@ -891,3 +891,20 @@ body a.ga-finalizar:focus { background: #0f3d21 !important; color: #fff !importa
 	.ga-sobre-foto { max-width: 340px; margin: 0 auto; }
 	.ga-sobre-heroi .wp-block-buttons { justify-content: center; }
 }
+
+/* Checkout em blocos: ordem dos campos de endereço (nome, sobrenome, CEP, País, endereço...) */
+.wc-block-components-address-form .wc-block-components-address-form__first_name { order: 1; }
+.wc-block-components-address-form .wc-block-components-address-form__last_name { order: 2; }
+.wc-block-components-address-form .wc-block-components-address-form__postcode { order: 3; }
+.wc-block-components-address-form .wc-block-components-address-form__country,
+.wc-block-components-address-form .wc-block-components-country-input { order: 4; margin-top: 24px !important; }
+.wc-block-components-address-form .wc-block-components-address-form__address_1 { order: 5; }
+.wc-block-components-address-form .wc-block-components-address-form__address_2,
+.wc-block-components-address-form .wc-block-components-address-form__address_2-toggle { order: 6; }
+.wc-block-components-address-form .wc-block-components-address-form__city { order: 7; }
+.wc-block-components-address-form .wc-block-components-address-form__state,
+.wc-block-components-address-form .wc-block-components-state-input { order: 8; }
+.wc-block-components-address-form .wc-block-components-address-form__company { order: 9; }
+.wc-block-components-address-form .wc-block-components-address-form__phone { order: 10; }
+/* Checkout clássico */
+.woocommerce-checkout #billing_country_field { margin-top: 16px; }
