@@ -31,7 +31,7 @@ from pydantic import BaseModel, EmailStr, Field, ValidationError, model_validato
 
 from . import __version__
 from .calculo import DadosNascimento, ErroDados, calcular_mapa
-from .cidades import ErroCidade, buscar_cidades, cidade_por_id
+from .cidades import ErroCidade, buscar_cidades, cidade_por_id, configurar_cache
 from .diario import CacheDiario, hoje
 from .config import Config
 from .gratis import Limite, pasta_imagens, processar_lead, resumo_gratis
@@ -55,6 +55,8 @@ async def ciclo_de_vida(app: FastAPI):
     yield
     fila.parar()
 
+
+configurar_cache(config.pasta_dados / "cache-cidades")
 
 app = FastAPI(title="GuiaAstral", version=__version__, lifespan=ciclo_de_vida, docs_url=None, redoc_url=None)
 app.add_middleware(
