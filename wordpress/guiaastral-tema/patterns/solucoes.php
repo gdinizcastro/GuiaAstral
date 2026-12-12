@@ -43,7 +43,7 @@
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
-<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?post_type=product&amp;p=14">Quero o meu</a></div>
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?post_type=product&amp;p=14">Quero esse</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>
@@ -75,7 +75,7 @@
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
-<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?product=sinastria-amorosa">Quero a nossa</a></div>
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?product=sinastria-amorosa">Quero esse</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>
