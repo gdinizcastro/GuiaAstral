@@ -184,3 +184,32 @@ function guiaastral_carrinho_vazio_pt( $html ) {
 }
 add_filter( 'render_block_woocommerce/empty-cart-block', 'guiaastral_carrinho_vazio_pt' );
 add_filter( 'render_block_woocommerce/empty-mini-cart-contents-block', 'guiaastral_carrinho_vazio_pt' );
+
+/**
+ * Páginas dos produtos: sem a aba "Avaliações" (no lugar entra a seção de depoimentos do painel).
+ *
+ * @param array $abas Abas da página do produto.
+ * @return array
+ */
+function guiaastral_sem_avaliacoes( $abas ) {
+	unset( $abas['reviews'] );
+	return $abas;
+}
+add_filter( 'woocommerce_product_tabs', 'guiaastral_sem_avaliacoes', 98 );
+add_filter( 'woocommerce_product_get_reviews_allowed', '__return_false' );
+
+/**
+ * "Você também vai gostar de ler": os 4 artigos aleatórios nunca incluem o artigo aberto.
+ *
+ * @param array    $consulta Parâmetros da consulta.
+ * @param WP_Block $bloco    Bloco Query.
+ * @return array
+ */
+function guiaastral_relacionados_sem_o_atual( $consulta, $bloco ) {
+	$classe = isset( $bloco->attributes['className'] ) ? (string) $bloco->attributes['className'] : '';
+	if ( false !== strpos( $classe, 'ga-aleatorios' ) && is_singular( 'post' ) ) {
+		$consulta['post__not_in'] = array( get_queried_object_id() );
+	}
+	return $consulta;
+}
+add_filter( 'query_loop_block_query_vars', 'guiaastral_relacionados_sem_o_atual', 10, 2 );

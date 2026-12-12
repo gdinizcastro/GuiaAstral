@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -31,3 +31,4 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * Com o LiteSpeed Cache, as páginas que mostram o horóscopo ou as energias ficam guardadas no máximo até a meia-noite.
 * Depoimentos e logos de mídia (0.8.0): no menu do painel aparecem "Depoimentos" e "Destaque na mídia". Os depoimentos aparecem em "O que nossos clientes dizem" ([guiaastral_depoimentos]) e os logos em "Fomos destaque na mídia" ([guiaastral_midia]); sem nenhum item cadastrado, a seção some. Na primeira abertura do painel, o plugin cria 4 depoimentos fictícios marcados como EXEMPLO, para excluir depois.
 * Página Contato (0.8.0): [guiaastral_contato] mostra o formulário e envia as mensagens para contato@guiaastral.shop (wp_mail), com campo-armadilha, tempo mínimo e limite de 3 envios por hora por visitante. O plugin cria a página /contato/ sozinho se ela não existir.
+* Comentários do blog (0.9.0): ao abrir o painel pela primeira vez, o plugin liga a moderação (todo comentário espera a sua aprovação), limita a 1 link, avisa por email, fecha pingbacks, reabre comentários nos artigos e cria a página /blog/ se não existir. Comentários só em artigos. Proteção: campo-armadilha, tempo mínimo de 4 segundos e limite de 3 comentários por 10 minutos por visitante.

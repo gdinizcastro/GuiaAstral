@@ -27,3 +27,6 @@ Imagens (céu, Lua, planeta, capas): criadas para o GuiaAstral.
 
 == 1.0.8 ==
 Depoimentos e logos de mídia agora vêm do painel (plugin 0.8.0, menus "Depoimentos" e "Destaque na mídia"). Banner do mapa grátis nas páginas do blog (padrão guiaastral/banner-mapa-gratis). Modelo da página Contato (page-contato.html, usa [guiaastral_contato]). "Como funciona" ocupa toda a largura.
+
+== 1.0.9 ==
+Páginas dos produtos sem a aba Avaliações (entra a seção "O que nossos clientes dizem"). Paginação do blog sem recarregar a página (tema.js). Menu com a mesma cor em todos os itens. Página Blog (modelo page-blog.html e home.html) com barra lateral (busca, categorias e produtos à venda), a mesma barra nos artigos, na busca e nas categorias; comentários nos artigos (precisa do plugin 0.9.0 para a proteção contra spam); sem "Artigo anterior / Próximo artigo"; seção "Você também vai gostar de ler" com 4 artigos aleatórios.
