@@ -191,6 +191,27 @@ Para gerar previsões de teste direto no servidor:
 sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral previsoes --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --ano 2027 --pais BR --saida /var/lib/guiaastral/dados/previsoes-teste.pdf'
 ```
 
+## 12. Mapa do Dinheiro (leitura do mapa natal sobre dinheiro e trabalho)
+
+1. **Textos:** com o FileZilla, envie a pasta `textos/dinheiro` inteira para
+   `/var/lib/guiaastral/textos/dinheiro` (são 126 arquivos `.md`). Depois, rode no SSH
+   (conectado ao servidor): `chown -R guiaastral: /var/lib/guiaastral/textos` e confira com
+   `sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral textos --dinheiro'`
+   (deve mostrar 126 de 126).
+2. **WordPress:** atualize o plugin para a versão 0.10.0 e o tema para a 1.0.11. Crie o produto
+   **Produtos > Adicionar novo**, nome "Mapa do Dinheiro", endereço (slug) `mapa-do-dinheiro`,
+   preço R$ 79,90, marque **Virtual** e publique. Em **WooCommerce > GuiaAstral**, marque o
+   produto em **Produtos de mapa do dinheiro** (e em nenhuma outra lista) e salve.
+3. A página do produto pede os dados de nascimento com a **hora obrigatória** (sem ela não há
+   casas nem Parte da Fortuna). O PDF chega por email com o nome "Mapa do Dinheiro - Fulana.pdf".
+   O PDF deixa claro que é leitura simbólica, sem promessa de ganhos e sem aconselhamento financeiro.
+
+Para gerar um Mapa do Dinheiro de teste direto no servidor:
+
+```
+sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral dinheiro --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --pais BR --saida /var/lib/guiaastral/dados/dinheiro-teste.pdf'
+```
+
 ## Atualizar depois de uma mudança no GitHub
 
 ```

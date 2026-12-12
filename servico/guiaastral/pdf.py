@@ -13,6 +13,8 @@ from weasyprint import HTML
 from markupsafe import escape
 
 from .calculo import Mapa
+from .dinheiro import MapaDinheiro
+from .dinheiro import chave_casa as chave_casa_dinheiro
 from .previsoes import Previsoes, data_curta, data_extenso
 from .revolucao import AREAS_CASAS, Revolucao, chave_casa
 from .sinastria import Sinastria
@@ -136,4 +138,22 @@ def montar_html_previsoes(previsoes: Previsoes, textos: Textos, pasta_marca: Pat
 
 def gerar_pdf_previsoes(previsoes: Previsoes, textos: Textos, pasta_marca: Path) -> bytes:
     html = montar_html_previsoes(previsoes, textos, pasta_marca)
+    return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()
+
+
+def montar_html_dinheiro(dinheiro: MapaDinheiro, textos: Textos, pasta_marca: Path) -> str:
+    logo = Path(pasta_marca) / "logo.png"
+    return _ambiente.get_template("dinheiro.html").render(
+        m=dinheiro,
+        d=dinheiro.dados,
+        texto=textos,
+        chave_casa=chave_casa_dinheiro,
+        roda=_data_uri(resolver_variaveis_css(dinheiro.mapa.roda_svg).encode("utf-8"), "image/svg+xml"),
+        logo=_data_uri(logo.read_bytes(), "image/png") if logo.is_file() else None,
+        gerado_em=date.today().strftime("%d/%m/%Y"),
+    )
+
+
+def gerar_pdf_dinheiro(dinheiro: MapaDinheiro, textos: Textos, pasta_marca: Path) -> bytes:
+    html = montar_html_dinheiro(dinheiro, textos, pasta_marca)
     return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()

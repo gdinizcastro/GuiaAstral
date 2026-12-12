@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Mapa do Dinheiro de {{ d.nome }}</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+{% set venus = m.planeta("venus") %}{% set jupiter = m.planeta("jupiter") %}{% set saturno = m.planeta("saturn") %}
+{% set reg = m.regente_casa2 %}
+
+{# ---------- Capa ---------- #}
+<section class="capa">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="GuiaAstral">{% else %}<p class="marca">GuiaAstral</p>{% endif %}
+  <div class="capa-titulo">
+    <p class="sobretitulo">Mapa do Dinheiro</p>
+    <h1>{{ d.nome }}</h1>
+    <p class="capa-dados">
+      {{ d.data_extenso }} · {{ d.hora_extenso }}<br>
+      {{ d.cidade.descricao }}
+    </p>
+  </div>
+  <p class="capa-rodape">guiaastral.shop</p>
+</section>
+
+{# ---------- Introdução ---------- #}
+<section class="capitulo">
+  <h2>Antes de começar</h2>
+  {{ texto("dinheiro/introducao/o-que-e-mapa-do-dinheiro") | safe }}
+  <div class="momento">
+    <p class="momento-titulo">Um combinado importante</p>
+    <p>Este é um material de autoconhecimento e entretenimento. Ele fala de tendências simbólicas,
+    talentos e jeitos de lidar com dinheiro. Não é aconselhamento financeiro, contábil ou de
+    investimentos e não promete ganhos. Para decisões sobre dinheiro, dívidas ou investimentos,
+    procure um profissional habilitado.</p>
+  </div>
+  {{ texto("dinheiro/introducao/como-ler") | safe }}
+</section>
+
+{# ---------- Roda e pontos ---------- #}
+<section class="capitulo">
+  <h2>Os pontos do dinheiro no seu mapa</h2>
+  <img class="roda roda-rs" src="{{ roda }}" alt="Roda do mapa astral">
+  <table class="posicoes">
+    <thead><tr><th>Ponto</th><th>Signo</th><th>Grau</th><th>Casa</th></tr></thead>
+    <tbody>
+      {% for casa, rotulo in [(2, "Casa 2: dinheiro e valor próprio"), (6, "Casa 6: trabalho do dia a dia"), (8, "Casa 8: recursos compartilhados"), (10, "Casa 10: carreira")] %}
+      {% set c = m.cuspides[casa] %}
+      <tr><td>{{ rotulo }}</td><td><span class="simbolo">{{ c.signo_simbolo }}</span> {{ c.signo }}</td><td>{{ c.grau }}</td><td>{{ casa }}</td></tr>
+      {% endfor %}
+      <tr class="destaque"><td><span class="simbolo">{{ reg.simbolo }}</span> {{ reg.nome }} (regente da casa 2)</td><td><span class="simbolo">{{ reg.signo_simbolo }}</span> {{ reg.signo }}</td><td>{{ reg.grau }}</td><td>{{ reg.casa }}</td></tr>
+      {% for p in [venus, jupiter, saturno] %}
+      <tr><td><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }}{% if p.retrogrado %} <span class="rx" title="retrógrado">R</span>{% endif %}</td><td><span class="simbolo">{{ p.signo_simbolo }}</span> {{ p.signo }}</td><td>{{ p.grau }}</td><td>{{ p.casa }}</td></tr>
+      {% endfor %}
+      <tr><td>{{ m.fortuna.simbolo }} Parte da Fortuna</td><td><span class="simbolo">{{ m.fortuna.signo_simbolo }}</span> {{ m.fortuna.signo }}</td><td>{{ m.fortuna.grau }}</td><td>{{ m.fortuna.casa }}</td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Casas no sistema Placidus. Quando a tabela mostra o signo de uma casa, é o signo em que ela começa.</p>
+</section>
+
+{# ---------- Perfil ---------- #}
+<section class="capitulo">
+  <h2>Seu perfil com o dinheiro</h2>
+  <h3>{{ m.nome_perfil }}</h3>
+  <div class="barras">
+    {% for nome, pct in m.elementos.items() %}
+    <div class="barra"><span class="rotulo">{{ nome }}</span><span class="trilho"><span class="cheio el-{{ loop.index }}" style="width: {{ pct }}%"></span></span><span class="pct">{{ pct }}%</span></div>
+    {% endfor %}
+  </div>
+  <p class="nota">Proporção dos elementos nos pontos do mapa ligados a dinheiro e trabalho.</p>
+  {{ texto("dinheiro/perfil/" ~ m.perfil) | safe }}
+
+  {# ---------- Caminhos ---------- #}
+  <h3>Seus caminhos de prosperidade</h3>
+  {{ texto("dinheiro/introducao/caminhos") | safe }}
+  <div class="barras afinidade areas-ano">
+    {% for c in m.caminhos %}
+    <div class="barra"><span class="rotulo">{{ c.nome }}</span><span class="trilho"><span class="cheio afin" style="width: {{ c.intensidade }}%"></span></span><span class="pct">{% if c.planetas %}{{ c.planetas | map(attribute="nome") | join(", ") }}{% else %}casa em {{ c.signo }}{% endif %}</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---------- Casa 2 ---------- #}
+<section class="capitulo">
+  <h2>Como você ganha e cuida do que é seu</h2>
+  <h3>Casa 2 em {{ m.cuspides[2].signo }}</h3>
+  <p class="subtitulo">Seu jeito natural de gerar renda e de dar valor às coisas</p>
+  {{ texto("dinheiro/casa2-signo/" ~ m.cuspides[2].signo_chave) | safe }}
+
+  <h3><span class="simbolo">{{ reg.simbolo }}</span> {{ reg.nome }}, regente da casa 2, na casa {{ reg.casa }}</h3>
+  <p class="subtitulo">De onde o dinheiro tende a vir</p>
+  {{ texto(chave_casa("regente-casa2", reg.casa)) | safe }}
+
+  {% for p in m.planetas_casa2 %}
+  <div class="bloco">
+    <h3><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }} na casa 2</h3>
+    <p class="subtitulo">Um planeta morando na sua casa do dinheiro</p>
+    {{ texto("dinheiro/planeta-casa2/" ~ p.chave) | safe }}
+  </div>
+  {% endfor %}
+</section>
+
+{# ---------- Vênus, Júpiter, Saturno ---------- #}
+<section class="capitulo">
+  <h2>Os três planetas do dinheiro</h2>
+  <h3><span class="simbolo">♀</span> Vênus em {{ venus.signo }}</h3>
+  <p class="subtitulo">O que você valoriza, como gasta e o que te dá prazer</p>
+  {{ texto("dinheiro/venus-signo/" ~ venus.signo_chave) | safe }}
+
+  <h3><span class="simbolo">♃</span> Júpiter na casa {{ jupiter.casa }}</h3>
+  <p class="subtitulo">Onde as oportunidades costumam aparecer</p>
+  {{ texto(chave_casa("jupiter-casa", jupiter.casa)) | safe }}
+
+  <h3><span class="simbolo">♄</span> Saturno na casa {{ saturno.casa }}</h3>
+  <p class="subtitulo">Onde o dinheiro pede paciência, método e maturidade</p>
+  {{ texto(chave_casa("saturno-casa", saturno.casa)) | safe }}
+</section>
+
+{# ---------- Trabalho e carreira ---------- #}
+<section class="capitulo">
+  <h2>Trabalho, carreira e parcerias</h2>
+  <h3>Casa 6 em {{ m.cuspides[6].signo }}</h3>
+  <p class="subtitulo">Seu trabalho do dia a dia e o ambiente em que você rende mais</p>
+  {{ texto("dinheiro/casa6-signo/" ~ m.cuspides[6].signo_chave) | safe }}
+
+  <h3>Casa 10 em {{ m.cuspides[10].signo }}</h3>
+  <p class="subtitulo">Carreira, vocação e a imagem que você constrói no mundo</p>
+  {{ texto("dinheiro/casa10-signo/" ~ m.cuspides[10].signo_chave) | safe }}
+
+  <h3>Casa 8 em {{ m.cuspides[8].signo }}</h3>
+  <p class="subtitulo">Sociedades, dívidas, heranças e dinheiro que envolve outras pessoas</p>
+  {{ texto("dinheiro/casa8-signo/" ~ m.cuspides[8].signo_chave) | safe }}
+</section>
+
+{# ---------- Parte da Fortuna ---------- #}
+<section class="capitulo">
+  <h2>A sua Parte da Fortuna</h2>
+  <h3>{{ m.fortuna.simbolo }} Parte da Fortuna em {{ m.fortuna.signo }}, na casa {{ m.fortuna.casa }}</h3>
+  <p class="subtitulo">Onde a vida flui com mais facilidade e o bem-estar puxa a prosperidade</p>
+  <p>A Parte da Fortuna é um ponto calculado a partir do Sol, da Lua e do Ascendente. Os astrólogos
+  antigos a usavam para mostrar onde a pessoa encontra satisfação de um jeito mais natural. No seu
+  mapa, ela está em {{ m.fortuna.signo }}, o que dá a esse caminho um tempero de
+  {{ {"Fogo": "coragem e entusiasmo", "Terra": "constância e senso prático", "Ar": "ideias e boas conversas", "Água": "sensibilidade e intuição"}[m.fortuna.elemento] }}.</p>
+  {{ texto(chave_casa("fortuna-casa", m.fortuna.casa)) | safe }}
+</section>
+
+{# ---------- Encerramento ---------- #}
+<section class="capitulo final">
+  <h2>Para levar com você</h2>
+  {{ texto("dinheiro/encerramento/despedida") | safe }}
+  <p class="legal">
+    Este material é voltado ao autoconhecimento e ao entretenimento. Não é aconselhamento financeiro,
+    contábil, jurídico ou de investimentos, não promete ganhos e não substitui a orientação de
+    profissionais. A astrologia descreve tendências simbólicas, não acontecimentos certos.
+    Calculado em {{ gerado_em }} com efemérides astronômicas, zodíaco tropical, casas Placidus e
+    regentes modernos.
+  </p>
+</section>
+
+</body>
+</html>

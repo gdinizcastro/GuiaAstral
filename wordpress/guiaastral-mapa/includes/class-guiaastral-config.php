@@ -56,6 +56,12 @@ class GuiaAstral_Config {
 		return array_map( 'absint', (array) ( $opcoes['produtos_previsoes'] ?? array() ) );
 	}
 
+	/** IDs dos produtos marcados como mapa do dinheiro (hora obrigatória). */
+	public static function produtos_dinheiro() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return array_map( 'absint', (array) ( $opcoes['produtos_dinheiro'] ?? array() ) );
+	}
+
 	public static function concluir_automaticamente() {
 		$opcoes = get_option( self::OPCAO, array() );
 		return ! isset( $opcoes['concluir'] ) || '1' === $opcoes['concluir'];
@@ -85,6 +91,7 @@ class GuiaAstral_Config {
 			'produtos_sinastria' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_sinastria'] ?? array() ) ) ) ),
 			'produtos_revolucao' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_revolucao'] ?? array() ) ) ) ),
 			'produtos_previsoes' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_previsoes'] ?? array() ) ) ) ),
+			'produtos_dinheiro'  => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_dinheiro'] ?? array() ) ) ) ),
 			// Campo de senha em branco = manter o segredo que já estava salvo.
 			'segredo'     => '' === trim( (string) ( $entrada['segredo'] ?? '' ) )
 				? (string) ( $atual['segredo'] ?? '' )
@@ -219,6 +226,27 @@ class GuiaAstral_Config {
 							}
 							?>
 							<p class="description">Os produtos marcados aqui pedem os dados de nascimento e o ano (janeiro a dezembro), e geram o PDF das Previsões do Ano com os trânsitos mês a mês. Marque cada produto em uma lista só.</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Produtos de mapa do dinheiro</th>
+						<td>
+							<?php
+							$marcados_md = self::produtos_dinheiro();
+							if ( ! $produtos ) {
+								echo '<p>Nenhum produto criado ainda.</p>';
+							}
+							foreach ( $produtos as $p ) {
+								printf(
+									'<label style="display:block;margin-bottom:4px"><input type="checkbox" name="%s[produtos_dinheiro][]" value="%d" %s> %s</label>',
+									esc_attr( self::OPCAO ),
+									(int) $p->get_id(),
+									checked( in_array( $p->get_id(), $marcados_md, true ) || 'yes' === $p->get_meta( GuiaAstral_Formulario::META_DINHEIRO ), true, false ),
+									esc_html( $p->get_name() )
+								);
+							}
+							?>
+							<p class="description">Os produtos marcados aqui pedem os dados de nascimento (com hora obrigatória) e geram o PDF do Mapa do Dinheiro (casas 2, 6, 8 e 10, Vênus, Júpiter, Saturno e Parte da Fortuna). Marque cada produto em uma lista só.</p>
 						</td>
 					</tr>
 					<tr>

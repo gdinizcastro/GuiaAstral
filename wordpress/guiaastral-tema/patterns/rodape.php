@@ -61,6 +61,10 @@
 
 <!-- wp:list-item -->
 <li><a href="/produto/previsoes-do-ano/">Previsões do Ano</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/produto/mapa-do-dinheiro/">Mapa do Dinheiro</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:column -->

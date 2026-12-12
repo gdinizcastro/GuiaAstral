@@ -113,8 +113,9 @@ class PedidoEntrada(BaseModel):
     cidade: CidadeEntrada
     # "mapa" (mapa astral), "sinastria" (precisa de pessoa2) ou
     # "revolucao" (revolução solar: precisa da hora, de ano_revolucao e de cidade_revolucao) ou
-    # "previsoes" (previsões do ano: precisa de ano_previsoes; a hora é opcional)
-    produto: Literal["mapa", "sinastria", "revolucao", "previsoes"] = "mapa"
+    # "previsoes" (previsões do ano: precisa de ano_previsoes; a hora é opcional) ou
+    # "dinheiro" (mapa do dinheiro: precisa da hora)
+    produto: Literal["mapa", "sinastria", "revolucao", "previsoes", "dinheiro"] = "mapa"
     pessoa2: PessoaEntrada | None = None
     ano_revolucao: int | None = Field(default=None, ge=1901, le=2200)
     # Cidade onde a pessoa vai estar no aniversário
@@ -133,6 +134,8 @@ class PedidoEntrada(BaseModel):
                 raise ValueError("a revolução solar precisa de ano_revolucao e cidade_revolucao")
         if self.produto == "previsoes" and not self.ano_previsoes:
             raise ValueError("as previsões do ano precisam de ano_previsoes")
+        if self.produto == "dinheiro" and not self.hora_nascimento:
+            raise ValueError("o mapa do dinheiro precisa da hora de nascimento")
         return self
 
 
@@ -236,7 +239,8 @@ async def pdf_pedido(pedido_id: str, request: Request):
     arquivo = fila.pasta_pdfs / f"{pedido_id}.pdf"
     if not pedido or pedido.estado != "enviado" or not arquivo.is_file():
         raise HTTPException(404, "PDF não disponível")
-    nome = {"sinastria": "Sinastria.pdf", "revolucao": "Revolução Solar.pdf", "previsoes": "Previsões do Ano.pdf"}.get(
+    nome = {"sinastria": "Sinastria.pdf", "revolucao": "Revolução Solar.pdf", "previsoes": "Previsões do Ano.pdf",
+            "dinheiro": "Mapa do Dinheiro.pdf"}.get(
         pedido.dados.get("produto"), "Mapa Astral.pdf"
     )
     return FileResponse(arquivo, media_type="application/pdf", filename=nome)

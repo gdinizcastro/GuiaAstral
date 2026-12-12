@@ -144,6 +144,38 @@
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"ga-cartao ga-produto","layout":{"type":"default"}} -->
+<div class="wp-block-group ga-cartao ga-produto"><!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"ga-produto-imagem"} -->
+<figure class="wp-block-image size-full ga-produto-imagem"><img src="<?php echo guiaastral_img( 'dinheiro.jpg' ); ?>" alt=""/></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph {"className":"ga-produto-selo ga-selo-disponivel"} -->
+<p class="ga-produto-selo ga-selo-disponivel">Disponível</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"ga-produto-corpo","layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
+<div class="wp-block-group ga-produto-corpo"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Mapa do Dinheiro</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"ga-produto-texto","fontSize":"pequeno"} -->
+<p class="ga-produto-texto has-pequeno-font-size">Seu jeito com o dinheiro: talentos, caminhos de prosperidade e carreira, em um PDF claro.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:group {"className":"ga-produto-rodape","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
+<div class="wp-block-group ga-produto-rodape"><!-- wp:paragraph {"className":"ga-preco"} -->
+<p class="ga-preco">R$ 79,90</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/produto/mapa-do-dinheiro/">Quero esse</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group --></section>
 <!-- /wp:group -->

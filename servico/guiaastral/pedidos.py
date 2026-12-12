@@ -18,8 +18,9 @@ from pathlib import Path
 from .calculo import DadosNascimento, ErroDados, calcular_mapa
 from .cidades import Cidade, ErroCidade, cidade_por_id
 from .config import Config
-from .email_brevo import enviar_email, html_email_cliente, html_email_previsoes, html_email_revolucao, html_email_sinastria
-from .pdf import gerar_pdf, gerar_pdf_previsoes, gerar_pdf_revolucao, gerar_pdf_sinastria
+from .dinheiro import calcular_dinheiro
+from .email_brevo import enviar_email, html_email_cliente, html_email_dinheiro, html_email_previsoes, html_email_revolucao, html_email_sinastria
+from .pdf import gerar_pdf, gerar_pdf_dinheiro, gerar_pdf_previsoes, gerar_pdf_revolucao, gerar_pdf_sinastria
 from .previsoes import calcular_previsoes
 from .revolucao import calcular_revolucao
 from .sinastria import calcular_sinastria, primeiro_nome
@@ -201,6 +202,11 @@ class Fila:
                 assunto = f"As Previsões {ano} de {nascimento.nome} chegaram ✨"
                 html = html_email_previsoes(destinatario, nascimento.nome, ano, url_logo)
                 arquivo = f"Previsões {ano} - {nascimento.nome}.pdf"
+            elif pedido.dados.get("produto") == "dinheiro":
+                pdf = gerar_pdf_dinheiro(calcular_dinheiro(nascimento), textos, self.config.pasta_marca)
+                assunto = f"O Mapa do Dinheiro de {nascimento.nome} chegou ✨"
+                html = html_email_dinheiro(destinatario, nascimento.nome, url_logo)
+                arquivo = f"Mapa do Dinheiro - {nascimento.nome}.pdf"
             else:
                 pdf = gerar_pdf(calcular_mapa(nascimento), textos, self.config.pasta_marca)
                 assunto = f"O Mapa Astral de {nascimento.nome} chegou ✨"
