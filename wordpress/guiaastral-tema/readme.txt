@@ -46,3 +46,6 @@ Tiragem de Tarot disponível (R$ 59,90): card em "Nossas soluções", item no me
 == 1.0.15 ==
 Seção "Combos com preço especial" na página inicial, logo depois de "Nossas soluções" (padrão guiaastral/combos, shortcode [guiaastral_combos] do plugin 0.13.0). Some sozinha se não houver combos ativos.
 Mensagem "adicionado ao carrinho" com botão verde "Finalizar compra" (vai ao checkout). Produtos da home em carrossel automático (setas, pontos, pausa ao passar o mouse/tocar). Checkout sem "Adicionar uma nota ao pedido" e com preenchimento de rua, cidade e estado pelo CEP (ViaCEP, assets/js/cep.js). Links das redes sociais editáveis em Aparência > Redes sociais (shortcode [guiaastral_redes]).
+
+== 1.0.16 ==
+Página "Sobre" (/sobre/): modelo page-sobre.html e padrão guiaastral/sobre com a foto da Letícia (assets/img/leticia.jpg), texto de apresentação e banner do mapa grátis no final. A página é criada sozinha como RASCUNHO (ao abrir o painel); publique depois de conferir os dados biográficos. O texto pode ser editado em Aparência > Editor > Padrões > Sobre.
