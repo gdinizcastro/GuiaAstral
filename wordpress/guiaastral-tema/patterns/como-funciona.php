@@ -22,8 +22,8 @@ $passos = array(
 <h2 class="wp-block-heading has-text-align-center">Três passos até o seu mapa</h2>
 <!-- /wp:heading -->
 
-<!-- wp:group {"align":"wide","style":{"spacing":{"margin":{"top":"40px"},"blockGap":"24px"}},"layout":{"type":"grid","minimumColumnWidth":"240px"}} -->
-<div class="wp-block-group alignwide" style="margin-top:40px"><?php foreach ( $passos as $i => $p ) : ?><!-- wp:group {"className":"ga-cartao ga-passo","layout":{"type":"default"}} -->
+<!-- wp:group {"align":"wide","className":"ga-grade-passos","style":{"spacing":{"margin":{"top":"40px"},"blockGap":"24px"}},"layout":{"type":"grid","minimumColumnWidth":"240px"}} -->
+<div class="wp-block-group alignwide ga-grade-passos" style="margin-top:40px"><?php foreach ( $passos as $i => $p ) : ?><!-- wp:group {"className":"ga-cartao ga-passo","layout":{"type":"default"}} -->
 <div class="wp-block-group ga-cartao ga-passo"><!-- wp:html -->
 <span class="ga-passo-icone" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#DFB365" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><?php echo $p[2]; // phpcs:ignore WordPress.Security.EscapeOutput ?></svg></span>
 <!-- /wp:html -->

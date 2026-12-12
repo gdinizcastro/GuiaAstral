@@ -433,15 +433,15 @@
 .ga-midia { border-top: 1px solid #EFE6D6; border-bottom: 1px solid #EFE6D6; }
 .ga-logo-midia {
 	min-height: 90px;
-	border: 1px dashed #D8CDB8;
-	border-radius: 14px;
+	display: flex;
 	align-items: center;
+	justify-content: center;
 	color: #5A6379;
 	font-weight: 700;
-	padding: 12px;
+	padding: 12px 20px;
 }
 .ga-logo-midia p { margin: 0; }
-.ga-logo-midia img { max-height: 56px; width: auto; filter: grayscale(1); opacity: .8; transition: filter .2s ease, opacity .2s ease; }
+.ga-logo-midia img { max-height: 60px; max-width: 180px; height: auto; width: auto; filter: grayscale(1); opacity: .8; transition: filter .2s ease, opacity .2s ease; }
 .ga-logo-midia:hover img { filter: none; opacity: 1; }
 
 /* Blog */
@@ -623,3 +623,61 @@
 	width: 1px;
 	word-wrap: normal !important;
 }
+
+/* ---------- 1.0.8 ---------- */
+/* Seções alimentadas pelo painel: somem quando não há nada cadastrado. */
+.ga-secao-dinamica:has(.ga-vazio) { display: none; }
+
+/* Como funciona: os três boxes ocupam toda a largura do conteúdo, centralizados e iguais. */
+.ga-grade-passos {
+	grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)) !important;
+	justify-content: center;
+}
+.ga-grade-passos > .ga-passo { height: 100%; box-sizing: border-box; }
+
+/* Depoimentos cadastrados no painel */
+.ga-grade-depoimentos {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+	gap: 22px;
+}
+.ga-grade-depoimentos .ga-depoimento { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.ga-grade-depoimentos .ga-depoimento > * { margin: 0; }
+.ga-grade-depoimentos blockquote.ga-depoimento-texto { border: 0; padding: 0; flex: 1; }
+.ga-grade-depoimentos .ga-depoimento-nome { font-size: .875rem; line-height: 1.5; }
+
+/* Logos de mídia cadastrados no painel */
+.ga-grade-midia { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 40px; }
+.ga-grade-midia a { display: block; line-height: 0; }
+
+/* Banner do mapa grátis nas páginas do blog */
+.ga-banner-gratis { border-top: 1px solid rgba(223, 179, 101, .35); border-bottom: 1px solid rgba(223, 179, 101, .35); }
+.ga-banner-miolo { gap: 28px 48px !important; }
+.ga-banner-texto { flex: 1 1 460px; max-width: 680px; }
+.ga-banner-texto > * { margin-block-start: 0; }
+.ga-banner-texto > * + * { margin-block-start: 12px; }
+.ga-banner-selo {
+	width: max-content;
+	background: rgba(223, 179, 101, .15);
+	border: 1px solid var(--ga-dourado);
+	color: var(--ga-dourado-claro, var(--ga-dourado));
+	font-size: .8125rem;
+	font-weight: 800;
+	letter-spacing: .2em;
+	text-transform: uppercase;
+	padding: 5px 14px;
+	border-radius: 999px;
+}
+.ga-banner-titulo { font-size: clamp(2rem, 4.2vw, 3rem) !important; line-height: 1.1 !important; color: var(--ga-creme) !important; margin: 0; }
+.ga-banner-titulo strong { color: var(--ga-dourado); }
+.ga-banner-texto .ga-texto-claro { margin-left: 0 !important; margin-right: 0 !important; max-width: 560px; }
+.ga-banner-botao .wp-block-button__link { padding: 18px 34px !important; font-size: 1.1rem; box-shadow: 0 0 0 6px rgba(223, 179, 101, .18), 0 14px 34px rgba(0, 0, 0, .35); }
+@media (max-width: 700px) {
+	.ga-banner-gratis { text-align: center; }
+	.ga-banner-selo { margin-left: auto; margin-right: auto; }
+	.ga-banner-texto .ga-texto-claro { margin-left: auto !important; margin-right: auto !important; }
+	.ga-banner-miolo, .ga-banner-miolo .wp-block-buttons { justify-content: center !important; }
+}
+
+/* Caixa de seleção (ano) na página do produto, igual aos demais campos */
+.ga-form-compra .guiaastral-form select { width: 100%; }

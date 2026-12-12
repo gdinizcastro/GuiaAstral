@@ -20,3 +20,11 @@
 .ga-sugestoes li[aria-selected="true"], .ga-sugestoes li[role="option"]:hover { background: #f6efe0; }
 .ga-sugestoes .ga-mensagem { color: #777; cursor: default; }
 .guiaastral-form [hidden], .guiaastral-gratis [hidden] { display: none !important; }
+
+/* Caixa de seleção (ano da Revolução Solar e das Previsões): mesmo visual dos outros campos. */
+.guiaastral-form select {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; box-sizing: border-box;
+  padding: 12px 42px 12px 14px; border: 1px solid #D8CDB8; border-radius: 10px; color: inherit; font: inherit; line-height: 1.4; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5 7 7.5l6-6' fill='none' stroke='%238A6420' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 14px 9px;
+}
+.guiaastral-form select:focus { outline: 0; border-color: #DFB365; box-shadow: 0 0 0 3px rgba(223, 179, 101, .3); }

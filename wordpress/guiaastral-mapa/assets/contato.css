@@ -1,0 +1,70 @@
+/* Página Contato: painel escuro com os dados e cartão com o formulário. */
+.ga-contato { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: stretch; max-width: 1100px; margin: 0 auto; }
+.ga-contato-info {
+  position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 20% 0%, #2A3762 0%, #141C33 70%);
+  color: #F6E9D5; border-radius: 22px; padding: 38px 34px;
+  box-shadow: 0 24px 60px rgba(14, 20, 38, .25);
+}
+.ga-contato-info::after {
+  content: ""; position: absolute; right: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%;
+  border: 1px solid rgba(223, 179, 101, .35); box-shadow: 0 0 0 28px rgba(223, 179, 101, .06), 0 0 0 56px rgba(223, 179, 101, .04);
+}
+.ga-contato-sobre { margin: 0 0 8px; color: #DFB365; font-size: .8125rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.ga-contato-info h2 { margin: 0 0 14px; color: #F6E9D5; font-size: 2rem; line-height: 1.15; }
+.ga-contato-info p { color: #E4D8C4; }
+.ga-contato-email, .ga-contato-horario { display: flex; gap: 12px; align-items: flex-start; margin: 22px 0 0; position: relative; z-index: 1; }
+.ga-contato-email a { color: #DFB365; font-weight: 800; font-size: 1.1rem; word-break: break-all; text-decoration: none; }
+.ga-contato-email a:hover { text-decoration: underline; }
+.ga-contato-icone {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(223, 179, 101, .15); color: #DFB365; font-size: 1.1rem;
+}
+.ga-contato-cartao { background: #fff; border: 1px solid #EADFCB; border-radius: 22px; padding: 34px; box-shadow: 0 18px 40px rgba(14, 20, 38, .08); }
+.ga-contato-form [hidden], .ga-contato-ok[hidden] { display: none !important; }
+.ga-contato-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ga-contato-campo { margin: 0 0 16px; }
+.ga-contato-campo label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 700; color: #1F2A44; }
+.ga-contato-campo input[type="text"],
+.ga-contato-campo input[type="email"],
+.ga-contato-campo select,
+.ga-contato-campo textarea {
+  display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #D8CDB8; border-radius: 10px;
+  background: #fff; color: #1F2A44; font: inherit; font-size: .95rem; line-height: 1.4;
+}
+.ga-contato-campo textarea { resize: vertical; min-height: 140px; }
+.ga-contato-campo input:focus, .ga-contato-campo select:focus, .ga-contato-campo textarea:focus {
+  outline: 0; border-color: #DFB365; box-shadow: 0 0 0 3px rgba(223, 179, 101, .3);
+}
+.ga-contato-campo select {
+  -webkit-appearance: none; appearance: none; padding-right: 42px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5 7 7.5l6-6' fill='none' stroke='%238A6420' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 14px 9px;
+}
+.ga-contato-opcao label { display: flex; gap: 10px; align-items: flex-start; font-size: .8125rem; line-height: 1.5; color: #4A5368; }
+.ga-contato-opcao input { margin-top: 3px; flex: 0 0 auto; }
+.ga-contato .ga-armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ga-contato-erro { color: #a3261b; background: #fdf0ee; border-radius: 8px; padding: 10px 14px; font-size: .9rem; }
+.ga-contato-botao {
+  width: 100%; border: 0; border-radius: 999px; padding: 16px; cursor: pointer;
+  background: #DFB365; color: #141C33; font: inherit; font-weight: 800; font-size: 1.05rem; transition: transform .2s ease, box-shadow .2s ease;
+}
+.ga-contato-botao:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(223, 179, 101, .45); }
+.ga-contato-botao[disabled] { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
+.ga-contato-ok { text-align: center; padding: 30px 10px; outline: 0; }
+.ga-contato-ok-icone { font-size: 2.4rem; color: #DFB365; margin: 0; }
+.ga-contato-ok h3 { margin: 6px 0 10px; font-size: 1.6rem; }
+@media (max-width: 820px) {
+  .ga-contato { grid-template-columns: minmax(0, 1fr); }
+  .ga-contato-linha { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ga-contato-info, .ga-contato-cartao { padding: 26px 22px; }
+}
+
+/* Zera os espaços automáticos que o tema coloca entre blocos */
+.ga-contato :where(p, h2, h3, label, input, select, textarea, aside, div) { margin-block-start: 0; }
+.ga-contato-campo label { margin-bottom: 6px; }
+.ga-contato-info > * + * { margin-top: 14px; }
+.ga-contato-info .ga-contato-email, .ga-contato-info .ga-contato-horario { margin-top: 22px; }
+.ga-contato-horario { line-height: 1.55; }
+.ga-contato-email { align-items: center; }
+.ga-contato-opcao { margin: 0 0 18px; }
+.ga-contato br { display: none; }
