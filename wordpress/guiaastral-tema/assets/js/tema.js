@@ -57,3 +57,69 @@
 		} );
 	} );
 } )();
+
+/* Paginação dos artigos sem recarregar a página: troca só a lista, com transição suave. */
+( function () {
+	if ( ! window.fetch || ! window.DOMParser || ! window.history || ! history.pushState ) {
+		return;
+	}
+	function listas( doc ) {
+		return Array.prototype.slice.call( doc.querySelectorAll( '.wp-block-query.ga-blog:not(.ga-aleatorios)' ) );
+	}
+	var carregando = false;
+	function trocar( url, indice, empurrar ) {
+		var lista = listas( document )[ indice ];
+		if ( ! lista || carregando ) {
+			window.location.href = url;
+			return;
+		}
+		carregando = true;
+		lista.style.transition = 'opacity .25s ease';
+		lista.style.opacity = '.35';
+		lista.setAttribute( 'aria-busy', 'true' );
+		fetch( url, { credentials: 'same-origin' } )
+			.then( function ( r ) {
+				if ( ! r.ok ) {
+					throw new Error( 'erro' );
+				}
+				return r.text();
+			} )
+			.then( function ( texto ) {
+				var nova = listas( new DOMParser().parseFromString( texto, 'text/html' ) )[ indice ];
+				if ( ! nova ) {
+					throw new Error( 'sem lista' );
+				}
+				lista.innerHTML = nova.innerHTML;
+				lista.style.opacity = '1';
+				lista.removeAttribute( 'aria-busy' );
+				if ( empurrar ) {
+					history.pushState( { gaLista: indice }, '', url );
+				}
+				var topo = lista.getBoundingClientRect().top + window.pageYOffset - 110;
+				if ( topo < window.pageYOffset ) {
+					window.scrollTo( { top: topo, behavior: 'smooth' } );
+				}
+				carregando = false;
+			} )
+			.catch( function () {
+				window.location.href = url;
+			} );
+	}
+	document.addEventListener( 'click', function ( e ) {
+		if ( e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) {
+			return;
+		}
+		var link = e.target.closest ? e.target.closest( '.ga-paginacao a' ) : null;
+		var lista = link ? link.closest( '.wp-block-query.ga-blog' ) : null;
+		if ( ! lista || link.origin !== window.location.origin ) {
+			return;
+		}
+		e.preventDefault();
+		trocar( link.href, listas( document ).indexOf( lista ), true );
+	} );
+	window.addEventListener( 'popstate', function () {
+		if ( listas( document ).length ) {
+			window.location.reload();
+		}
+	} );
+} )();

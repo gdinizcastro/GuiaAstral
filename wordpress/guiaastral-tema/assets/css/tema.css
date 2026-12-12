@@ -681,3 +681,81 @@
 
 /* Caixa de seleção (ano) na página do produto, igual aos demais campos */
 .ga-form-compra .guiaastral-form select { width: 100%; }
+
+/* ---------- Menu: todos os itens da barra na mesma cor ---------- */
+.ga-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content,
+.ga-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content:visited,
+.ga-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content:focus,
+.ga-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content[aria-current],
+.ga-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-submenu__toggle {
+	color: var(--ga-creme) !important;
+	text-decoration: none;
+}
+.ga-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content:hover,
+.ga-menu .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content:hover + .wp-block-navigation__submenu-icon {
+	color: var(--ga-dourado) !important;
+}
+
+/* ---------- Blog: lista, barra lateral, comentários ---------- */
+.ga-blog-colunas { align-items: flex-start; }
+.ga-sidebar { display: flex; flex-direction: column; gap: 22px; }
+@media (min-width: 782px) {
+	.ga-sidebar { position: sticky; top: 24px; }
+}
+.ga-widget { background: #fff; border: 1px solid var(--ga-borda); border-radius: 18px; padding: 22px; box-sizing: border-box; }
+.ga-widget > * + * { margin-block-start: 14px; }
+.ga-widget-titulo { font-size: 1.3rem !important; margin: 0 !important; }
+.ga-widget .wp-block-search__inside-wrapper { gap: 8px; }
+.ga-widget .wp-block-search__input { border: 1px solid #D8CDB8; border-radius: 999px; padding: 10px 16px; min-width: 0; background: #fff; }
+.ga-widget .wp-block-search__button { border-radius: 999px; background: var(--ga-dourado); color: var(--ga-noite-media); border: 0; padding: 10px 14px; cursor: pointer; }
+.ga-lista-categorias { list-style: none; margin: 0; padding: 0; }
+.ga-lista-categorias li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--ga-borda); }
+.ga-lista-categorias li:last-child { border-bottom: 0; }
+.ga-lista-categorias a { text-decoration: none; font-weight: 700; color: var(--ga-azul); }
+.ga-lista-categorias a:hover { color: var(--ga-dourado-escuro); }
+.ga-widget-produtos { background: var(--ga-noite-media); border-color: var(--ga-dourado); color: var(--ga-creme); }
+.ga-widget-produtos .ga-widget-titulo { color: var(--ga-dourado); }
+.ga-prod-mini { display: flex; align-items: center; gap: 14px; padding: 10px; margin-top: 10px; border-radius: 14px; background: rgba(255, 255, 255, .06); text-decoration: none; color: var(--ga-creme); transition: background .2s ease, transform .2s ease; }
+.ga-prod-mini:hover { background: rgba(223, 179, 101, .22); transform: translateX(3px); color: var(--ga-creme); }
+.ga-prod-mini img { width: 64px; height: 64px; object-fit: cover; object-position: top; border-radius: 10px; flex: none; }
+.ga-prod-mini-texto { display: flex; flex-direction: column; font-size: .8125rem; line-height: 1.35; }
+.ga-prod-mini-texto strong { color: var(--ga-dourado); font-size: .95rem; }
+.ga-blog .wp-block-post-template.is-layout-grid { grid-template-columns: repeat(var(--ga-colunas, 3), minmax(0, 1fr)); }
+.ga-blog-colunas .ga-blog .wp-block-post-template.is-layout-grid { --ga-colunas: 2; }
+.ga-aleatorios .wp-block-post-template.is-layout-grid { --ga-colunas: 4; }
+.ga-aleatorios .wp-block-post-title { font-size: 1.15rem; }
+.ga-aleatorios .wp-block-post-terms a { text-decoration: none; }
+@media (max-width: 1000px) {
+	.ga-aleatorios .wp-block-post-template.is-layout-grid { --ga-colunas: 2; }
+}
+@media (max-width: 700px) {
+	.ga-blog .wp-block-post-template.is-layout-grid,
+	.ga-blog-colunas .ga-blog .wp-block-post-template.is-layout-grid { --ga-colunas: 1; }
+	.ga-aleatorios .wp-block-post-template.is-layout-grid { --ga-colunas: 1; }
+	.ga-paginacao { flex-wrap: wrap; }
+}
+.ga-relacionados > h2 { margin-bottom: 4px; }
+
+.ga-comentarios { margin-top: var(--wp--preset--spacing--50); }
+.ga-comentarios .wp-block-comments-title { font-size: 1.6rem; margin-bottom: 18px; }
+.ga-comentarios .wp-block-comment-template { list-style: none; margin: 0; padding: 0; }
+.ga-comentario { background: #fff; border: 1px solid var(--ga-borda); border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; }
+.ga-comentario-topo { gap: 12px; margin-bottom: 8px; }
+.ga-comentario .wp-block-comment-author-name { font-weight: 800; margin: 0; }
+.ga-comentario .wp-block-comment-date { font-size: .8125rem; color: var(--ga-texto-suave); margin: 0; }
+.ga-comentario .wp-block-comment-content p { margin: 0 0 8px; }
+.ga-comentario .wp-block-comment-reply-link { font-size: .875rem; font-weight: 800; }
+.ga-comentario .wp-block-comment-template { margin-top: 14px; }
+.ga-form-comentario { margin-top: 28px; }
+.ga-form-comentario .comment-reply-title { font-size: 1.4rem; }
+.ga-form-comentario label { font-weight: 700; font-size: .875rem; }
+.ga-form-comentario input[type="text"],
+.ga-form-comentario input[type="email"],
+.ga-form-comentario input[type="url"],
+.ga-form-comentario textarea { width: 100%; box-sizing: border-box; border: 1px solid #D8CDB8; border-radius: 12px; padding: 11px 14px; background: #fff; font: inherit; }
+.ga-form-comentario input[type="submit"] { background: var(--ga-dourado); color: var(--ga-noite-media); border: 0; border-radius: 999px; padding: 12px 26px; font-weight: 800; cursor: pointer; }
+.ga-form-comentario input[type="submit"]:hover { background: #E8C27A; }
+.ga-form-comentario .comment-form-cookies-consent { display: flex; gap: 8px; align-items: flex-start; font-size: .8125rem; }
+.ga-form-comentario .comment-form-cookies-consent label { font-weight: 400; }
+.ga-form-comentario .comment-notes { font-size: .875rem; color: var(--ga-texto-suave); }
+.ga-cmt-extra { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
