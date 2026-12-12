@@ -351,8 +351,8 @@
 .ga-produto-corpo h3 { margin: 0; font-size: 1.7rem; font-weight: 700; }
 .ga-produto-texto { color: var(--ga-texto-suave); margin: 0; flex: 1; }
 .ga-produto-rodape { margin-top: 6px; }
-.ga-preco { margin: 0; font-family: var(--wp--preset--font-family--titulo); font-size: 1.75rem; font-weight: 700; }
-.ga-produto .ga-botao .wp-block-button__link { padding: .6em 1.2em; font-size: .875rem; }
+.ga-preco { margin: 0; white-space: nowrap; font-family: var(--wp--preset--font-family--titulo); font-size: 1.75rem; font-weight: 700; }
+.ga-produto .ga-botao .wp-block-button__link { padding: .6em 1.2em; font-size: .875rem; white-space: nowrap; }
 
 /* Energias do dia */
 .ga-grade-energias { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
