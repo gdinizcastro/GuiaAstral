@@ -174,3 +174,17 @@ ul.datas { margin: 0 0 3mm; padding-left: 6mm; }
 .clima-tranquilo { background: #e5ecf3; color: #4f6b8a; }
 ul.mes-itens { list-style: none; padding: 0; margin: 2mm 0 0; }
 ul.mes-itens li { margin-bottom: 2mm; padding-left: 1mm; }
+
+/* ---------- Tarot ---------- */
+.tiragem-fila { display: flex; justify-content: space-between; margin: 8mm 0 4mm; }
+.tiragem-item { width: 31mm; text-align: center; }
+.tiragem-item img { width: 31mm; height: auto; display: block; }
+.tiragem-item .pos { margin-top: 2mm; font-size: 8.5pt; font-weight: 700; color: var(--noite); }
+.tiragem-item .nome { font-size: 8.5pt; color: var(--cinza); }
+.pergunta { padding: 4mm 6mm; border-left: 1.2mm solid var(--dourado); background: #fbf7f0; font-style: italic; }
+.carta-bloco { break-before: page; }
+.carta-bloco h2 { margin-top: 0; }
+.carta-bloco .carta-img { float: left; width: 46mm; height: auto; margin: 1mm 7mm 3mm 0; }
+.carta-bloco .carta-meta { color: var(--dourado-escuro); font-size: 9.5pt; margin-bottom: 4mm; }
+.carta-bloco h4.tema-titulo { clear: none; }
+.carta-limpa { clear: both; }

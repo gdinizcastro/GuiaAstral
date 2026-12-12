@@ -167,3 +167,22 @@ def html_email_sexualidade(destinatario: str, nome: str, url_logo: str | None = 
   <p>Com carinho,<br>Equipe GuiaAstral</p>
   <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
 </div>"""
+
+
+def html_email_tarot(destinatario: str, nome: str, url_logo: str | None = None) -> str:
+    primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
+    if destinatario.strip().lower() == nome.strip().lower():
+        frase = "A sua <strong>Tiragem de Tarot</strong> está pronta e segue em anexo, em PDF."
+    else:
+        frase = f"A <strong>Tiragem de Tarot de {escape(nome)}</strong> está pronta e segue em anexo, em PDF."
+    return f"""\
+<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px; line-height: 1.5;">
+  {faixa_logo(url_logo)}
+  <p>Olá, {primeiro_nome}!</p>
+  <p>{frase} São cinco cartas sorteadas só para você, cada uma com o seu significado para o tema que você escolheu.</p>
+  <p>Uma dica: leia com calma, uma carta de cada vez, e anote o que ressoa com o seu momento.
+  O Tarot é uma ferramenta de reflexão e autoconhecimento, não uma previsão certa do futuro.
+  Se tiver qualquer dúvida ou problema com o arquivo, é só responder a este email.</p>
+  <p>Com carinho,<br>Equipe GuiaAstral</p>
+  <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
+</div>"""

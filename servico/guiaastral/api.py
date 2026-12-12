@@ -110,15 +110,19 @@ class PedidoEntrada(BaseModel):
     email: EmailStr
     # Quem recebe o email (o comprador), quando o mapa é de outra pessoa
     nome_destinatario: str | None = Field(default=None, max_length=120)
-    data_nascimento: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    # Obrigatórios em todos os produtos, menos no tarot (que não usa dados de nascimento)
+    data_nascimento: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     hora_nascimento: str | None = Field(default=None, pattern=r"^\d{1,2}:\d{2}$")
-    cidade: CidadeEntrada
+    cidade: CidadeEntrada | None = None
     # "mapa" (mapa astral), "sinastria" (precisa de pessoa2) ou
     # "revolucao" (revolução solar: precisa da hora, de ano_revolucao e de cidade_revolucao) ou
     # "previsoes" (previsões do ano: precisa de ano_previsoes; a hora é opcional) ou
     # "dinheiro" (mapa do dinheiro: precisa da hora) ou
-    # "sexualidade" (mapa da sexualidade, 18+: precisa da hora e de maior_de_idade)
-    produto: Literal["mapa", "sinastria", "revolucao", "previsoes", "dinheiro", "sexualidade"] = "mapa"
+    # "sexualidade" (mapa da sexualidade, 18+: precisa da hora e de maior_de_idade) ou
+    # "tarot" (tiragem de 5 cartas: precisa de tema; pergunta é opcional; sem dados de nascimento)
+    produto: Literal["mapa", "sinastria", "revolucao", "previsoes", "dinheiro", "sexualidade", "tarot"] = "mapa"
+    tema_tarot: Literal["geral", "amor", "trabalho", "crescimento"] | None = None
+    pergunta_tarot: str | None = Field(default=None, max_length=300)
     pessoa2: PessoaEntrada | None = None
     ano_revolucao: int | None = Field(default=None, ge=1901, le=2200)
     # Cidade onde a pessoa vai estar no aniversário
@@ -130,6 +134,12 @@ class PedidoEntrada(BaseModel):
 
     @model_validator(mode="after")
     def dados_do_produto(self):
+        if self.produto == "tarot":
+            if not self.tema_tarot:
+                raise ValueError("o tarot precisa de tema_tarot")
+            return self
+        if not self.data_nascimento or not self.cidade:
+            raise ValueError("faltam data_nascimento e cidade")
         if self.produto == "sinastria" and not self.pessoa2:
             raise ValueError("a sinastria precisa dos dados da segunda pessoa (pessoa2)")
         if self.produto == "revolucao":
@@ -250,7 +260,8 @@ async def pdf_pedido(pedido_id: str, request: Request):
     if not pedido or pedido.estado != "enviado" or not arquivo.is_file():
         raise HTTPException(404, "PDF não disponível")
     nome = {"sinastria": "Sinastria.pdf", "revolucao": "Revolução Solar.pdf", "previsoes": "Previsões do Ano.pdf",
-            "dinheiro": "Mapa do Dinheiro.pdf", "sexualidade": "Mapa da Sexualidade.pdf"}.get(
+            "dinheiro": "Mapa do Dinheiro.pdf", "sexualidade": "Mapa da Sexualidade.pdf",
+            "tarot": "Tiragem de Tarot.pdf"}.get(
         pedido.dados.get("produto"), "Mapa Astral.pdf"
     )
     return FileResponse(arquivo, media_type="application/pdf", filename=nome)

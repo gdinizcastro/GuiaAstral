@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Tiragem de Tarot de {{ t.nome }}</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+{# ---------- Capa ---------- #}
+<section class="capa">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="GuiaAstral">{% else %}<p class="marca">GuiaAstral</p>{% endif %}
+  <div class="capa-titulo">
+    <p class="sobretitulo">Tiragem de Tarot</p>
+    <h1>{{ t.nome }}</h1>
+    <p class="capa-dados">
+      {{ t.nome_tema }}<br>
+      {{ gerado_em }}
+    </p>
+  </div>
+  <p class="capa-rodape">guiaastral.shop</p>
+</section>
+
+{# ---------- Introdução ---------- #}
+<section class="capitulo">
+  <h2>Antes de virar as cartas</h2>
+  {{ texto("tarot/introducao/o-que-e-tarot") | safe }}
+  {% if t.pergunta %}
+  <p class="nota">A sua pergunta para esta tiragem:</p>
+  <p class="pergunta">{{ t.pergunta }}</p>
+  {% endif %}
+  <h3>{{ t.nome_tema }}</h3>
+  {{ texto("tarot/tema/" ~ t.tema) | safe }}
+  {{ texto("tarot/introducao/como-ler") | safe }}
+</section>
+
+{# ---------- Visão da tiragem ---------- #}
+<section class="capitulo">
+  <h2>As suas cinco cartas</h2>
+  <p>Estas foram as cartas sorteadas para você, na ordem em que serão lidas.</p>
+  <div class="tiragem-fila">
+    {% for c in t.cartas %}
+    <div class="tiragem-item">
+      <img src="{{ imagens[c.carta.slug] }}" alt="{{ c.carta.nome }}">
+      <p class="pos">{{ c.ordem }}. {{ c.titulo }}</p>
+      <p class="nome">{{ c.carta.nome }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <table class="posicoes">
+    <thead><tr><th>Posição</th><th>O que representa</th><th>Carta</th></tr></thead>
+    <tbody>
+      {% for c in t.cartas %}
+      <tr><td>{{ c.ordem }}. {{ c.titulo }}</td><td>{{ c.subtitulo }}</td><td>{{ c.carta.nome }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="nota">As cartas foram sorteadas por computador, de um baralho de 78 cartas (22 arcanos maiores e 56 menores),
+  todas na posição normal.</p>
+</section>
+
+{# ---------- Uma página por carta ---------- #}
+{% for c in t.cartas %}
+<section class="carta-bloco">
+  <h2>{{ c.ordem }}. {{ c.titulo }}</h2>
+  <p class="subtitulo">{{ c.subtitulo }}</p>
+  <img class="carta-img" src="{{ imagens[c.carta.slug] }}" alt="{{ c.carta.nome }}">
+  <h3>{{ c.carta.nome }}</h3>
+  <p class="carta-meta">
+    {% if c.carta.arcano == "maior" %}Arcano Maior · ligada a {{ c.carta.astro }}{% else %}{{ c.carta.rotulo_naipe }} · elemento {{ c.carta.astro }}{% endif %}
+  </p>
+  {{ texto("tarot/posicao/" ~ c.posicao) | safe }}
+  {{ texto("tarot/carta/" ~ c.carta.slug) | safe }}
+  <div class="carta-limpa"></div>
+  <h4 class="tema-titulo">{{ c.carta.nome }} em {{ t.nome_tema | lower }}</h4>
+  {{ texto("tarot/carta-tema/" ~ c.carta.slug ~ "-" ~ t.tema) | safe }}
+</section>
+{% endfor %}
+
+{# ---------- Síntese ---------- #}
+<section class="capitulo">
+  <h2>O recado das cinco cartas juntas</h2>
+  <h3>Arcanos maiores: {{ t.n_maiores }} de 5</h3>
+  {{ texto("tarot/sintese/arcanos-" ~ t.sintese_arcanos) | safe }}
+  <h3>{% if t.naipe_dominante %}O naipe que se repete: {{ t.nome_naipe }}{% else %}Um jogo equilibrado entre os naipes{% endif %}</h3>
+  {{ texto("tarot/sintese/naipe-" ~ t.sintese_naipe) | safe }}
+</section>
+
+{# ---------- Encerramento ---------- #}
+<section class="capitulo final">
+  <h2>Para levar com você</h2>
+  {{ texto("tarot/encerramento/despedida") | safe }}
+  <p class="legal">
+    O Tarot é uma ferramenta simbólica de reflexão e autoconhecimento, oferecida para entretenimento.
+    Não prevê o futuro com certeza e não substitui a orientação de profissionais de saúde, de direito
+    ou de finanças. As decisões da sua vida continuam sendo suas.
+    Baralho e ilustrações originais do GuiaAstral. Tiragem sorteada em {{ gerado_em }}.
+  </p>
+</section>
+
+</body>
+</html>

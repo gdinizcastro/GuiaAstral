@@ -68,6 +68,12 @@ class GuiaAstral_Config {
 		return array_map( 'absint', (array) ( $opcoes['produtos_sexualidade'] ?? array() ) );
 	}
 
+	/** IDs dos produtos marcados como tiragem de tarot (sem dados de nascimento). */
+	public static function produtos_tarot() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return array_map( 'absint', (array) ( $opcoes['produtos_tarot'] ?? array() ) );
+	}
+
 	public static function concluir_automaticamente() {
 		$opcoes = get_option( self::OPCAO, array() );
 		return ! isset( $opcoes['concluir'] ) || '1' === $opcoes['concluir'];
@@ -98,6 +104,7 @@ class GuiaAstral_Config {
 			'produtos_revolucao' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_revolucao'] ?? array() ) ) ) ),
 			'produtos_previsoes' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_previsoes'] ?? array() ) ) ) ),
 			'produtos_dinheiro'  => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_dinheiro'] ?? array() ) ) ) ),
+			'produtos_tarot'     => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_tarot'] ?? array() ) ) ) ),
 			'produtos_sexualidade' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_sexualidade'] ?? array() ) ) ) ),
 			// Campo de senha em branco = manter o segredo que já estava salvo.
 			'segredo'     => '' === trim( (string) ( $entrada['segredo'] ?? '' ) )
@@ -275,6 +282,27 @@ class GuiaAstral_Config {
 							}
 							?>
 							<p class="description">Conteúdo 18+. Os produtos marcados aqui mostram um aviso de conteúdo adulto, pedem os dados de nascimento (com hora obrigatória) e a confirmação de maioridade, e geram o PDF do Mapa da Sexualidade (Vênus, Marte, Lua, Plutão, Lua Negra e casas 5, 7, 8 e 12). Marque cada produto em uma lista só.</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Produtos de tiragem de tarot</th>
+						<td>
+							<?php
+							$marcados_tr = self::produtos_tarot();
+							if ( ! $produtos ) {
+								echo '<p>Nenhum produto criado ainda.</p>';
+							}
+							foreach ( $produtos as $p ) {
+								printf(
+									'<label style="display:block;margin-bottom:4px"><input type="checkbox" name="%s[produtos_tarot][]" value="%d" %s> %s</label>',
+									esc_attr( self::OPCAO ),
+									(int) $p->get_id(),
+									checked( in_array( $p->get_id(), $marcados_tr, true ) || 'yes' === $p->get_meta( GuiaAstral_Formulario::META_TAROT ), true, false ),
+									esc_html( $p->get_name() )
+								);
+							}
+							?>
+							<p class="description">Os produtos marcados aqui pedem só nome, tema e pergunta (sem dados de nascimento) e geram o PDF da Tiragem de Tarot de 5 cartas. Marque cada produto em uma lista só.</p>
 						</td>
 					</tr>
 					<tr>

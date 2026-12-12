@@ -20,6 +20,8 @@ from .revolucao import AREAS_CASAS, Revolucao, chave_casa
 from .sexualidade import MapaSexualidade
 from .sexualidade import chave_casa as chave_casa_sexualidade
 from .sinastria import Sinastria
+from .baralho import svg_carta
+from .tarot import Tiragem
 from .textos import Textos, chave_planeta_casa
 
 PASTA_MODELOS = Path(__file__).parent / "modelos"
@@ -176,4 +178,21 @@ def montar_html_sexualidade(sexualidade: MapaSexualidade, textos: Textos, pasta_
 
 def gerar_pdf_sexualidade(sexualidade: MapaSexualidade, textos: Textos, pasta_marca: Path) -> bytes:
     html = montar_html_sexualidade(sexualidade, textos, pasta_marca)
+    return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()
+
+
+def montar_html_tarot(tiragem: Tiragem, textos: Textos, pasta_marca: Path) -> str:
+    logo = Path(pasta_marca) / "logo.png"
+    imagens = {c.carta.slug: _data_uri(svg_carta(c.carta).encode("utf-8"), "image/svg+xml") for c in tiragem.cartas}
+    return _ambiente.get_template("tarot.html").render(
+        t=tiragem,
+        texto=textos,
+        imagens=imagens,
+        logo=_data_uri(logo.read_bytes(), "image/png") if logo.is_file() else None,
+        gerado_em=tiragem.data.strftime("%d/%m/%Y"),
+    )
+
+
+def gerar_pdf_tarot(tiragem: Tiragem, textos: Textos, pasta_marca: Path) -> bytes:
+    html = montar_html_tarot(tiragem, textos, pasta_marca)
     return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()

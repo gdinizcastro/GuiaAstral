@@ -47,6 +47,18 @@ class GuiaAstral_Pedidos {
 
 	public static function corpo_do_pedido( WC_Order $pedido, WC_Order_Item_Product $item, $reenviar = false ) {
 		$d     = $item->get_meta( GuiaAstral_Formulario::META_DADOS );
+		if ( GuiaAstral_Formulario::e_tarot( $d ) ) {
+			return array(
+				'pedido_id'         => self::id_no_servico( $pedido->get_id(), $item->get_id() ),
+				'nome'              => $d['nome'],
+				'email'             => $pedido->get_billing_email(),
+				'nome_destinatario' => trim( $pedido->get_billing_first_name() . ' ' . $pedido->get_billing_last_name() ) ?: null,
+				'produto'           => 'tarot',
+				'tema_tarot'        => $d['tema'],
+				'pergunta_tarot'    => '' !== $d['pergunta'] ? $d['pergunta'] : null,
+				'reenviar'          => (bool) $reenviar,
+			);
+		}
 		$corpo = array(
 			'pedido_id'         => self::id_no_servico( $pedido->get_id(), $item->get_id() ),
 			'nome'              => $d['nome'],
@@ -242,6 +254,8 @@ class GuiaAstral_Pedidos {
 			$rotulo = 'Baixar o Mapa do Dinheiro (PDF)';
 		} elseif ( GuiaAstral_Formulario::e_sexualidade( $d ) ) {
 			$rotulo = 'Baixar o Mapa da Sexualidade (PDF)';
+		} elseif ( GuiaAstral_Formulario::e_tarot( $d ) ) {
+			$rotulo = 'Baixar a Tiragem de Tarot (PDF)';
 		} else {
 			$rotulo = 'Baixar o mapa astral (PDF)';
 		}
@@ -292,6 +306,8 @@ class GuiaAstral_Pedidos {
 			$nome = 'Mapa do Dinheiro - ' . $d['nome'] . '.pdf';
 		} elseif ( GuiaAstral_Formulario::e_sexualidade( $d ) ) {
 			$nome = 'Mapa da Sexualidade - ' . $d['nome'] . '.pdf';
+		} elseif ( GuiaAstral_Formulario::e_tarot( $d ) ) {
+			$nome = 'Tiragem de Tarot - ' . $d['nome'] . '.pdf';
 		} else {
 			$nome = 'Mapa Astral - ' . $d['nome'] . '.pdf';
 		}

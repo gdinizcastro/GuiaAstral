@@ -69,6 +69,10 @@
 
 <!-- wp:list-item -->
 <li><a href="/produto/mapa-da-sexualidade/">Mapa da Sexualidade</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/produto/tiragem-de-tarot/">Tiragem de Tarot</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:column -->

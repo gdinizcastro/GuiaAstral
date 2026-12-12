@@ -39,3 +39,6 @@ Mapa do Dinheiro disponível (R$ 79,90): card em "Nossas soluções", item no me
 
 == 1.0.12 ==
 Mapa da Sexualidade disponível (R$ 79,90, conteúdo 18+): card em "Nossas soluções", item no menu Soluções, link no rodapé e na barra lateral do blog, todos para /produto/mapa-da-sexualidade/ (precisa do plugin 0.11.0). Grade de produtos com 6 cards em duas linhas de 3.
+
+== 1.0.13 ==
+Tiragem de Tarot disponível (R$ 59,90): card em "Nossas soluções", item no menu Soluções, link no rodapé e na barra lateral do blog, todos para /produto/tiragem-de-tarot/ (precisa do plugin 0.12.0). Imagem tarot.jpg. Com 7 produtos, o último card fica centralizado na terceira linha.

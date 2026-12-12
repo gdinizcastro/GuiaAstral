@@ -19,6 +19,8 @@ Exemplos:
   guiaastral textos --dinheiro --listar    # textos do mapa do dinheiro que faltam
   guiaastral sexualidade --nome "Ana Souza" --data 1990-05-21 --hora 08:15 --cidade "Recife" --saida sexualidade.pdf
   guiaastral textos --sexualidade --listar # textos do mapa da sexualidade que faltam
+  guiaastral tarot --nome "Ana Souza" --tema amor --pergunta "O que fazer?" --saida tarot.pdf
+  guiaastral textos --tarot --listar       # textos do tarot que faltam
   guiaastral diario --signo leao   # horóscopo e energias de hoje, no terminal
 """
 
@@ -41,6 +43,8 @@ from .pdf import (
     gerar_pdf_revolucao,
     gerar_pdf_sexualidade,
     gerar_pdf_sinastria,
+    gerar_pdf_tarot,
+    montar_html_tarot,
     montar_html,
     montar_html_dinheiro,
     montar_html_previsoes,
@@ -53,6 +57,7 @@ from .previsoes import calcular_previsoes, chaves_previsoes, data_curta
 from .revolucao import calcular_revolucao, chaves_revolucao
 from .sexualidade import calcular_sexualidade, chaves_sexualidade
 from .sinastria import calcular_sinastria, chaves_sinastria
+from .tarot import TEMAS, chaves_tarot, sortear
 from .textos import Textos, todas_as_chaves
 
 
@@ -193,9 +198,30 @@ def _cmd_sexualidade(args, config: Config) -> None:
         print(f"{len(textos.faltantes)} textos ainda não escritos foram usados neste mapa da sexualidade.")
 
 
+def _cmd_tarot(args, config: Config) -> None:
+    from datetime import datetime
+
+    semente = args.semente or datetime.now().isoformat()
+    tiragem = sortear(args.nome, args.tema, args.pergunta, semente)
+    textos = Textos(args.textos or config.pasta_textos, mostrar_faltantes=args.mostrar_faltantes)
+    marca = Path(args.marca) if args.marca else config.pasta_marca
+    saida = Path(args.saida)
+    if saida.suffix == ".html":
+        saida.write_text(montar_html_tarot(tiragem, textos, marca), encoding="utf-8")
+    else:
+        saida.write_bytes(gerar_pdf_tarot(tiragem, textos, marca))
+    print(f"Arquivo gerado: {saida}")
+    for c in tiragem.cartas:
+        print(f"  {c.ordem}. {c.titulo}: {c.carta.nome}")
+    if textos.faltantes:
+        print(f"{len(textos.faltantes)} textos ainda não escritos foram usados nesta tiragem.")
+
+
 def _cmd_textos(args, config: Config) -> None:
     pasta = Path(args.textos or config.pasta_textos)
-    if args.sexualidade:
+    if args.tarot:
+        chaves = chaves_tarot()
+    elif args.sexualidade:
         chaves = chaves_sexualidade()
     elif args.dinheiro:
         chaves = chaves_dinheiro()
@@ -290,6 +316,7 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--previsoes", action="store_true", help="ver os textos das previsões do ano")
     t.add_argument("--dinheiro", action="store_true", help="ver os textos do mapa do dinheiro")
     t.add_argument("--sexualidade", action="store_true", help="ver os textos do mapa da sexualidade")
+    t.add_argument("--tarot", action="store_true", help="ver os textos da tiragem de tarot")
     t.set_defaults(func=_cmd_textos)
 
     s = sub.add_parser("sinastria", help="gerar um PDF de sinastria (duas pessoas)")
@@ -358,6 +385,17 @@ def main(argv: list[str] | None = None) -> None:
     x.add_argument("--mostrar-faltantes", action="store_true", help="marcar no PDF os textos que faltam")
     x.add_argument("--saida", default="sexualidade.pdf", help="arquivo .pdf ou .html")
     x.set_defaults(func=_cmd_sexualidade)
+
+    tr = sub.add_parser("tarot", help="gerar um PDF de tiragem de tarot (5 cartas)")
+    tr.add_argument("--nome", required=True)
+    tr.add_argument("--tema", choices=list(TEMAS), default="geral")
+    tr.add_argument("--pergunta", default="")
+    tr.add_argument("--semente", help="mesma semente = mesmas cartas (padrão: sorteio novo)")
+    tr.add_argument("--textos", help="pasta dos textos de interpretação")
+    tr.add_argument("--marca", help="pasta com logo.png")
+    tr.add_argument("--mostrar-faltantes", action="store_true", help="marcar no PDF os textos que faltam")
+    tr.add_argument("--saida", default="tarot.pdf", help="arquivo .pdf ou .html")
+    tr.set_defaults(func=_cmd_tarot)
 
     e = sub.add_parser("teste-email", help="enviar um mapa de exemplo por email (testa a Brevo)")
     e.add_argument("--para", required=True, help="seu email")

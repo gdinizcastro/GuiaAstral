@@ -234,6 +234,27 @@ Para gerar um Mapa da Sexualidade de teste direto no servidor:
 sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral sexualidade --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --pais BR --saida /var/lib/guiaastral/dados/sexualidade-teste.pdf'
 ```
 
+## 14. Tiragem de Tarot (5 cartas, sem dados de nascimento)
+
+1. **Textos:** com o FileZilla, envie a pasta `textos/tarot` inteira para
+   `/var/lib/guiaastral/textos/tarot` (são 410 arquivos `.md`). Depois, rode no SSH
+   (conectado ao servidor): `chown -R guiaastral: /var/lib/guiaastral/textos` e confira com
+   `sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral textos --tarot'`
+   (deve mostrar 410 de 410).
+2. **WordPress:** atualize o plugin para a versão 0.12.0 e o tema para a 1.0.13. Crie o produto
+   **Produtos > Adicionar novo**, nome "Tiragem de Tarot", endereço (slug) `tiragem-de-tarot`,
+   preço R$ 59,90, marque **Virtual** e publique. Em **WooCommerce > GuiaAstral**, marque o
+   produto em **Produtos de tiragem de tarot** (e em nenhuma outra lista) e salve.
+3. A página do produto pede só **nome, tema e pergunta (opcional)**, sem data nem cidade de
+   nascimento. As 5 cartas são sorteadas quando o pedido é processado; se o pedido for reenviado,
+   saem as mesmas cartas. O baralho (78 cartas) e as ilustrações são originais e ficam no código.
+
+Para gerar uma Tiragem de Tarot de teste direto no servidor:
+
+```
+sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral tarot --nome "Ana" --tema amor --pergunta "O que preciso entender?" --saida /var/lib/guiaastral/dados/tarot-teste.pdf'
+```
+
 ## Atualizar depois de uma mudança no GitHub
 
 ```

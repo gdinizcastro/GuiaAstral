@@ -54,6 +54,8 @@
 <!-- wp:navigation-link {"label":"Mapa do Dinheiro","url":"/produto/mapa-do-dinheiro/","kind":"custom","description":"Prosperidade · R$ 79,90","className":"ga-item ga-item-dinheiro"} /-->
 
 <!-- wp:navigation-link {"label":"Mapa da Sexualidade","url":"/produto/mapa-da-sexualidade/","kind":"custom","description":"Intimidade · 18+ · R$ 79,90","className":"ga-item ga-item-sexualidade"} /-->
+
+<!-- wp:navigation-link {"label":"Tiragem de Tarot","url":"/produto/tiragem-de-tarot/","kind":"custom","description":"5 cartas · R$ 59,90","className":"ga-item ga-item-tarot"} /-->
 <!-- /wp:navigation-submenu -->
 
 <!-- wp:navigation-link {"label":"Blog","url":"/blog/","kind":"custom"} /-->

@@ -20,11 +20,12 @@ from .cidades import Cidade, ErroCidade, cidade_por_id
 from .config import Config
 from .dinheiro import calcular_dinheiro
 from .sexualidade import calcular_sexualidade
-from .email_brevo import enviar_email, html_email_cliente, html_email_dinheiro, html_email_previsoes, html_email_revolucao, html_email_sexualidade, html_email_sinastria
-from .pdf import gerar_pdf, gerar_pdf_dinheiro, gerar_pdf_previsoes, gerar_pdf_revolucao, gerar_pdf_sexualidade, gerar_pdf_sinastria
+from .email_brevo import enviar_email, html_email_tarot, html_email_cliente, html_email_dinheiro, html_email_previsoes, html_email_revolucao, html_email_sexualidade, html_email_sinastria
+from .pdf import gerar_pdf, gerar_pdf_tarot, gerar_pdf_dinheiro, gerar_pdf_previsoes, gerar_pdf_revolucao, gerar_pdf_sexualidade, gerar_pdf_sinastria
 from .previsoes import calcular_previsoes
 from .revolucao import calcular_revolucao
 from .sinastria import calcular_sinastria, primeiro_nome
+from .tarot import sortear
 from .textos import Textos
 
 log = logging.getLogger("guiaastral.pedidos")
@@ -177,13 +178,29 @@ class Fila:
         tentativa = pedido.tentativas + 1
         self._atualizar(pedido_id, estado="processando", tentativas=tentativa)
         try:
-            nascimento, email = dados_do_pedido(pedido.dados, self.config.geonames_usuario)
+            tarot = pedido.dados.get("produto") == "tarot"
+            if tarot:
+                nascimento, email = None, pedido.dados["email"]
+                nome_pessoa = pedido.dados["nome"]
+            else:
+                nascimento, email = dados_do_pedido(pedido.dados, self.config.geonames_usuario)
+                nome_pessoa = nascimento.nome
             textos = Textos(self.config.pasta_textos)
-            destinatario = pedido.dados.get("nome_destinatario") or nascimento.nome
+            destinatario = pedido.dados.get("nome_destinatario") or nome_pessoa
             url_logo = None
             if self.config.url_publica and (self.config.pasta_marca / "logo.png").is_file():
                 url_logo = f"{self.config.url_publica}/marca/logo.png"
-            if pedido.dados.get("produto") == "sinastria":
+            if tarot:
+                # Semente = pedido + segredo: o mesmo pedido sorteia sempre as mesmas cartas
+                tiragem = sortear(
+                    nome_pessoa, pedido.dados["tema_tarot"], pedido.dados.get("pergunta_tarot"),
+                    f"{pedido_id}|{self.config.segredo_webhook}",
+                )
+                pdf = gerar_pdf_tarot(tiragem, textos, self.config.pasta_marca)
+                assunto = f"A Tiragem de Tarot de {nome_pessoa} chegou ✨"
+                html = html_email_tarot(destinatario, nome_pessoa, url_logo)
+                arquivo = f"Tiragem de Tarot - {nome_pessoa}.pdf"
+            elif pedido.dados.get("produto") == "sinastria":
                 pessoa2 = segunda_pessoa(pedido.dados, self.config.geonames_usuario)
                 pdf = gerar_pdf_sinastria(calcular_sinastria(nascimento, pessoa2), textos, self.config.pasta_marca)
                 casal = f"{primeiro_nome(nascimento.nome)} e {primeiro_nome(pessoa2.nome)}"
