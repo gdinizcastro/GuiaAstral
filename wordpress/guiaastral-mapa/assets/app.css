@@ -1,0 +1,144 @@
+/* GuiaAstral: tela inicial do app (/app/), modo app e notificações. */
+
+:root {
+	--ga-app-noite: #0E1426;
+	--ga-app-noite2: #1F2A44;
+	--ga-app-dourado: #DFB365;
+	--ga-app-creme: #F6E9D5;
+	--ga-app-creme2: #FBF7F0;
+}
+
+/* ---------- barra de baixo e aviso: só no app ---------- */
+.ga-app-barra { display: none; }
+.ga-app-aviso-loja[hidden] { display: none !important; }
+
+html.ga-app .ga-app-barra {
+	display: flex;
+	position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+	background: var(--ga-app-noite);
+	border-top: 1px solid rgba(223, 179, 101, .35);
+	padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+	justify-content: space-around;
+}
+html.ga-app .ga-app-barra a {
+	flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+	color: var(--ga-app-creme); text-decoration: none; font-size: 11px; line-height: 1.2; padding: 4px 2px;
+}
+html.ga-app .ga-app-barra a:active, html.ga-app .ga-app-barra a:focus-visible { color: var(--ga-app-dourado); }
+html.ga-app .ga-app-barra-icone { font-size: 20px; color: var(--ga-app-dourado); line-height: 1; }
+html.ga-app body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+
+/* No app, a faixa "Em breve: o app" e o carrinho não fazem sentido. */
+html.ga-app .ga-faixa-app,
+html.ga-app .ga-carrinho { display: none !important; }
+
+/* Mapa da Sexualidade (18+) fora do app */
+html.ga-app.ga-app-sem-18 .ga-item-sexualidade { display: none !important; }
+
+/* ---------- vitrine e "esconder": sem preço nem compra ---------- */
+html.ga-app:not(.ga-app-loja-completa) .ga-preco,
+html.ga-app:not(.ga-app-loja-completa) .price,
+html.ga-app:not(.ga-app-loja-completa) .woocommerce-Price-amount,
+html.ga-app:not(.ga-app-loja-completa) .wc-block-components-product-price,
+html.ga-app:not(.ga-app-loja-completa) .wp-block-woocommerce-product-price,
+html.ga-app:not(.ga-app-loja-completa) form.cart,
+html.ga-app:not(.ga-app-loja-completa) .wc-block-add-to-cart-form,
+html.ga-app:not(.ga-app-loja-completa) .wp-block-add-to-cart-form,
+html.ga-app:not(.ga-app-loja-completa) .add_to_cart_button,
+html.ga-app:not(.ga-app-loja-completa) .wp-block-woocommerce-product-button,
+html.ga-app:not(.ga-app-loja-completa) .ga-combo-aviso,
+html.ga-app:not(.ga-app-loja-completa) .ga-combo-preco,
+html.ga-app:not(.ga-app-loja-completa) .ga-combo-botao,
+html.ga-app:not(.ga-app-loja-completa) .ga-secao-dinamica:has(.ga-combos-grade) { display: none !important; }
+
+html.ga-app.ga-app-loja-esconder .ga-produto,
+html.ga-app.ga-app-loja-esconder .ga-grade-produtos,
+html.ga-app.ga-app-loja-esconder .ga-widget-produtos,
+html.ga-app.ga-app-loja-esconder .ga-oferta,
+html.ga-app.ga-app-loja-esconder .ga-solucoes .ga-item:not(.ga-item-gratis):not(.ga-item-horoscopo) { display: none !important; }
+
+.ga-app-disponivel {
+	background: var(--ga-app-creme); border-left: 4px solid var(--ga-app-dourado);
+	padding: 14px 16px; border-radius: 10px; margin: 18px 0; line-height: 1.5;
+}
+
+.ga-app-aviso-loja {
+	position: fixed; inset: 0; z-index: 10000; background: rgba(14, 20, 38, .7);
+	display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.ga-app-aviso-loja > div {
+	background: #fff; color: #2a2a33; border-radius: 16px; padding: 24px; max-width: 360px; text-align: center; line-height: 1.5;
+}
+.ga-app-aviso-titulo { font-size: 20px; font-weight: 700; color: var(--ga-app-noite); margin: 0 0 8px; }
+.ga-app-aviso-fechar, .ga-app-notif-botao {
+	background: var(--ga-app-dourado); color: var(--ga-app-noite); border: 0; border-radius: 999px;
+	padding: 12px 26px; font-weight: 800; font-size: 15px; cursor: pointer;
+}
+
+/* ---------- tela inicial (/app/) ---------- */
+.ga-app-inicio { max-width: 760px; margin: 0 auto; padding: 18px 16px 32px; }
+.ga-app-secao { margin: 0 0 34px; scroll-margin-top: 80px; }
+.ga-app-titulo { font-size: clamp(26px, 6vw, 34px); margin: 0 0 6px; line-height: 1.15; }
+.ga-app-sub { margin: 0 0 16px; opacity: .8; }
+.ga-app-data {
+	margin: 0 0 4px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #8a6d2f; font-weight: 700;
+}
+
+.ga-app-grade-signos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (min-width: 600px) { .ga-app-grade-signos { grid-template-columns: repeat(4, 1fr); } }
+.ga-app-botao-signo {
+	display: flex; flex-direction: column; align-items: center; gap: 2px;
+	background: var(--ga-app-noite); color: var(--ga-app-creme); border: 1px solid rgba(223, 179, 101, .35);
+	border-radius: 14px; padding: 14px 6px; cursor: pointer; font: inherit;
+}
+.ga-app-botao-signo:hover, .ga-app-botao-signo:focus-visible { border-color: var(--ga-app-dourado); }
+.ga-app-botao-signo .ga-app-glifo { font-size: 28px; color: var(--ga-app-dourado); line-height: 1.1; }
+.ga-app-nome { font-weight: 700; font-size: 15px; }
+.ga-app-datas { font-size: 11px; opacity: .75; }
+
+.ga-app-signo {
+	background: linear-gradient(160deg, var(--ga-app-noite), var(--ga-app-noite2));
+	color: var(--ga-app-creme); border-radius: 18px; padding: 20px 18px; scroll-margin-top: 80px;
+}
+.ga-app-signo-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ga-app-signo-topo .ga-app-glifo { font-size: 42px; color: var(--ga-app-dourado); line-height: 1; }
+.ga-app-signo-topo h3 { margin: 0; color: var(--ga-app-creme); font-size: 26px; }
+.ga-app-signo-topo p { margin: 0; font-size: 13px; opacity: .75; }
+.ga-app-trocar {
+	margin-left: auto; background: transparent; color: var(--ga-app-dourado); border: 1px solid var(--ga-app-dourado);
+	border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+}
+.ga-app-rotulo { margin: 14px 0 2px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ga-app-dourado); font-weight: 700; }
+.ga-app-texto { margin: 0; line-height: 1.6; }
+.ga-app-sorte { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 6px; font-size: 14px; }
+.ga-app-sorte strong { color: var(--ga-app-dourado); font-weight: 700; margin-right: 4px; }
+.ga-app-signo .ga-app-link { color: var(--ga-app-dourado); }
+.ga-app-link { display: inline-block; margin-top: 10px; font-weight: 700; }
+
+.ga-app-notif {
+	display: flex; gap: 14px; align-items: flex-start;
+	background: var(--ga-app-creme); border: 1px solid rgba(223, 179, 101, .6); border-radius: 18px; padding: 18px;
+}
+.ga-app-notif[hidden] { display: none; }
+.ga-app-notif-icone { font-size: 30px; margin: 0; line-height: 1; }
+.ga-app-notif-corpo { flex: 1; }
+.ga-app-notif-titulo { margin: 0 0 4px; font-weight: 800; font-size: 17px; color: var(--ga-app-noite); }
+.ga-app-notif-texto { margin: 0 0 12px; line-height: 1.5; }
+.ga-app-notif-erro { color: #9b2c2c; margin: 0 0 10px; }
+.ga-app-notif-desligar { background: transparent; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; font-size: 14px; }
+.ga-app-notif-email { margin: 12px 0 0; font-size: 13px; opacity: .85; }
+
+.ga-app-produtos-lista { display: grid; gap: 12px; }
+@media (min-width: 600px) { .ga-app-produtos-lista { grid-template-columns: 1fr 1fr; } }
+.ga-app-produto {
+	display: flex; gap: 12px; align-items: center; text-decoration: none; color: inherit;
+	background: #fff; border: 1px solid #ece4d6; border-radius: 14px; padding: 10px;
+}
+.ga-app-produto img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; flex: none; }
+.ga-app-produto-texto { display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.4; }
+.ga-app-produto-texto strong { font-size: 16px; color: var(--ga-app-noite); }
+.ga-app-nota { font-size: 13px; opacity: .75; margin-top: 10px; }
+
+.ga-app-posts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ga-app-post { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; font-size: 15px; line-height: 1.3; }
+.ga-app-post img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
