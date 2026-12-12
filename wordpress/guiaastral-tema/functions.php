@@ -213,3 +213,121 @@ function guiaastral_relacionados_sem_o_atual( $consulta, $bloco ) {
 	return $consulta;
 }
 add_filter( 'query_loop_block_query_vars', 'guiaastral_relacionados_sem_o_atual', 10, 2 );
+
+
+/**
+ * Mensagem "adicionado ao carrinho": o botão "Ver carrinho" vira "Finalizar compra"
+ * (verde escuro, texto branco) e leva direto ao checkout.
+ *
+ * @param string $mensagem Mensagem do WooCommerce.
+ * @return string
+ */
+function guiaastral_mensagem_carrinho( $mensagem ) {
+	if ( ! function_exists( 'wc_get_checkout_url' ) ) {
+		return $mensagem;
+	}
+	$botao = '<a href="' . esc_url( wc_get_checkout_url() ) . '" class="button wc-forward ga-finalizar">Finalizar compra</a>';
+	$novo  = preg_replace( '#<a [^>]*class="[^"]*wc-forward[^"]*"[^>]*>.*?</a>#s', $botao, $mensagem, 1, $n );
+	return $n ? $novo : $mensagem;
+}
+add_filter( 'wc_add_to_cart_message_html', 'guiaastral_mensagem_carrinho', 20 );
+
+/**
+ * Checkout sem o campo "Adicionar uma nota ao pedido" (versão clássica e em blocos).
+ */
+add_filter( 'woocommerce_enable_order_notes_field', '__return_false' );
+
+function guiaastral_sem_nota_do_pedido( $html, $bloco ) {
+	return 'woocommerce/checkout-order-note-block' === $bloco['blockName'] ? '' : $html;
+}
+add_filter( 'render_block', 'guiaastral_sem_nota_do_pedido', 10, 2 );
+
+/**
+ * Autopreenchimento do endereço pelo CEP (ViaCEP) no checkout.
+ */
+function guiaastral_cep_script() {
+	if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+		wp_enqueue_script( 'guiaastral-cep', get_theme_file_uri( 'assets/js/cep.js' ), array(), GUIAASTRAL_TEMA_VERSAO, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'guiaastral_cep_script' );
+
+/**
+ * Redes sociais: links editáveis em Aparência > Redes sociais.
+ *
+ * @return array Rótulos por rede.
+ */
+function guiaastral_redes_lista() {
+	return array(
+		'instagram' => 'Instagram (endereço do perfil)',
+		'tiktok'    => 'TikTok (endereço do perfil)',
+		'youtube'   => 'YouTube (endereço do canal)',
+		'facebook'  => 'Facebook (endereço da página)',
+		'whatsapp'  => 'WhatsApp (número com DDD, só números)',
+	);
+}
+
+function guiaastral_redes_menu() {
+	add_theme_page( 'Redes sociais', 'Redes sociais', 'manage_options', 'guiaastral-redes', 'guiaastral_redes_pagina' );
+}
+add_action( 'admin_menu', 'guiaastral_redes_menu' );
+
+function guiaastral_redes_pagina() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	if ( isset( $_POST['guiaastral_redes_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['guiaastral_redes_nonce'] ) ), 'guiaastral_redes' ) ) {
+		$novo = array();
+		foreach ( array_keys( guiaastral_redes_lista() ) as $rede ) {
+			$valor = isset( $_POST['redes'][ $rede ] ) ? trim( sanitize_text_field( wp_unslash( $_POST['redes'][ $rede ] ) ) ) : '';
+			$novo[ $rede ] = 'whatsapp' === $rede ? preg_replace( '/\D+/', '', $valor ) : ( '' === $valor ? '' : esc_url_raw( $valor ) );
+		}
+		update_option( 'guiaastral_redes', $novo );
+		echo '<div class="notice notice-success"><p>Redes sociais salvas.</p></div>';
+	}
+	$atual = (array) get_option( 'guiaastral_redes', array() );
+	echo '<div class="wrap"><h1>Redes sociais</h1><p>Cole o endereço completo (começando com https://). Deixe em branco para esconder o ícone. Os ícones aparecem na faixa do topo e no rodapé.</p><form method="post">';
+	wp_nonce_field( 'guiaastral_redes', 'guiaastral_redes_nonce' );
+	echo '<table class="form-table">';
+	foreach ( guiaastral_redes_lista() as $rede => $rotulo ) {
+		printf(
+			'<tr><th><label for="r-%1$s">%2$s</label></th><td><input type="text" class="regular-text" id="r-%1$s" name="redes[%1$s]" value="%3$s" placeholder="%4$s"></td></tr>',
+			esc_attr( $rede ),
+			esc_html( $rotulo ),
+			esc_attr( isset( $atual[ $rede ] ) ? $atual[ $rede ] : '' ),
+			'whatsapp' === $rede ? '5511999999999' : 'https://'
+		);
+	}
+	echo '</table>';
+	submit_button( 'Salvar' );
+	echo '</form></div>';
+}
+
+/**
+ * Shortcode [guiaastral_redes]: ícones das redes sociais com os links do painel.
+ *
+ * @return string
+ */
+function guiaastral_redes_shortcode( $atts = array() ) {
+	$atts = shortcode_atts( array( 'rodape' => '' ), $atts );
+	$icones = array(
+		'instagram' => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>',
+		'tiktok'    => '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>',
+		'youtube'   => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor" stroke="none"/></svg>',
+		'facebook'  => '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7C18.3 21.1 22 17 22 12c0-5.5-4.5-10-10-10z"/></svg>',
+		'whatsapp'  => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-4.9A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.5c0 3.5 2.5 6.5 6.5 6.5l.8-1.7-1.9-1-.9.8c-.8-.4-1.6-1.2-2-2l.8-.9-1-1.9z" fill="currentColor" stroke="none"/></svg>',
+	);
+	$nomes = array( 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'facebook' => 'Facebook', 'whatsapp' => 'WhatsApp' );
+	$dados = (array) get_option( 'guiaastral_redes', array() );
+	$itens = '';
+	foreach ( $icones as $rede => $svg ) {
+		$valor = isset( $dados[ $rede ] ) ? $dados[ $rede ] : '';
+		if ( '' === $valor ) {
+			continue;
+		}
+		$url   = 'whatsapp' === $rede ? 'https://wa.me/' . $valor : $valor;
+		$itens .= '<li class="wp-social-link"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $nomes[ $rede ] ) . '">' . $svg . '</a></li>';
+	}
+	return '' === $itens ? '' : '<ul class="ga-redes' . ( $atts['rodape'] ? ' ga-redes-rodape' : '' ) . '">' . $itens . '</ul>';
+}
+add_shortcode( 'guiaastral_redes', 'guiaastral_redes_shortcode' );

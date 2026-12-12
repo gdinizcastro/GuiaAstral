@@ -20,17 +20,9 @@
 <p class="has-pequeno-font-size">Astrologia explicada de um jeito simples, para quem está começando.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:social-links {"iconColor":"dourado","iconColorValue":"#DFB365","className":"is-style-logos-only ga-redes ga-redes-rodape","layout":{"type":"flex","flexWrap":"wrap"}} -->
-<ul class="wp-block-social-links has-icon-color is-style-logos-only ga-redes ga-redes-rodape"><!-- wp:social-link {"url":"https://instagram.com/","service":"instagram"} /-->
-
-<!-- wp:social-link {"url":"https://www.tiktok.com/","service":"tiktok"} /-->
-
-<!-- wp:social-link {"url":"https://www.youtube.com/","service":"youtube"} /-->
-
-<!-- wp:social-link {"url":"https://www.facebook.com/","service":"facebook"} /-->
-
-<!-- wp:social-link {"url":"https://wa.me/","service":"whatsapp"} /--></ul>
-<!-- /wp:social-links --></div>
+<!-- wp:shortcode -->
+[guiaastral_redes rodape="1"]
+<!-- /wp:shortcode --></div>
 <!-- /wp:column -->
 
 <!-- wp:column -->
