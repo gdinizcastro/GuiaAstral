@@ -21,6 +21,9 @@ from .config import Config
 from .diario import CacheDiario, hoje
 from .email_brevo import ErroEmail, enviar_email, faixa_logo
 from .listas import adicionar_contato, remover_contato
+from .promo import carregar as carregar_promos
+from .promo import escolher as escolher_promo
+from .promo import html_promo
 
 log = logging.getLogger("guiaastral.inscritos")
 
@@ -135,6 +138,8 @@ def html_diario(
     url_cancelar_: str,
     url_logo: str | None,
     boas_vindas: bool = False,
+    promo: dict | None = None,
+    dia: date | None = None,
 ) -> str:
     primeiro = escape(nome.split()[0]) if nome.split() else ""
     intro = (
@@ -166,6 +171,7 @@ def html_diario(
   </p>
   {f'<p style="font-style:italic;color:#555;">“{escape(reflexao)}”</p>' if reflexao else ""}
   <p><a href="{pagina}" style="color:#17103E;font-weight:bold;">Ver o horóscopo completo no site</a></p>
+{html_promo(promo, dia or date.today())}
   <p>Com carinho,<br>Equipe GuiaAstral</p>
   <hr style="border:0;border-top:1px solid #e5e0d6;margin:22px 0 12px;">
   <p style="font-size:12px;color:#888;">Você recebe este email porque se inscreveu no “Receba todo dia” em guiaastral.shop.
@@ -183,12 +189,14 @@ def _enviar_um(config: Config, diario: CacheDiario, dia: date, email: str, nome:
     if not signo:
         raise ErroEmail(f"signo desconhecido: {chave}")
     link = url_cancelar(config, email)
+    indice = [s["chave"] for s in info["signos"]].index(chave)
+    promo = escolher_promo(carregar_promos(config.pasta_dados), dia, indice)
     enviar_email(
         config.brevo_chave_api,
         (config.nome_remetente, config.email_remetente),
         (nome or email, email),
         ("Bem-vindo(a)! " if boas_vindas else "") + assunto_diario(info, signo),
-        html_diario(info, signo, nome, link, f"{config.url_publica}/marca/logo.png", boas_vindas),
+        html_diario(info, signo, nome, link, f"{config.url_publica}/marca/logo.png", boas_vindas, promo, dia),
         cabecalhos={"List-Unsubscribe": f"<{link}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"},
     )
 

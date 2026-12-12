@@ -310,3 +310,10 @@ Se um mapa falhar, você recebe um email em `EMAIL_ADMIN` com o motivo.
 - Atualize o serviço (rode no SSH, conectado ao servidor): `bash /opt/guiaastral/deploy/instalar.sh servico.guiaastral.shop` e depois `sudo systemctl restart guiaastral`.
 - Instale o plugin 0.15.0 e abra **WooCommerce > Receba todo dia**. Confira o e-mail (vem preenchido com o seu), escolha um signo e clique em **Enviar e-mail de teste**. O e-mail chega em segundos, igual ao dos inscritos. Ninguém é inscrito por causa do teste.
 - Alternativa pelo SSH (conectado ao servidor): `set -a; . /etc/guiaastral/guiaastral.env; set +a; /opt/guiaastral/.venv/bin/guiaastral diario-teste --para SEUEMAIL --signo leao`
+
+**Produto em destaque no e-mail do horóscopo (só no serviço, sem mudar plugin):**
+
+1. Atualize o serviço (rode no SSH, conectado ao servidor): `bash /opt/guiaastral/deploy/instalar.sh servico.guiaastral.shop`
+2. Reinicie (rode no SSH, conectado ao servidor): `sudo systemctl restart guiaastral`
+3. Pronto. Todo e-mail do horóscopo (e o de boas-vindas) ganha, antes do "Com carinho", um cartão escuro com um produto e o botão "Quero conhecer · preço". O produto muda todo dia e é diferente de um signo para o outro, passando por Mapa Astral, Sinastria, Previsões, Mapa do Dinheiro, Revolução Solar, Tarot e o combo Mapa Astral + Sinastria. O Mapa da Sexualidade (18+) não aparece. Os links levam `utm_source=email` para você ver as vendas na origem. Para ver, mande um e-mail de teste em WooCommerce > Receba todo dia.
+4. Para mudar preço, texto ou a lista, crie (via FileZilla) o arquivo `promos.json` dentro da pasta de dados do serviço (`/var/lib/guiaastral/dados/`), no formato `[{"nome": "Mapa Astral Completo", "frase": "Texto curto.", "preco": "R$ 89,90", "caminho": "/produto/mapa-astral-completo/", "simbolo": "☉"}]` com um objeto por produto. Se o arquivo não existir ou estiver errado, vale a lista padrão.

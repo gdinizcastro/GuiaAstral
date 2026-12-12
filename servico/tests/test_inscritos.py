@@ -100,3 +100,26 @@ def test_teste_diario_envia_sem_inscrever(monkeypatch):
     monkeypatch.setattr(api, "enviar_teste", falha)
     r = cliente.post("/diario/teste", content=corpo, headers=_assinado(corpo))
     assert r.status_code == 502 and "401" in r.json()["detail"]
+
+
+def test_email_diario_traz_produto_com_botao_e_sem_sexualidade():
+    from guiaastral import promo
+
+    dia = date(2026, 12, 12)
+    info = montar_diario(dia, api.config.pasta_textos)
+    assert all("sexualidade" not in p["caminho"] for p in promo.PADRAO)
+    produto = promo.escolher(promo.PADRAO, dia, 4)
+    html = ins.html_diario(info, info["signos"][4], "Bia", "https://x/c", None, False, produto, dia)
+    assert produto["nome"] in html and "utm_campaign=2026-12-12" in html and "Cancelar o envio" in html
+    # rodízio: dias seguidos mostram itens diferentes
+    nomes = {promo.escolher(promo.PADRAO, date(2026, 12, d), 4)["nome"] for d in range(1, 8)}
+    assert len(nomes) == len(promo.PADRAO)
+
+
+def test_promos_json_personalizado(tmp_path):
+    from guiaastral import promo
+
+    (tmp_path / "promos.json").write_text('[{"nome": "X", "caminho": "/produto/x/", "preco": "R$ 1,00"}]', encoding="utf-8")
+    assert promo.carregar(tmp_path)[0]["nome"] == "X"
+    (tmp_path / "promos.json").write_text("quebrado", encoding="utf-8")
+    assert promo.carregar(tmp_path) is promo.PADRAO
