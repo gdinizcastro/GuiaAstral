@@ -140,8 +140,6 @@
 	font-weight: 600;
 	color: #5A6379;
 }
-.ga-menu .ga-item-revolucao .wp-block-navigation-item__description,
-.ga-menu .ga-item-previsoes .wp-block-navigation-item__description { color: var(--ga-dourado-escuro); font-weight: 800; }
 /* No celular o menu abre em tela cheia: itens do submenu em lista simples */
 .ga-menu .wp-block-navigation__responsive-container.is-menu-open .ga-item > .wp-block-navigation-item__content { color: var(--ga-creme) !important; }
 .ga-menu .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__description { color: var(--ga-creme-suave); }

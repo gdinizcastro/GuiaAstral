@@ -30,3 +30,6 @@ Depoimentos e logos de mídia agora vêm do painel (plugin 0.8.0, menus "Depoime
 
 == 1.0.9 ==
 Páginas dos produtos sem a aba Avaliações (entra a seção "O que nossos clientes dizem"). Paginação do blog sem recarregar a página (tema.js). Menu com a mesma cor em todos os itens. Página Blog (modelo page-blog.html e home.html) com barra lateral (busca, categorias e produtos à venda), a mesma barra nos artigos, na busca e nas categorias; comentários nos artigos (precisa do plugin 0.9.0 para a proteção contra spam); sem "Artigo anterior / Próximo artigo"; seção "Você também vai gostar de ler" com 4 artigos aleatórios.
+
+== 1.0.10 ==
+Subtítulos de Revolução Solar e Previsões do Ano no menu Soluções agora têm a mesma cor cinza dos outros itens.
