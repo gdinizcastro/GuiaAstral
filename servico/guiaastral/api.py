@@ -14,6 +14,11 @@ Rotas:
   POST /diario/teste       -> envia um email de teste do horóscopo (assinado)
   POST /diario/inscrever   -> inscrição no "Receba todo dia" (assinado)
   GET|POST /diario/cancelar?e=...&t=... -> cancela o envio (link assinado, no email)
+  GET  /push/chave         -> chave pública VAPID das notificações (público)
+  POST /push/inscrever     -> aparelho passa a receber notificações (assinado)
+  POST /push/cancelar      -> aparelho deixa de receber (assinado)
+  POST /push/enviar        -> aviso manual do painel, para todos ou um signo (assinado)
+  GET  /push/resumo        -> quantos aparelhos e últimos avisos (assinado)
 """
 
 from __future__ import annotations
@@ -25,7 +30,8 @@ import re
 import time
 from contextlib import asynccontextmanager
 from typing import Literal
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
@@ -50,6 +56,15 @@ from .inscritos import (
 )
 from .listas import adicionar_contato
 from .pedidos import Fila
+from .push import (
+    AgendadorPush,
+    Assinaturas,
+    ChavesVapid,
+    endpoint_permitido,
+    enviar_campanha,
+    enviar_um,
+    url_do_site,
+)
 from .textos import Textos
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -63,13 +78,18 @@ limite_gratis = Limite(config.limite_gratis_hora)
 diario = CacheDiario(config.pasta_textos)
 inscritos = Inscritos(config)
 agendador = Agendador(config, inscritos, diario)
+chaves_vapid = ChavesVapid(config.pasta_dados)
+assinaturas_push = Assinaturas(config)
+agendador_push = AgendadorPush(config, chaves_vapid, assinaturas_push, diario)
 
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI):
     fila.iniciar()
     agendador.iniciar()
+    agendador_push.iniciar()
     yield
+    agendador_push.parar()
     agendador.parar()
     fila.parar()
 
@@ -316,6 +336,125 @@ async def cancelar_diario(e: str = Query(default="", max_length=200), t: str = Q
     return HTMLResponse(
         pagina_cancelamento("Pronto, cancelado", "Você não vai mais receber o horóscopo diário por email. Se foi sem querer, é só se inscrever de novo no site.")
     )
+
+
+# ---------------------------------------------------------------- notificações push
+
+
+class PushInscricao(BaseModel):
+    endpoint: str = Field(min_length=10, max_length=1000)
+    p256dh: str = Field(min_length=20, max_length=200, pattern=r"^[A-Za-z0-9_-]+=*$")
+    auth: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9_-]+=*$")
+    signo: Literal[SIGNOS_VALIDOS] | None = None  # type: ignore[valid-type]
+    diario: bool = True
+    origem: Literal["app", "site"] = "site"
+    antigo: str | None = Field(default=None, max_length=1000)
+    boas_vindas: bool = True
+
+
+class PushCancelamento(BaseModel):
+    endpoint: str = Field(min_length=10, max_length=1000)
+
+
+class PushAviso(BaseModel):
+    titulo: str = Field(min_length=1, max_length=70)
+    texto: str = Field(min_length=1, max_length=200)
+    url: str = Field(default="", max_length=300)
+    signo: Literal[SIGNOS_VALIDOS] | None = None  # type: ignore[valid-type]
+    # Só para este aparelho (botão "testar no meu navegador" do painel)
+    apenas: str | None = Field(default=None, max_length=1000)
+
+
+def _validar(modelo, corpo: bytes):
+    try:
+        return modelo.model_validate_json(corpo)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+
+
+def _boas_vindas_push(endpoint: str, signo: str | None, origem: str) -> None:
+    from .diario import hoje as _hoje
+    from .push import SITE, com_origem_app
+
+    a = assinaturas_push.obter(endpoint)
+    if not a:
+        return
+    nome = SIGNOS_NOMES.get(signo or "", "")
+    texto = (
+        f"Pronto! Todo dia às {config.hora_push_diario}h você recebe aqui o horóscopo de {nome}."
+        if nome
+        else f"Pronto! Todo dia às {config.hora_push_diario}h você recebe aqui as energias do dia."
+    )
+    dados = {"titulo": "GuiaAstral ✨", "texto": texto, "url": com_origem_app(SITE + "/app/", origem), "tag": "boas-vindas"}
+    assinaturas_push.registrar_resultado(endpoint, enviar_um(chaves_vapid, config.vapid_contato, a, dados))
+    # Quem se inscreve depois da hora do envio só recebe o horóscopo a partir de amanhã.
+    agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
+    if agora.hour >= config.hora_push_diario:
+        assinaturas_push.marcar_diario(endpoint, _hoje())
+
+
+SIGNOS_NOMES = {
+    "aries": "Áries", "touro": "Touro", "gemeos": "Gêmeos", "cancer": "Câncer", "leao": "Leão", "virgem": "Virgem",
+    "libra": "Libra", "escorpiao": "Escorpião", "sagitario": "Sagitário", "capricornio": "Capricórnio",
+    "aquario": "Aquário", "peixes": "Peixes",
+}
+
+
+@app.get("/push/chave")
+async def push_chave():
+    chave = await run_in_threadpool(lambda: chaves_vapid.publica)
+    return {"chave": chave}
+
+
+@app.post("/push/inscrever", status_code=202)
+async def push_inscrever(request: Request, tarefas: BackgroundTasks):
+    entrada = _validar(PushInscricao, await verificar_assinatura(request))
+    if not endpoint_permitido(entrada.endpoint):
+        raise HTTPException(422, "endereço de notificação não reconhecido")
+    novo = await run_in_threadpool(
+        assinaturas_push.salvar,
+        entrada.endpoint, entrada.p256dh, entrada.auth, entrada.signo, entrada.diario, entrada.origem, entrada.antigo,
+    )
+    if novo and entrada.boas_vindas and not entrada.antigo:
+        tarefas.add_task(_boas_vindas_push, entrada.endpoint, entrada.signo, entrada.origem)
+    return {"ok": True, "novo": novo}
+
+
+@app.post("/push/cancelar")
+async def push_cancelar(request: Request):
+    entrada = _validar(PushCancelamento, await verificar_assinatura(request))
+    removido = await run_in_threadpool(assinaturas_push.remover, entrada.endpoint)
+    return {"ok": True, "removido": removido}
+
+
+@app.post("/push/enviar", status_code=202)
+async def push_enviar(request: Request, tarefas: BackgroundTasks):
+    entrada = _validar(PushAviso, await verificar_assinatura(request))
+    url = url_do_site(entrada.url)
+    if not url:
+        raise HTTPException(422, "o link precisa ser de guiaastral.shop")
+    if entrada.apenas:
+        a = await run_in_threadpool(assinaturas_push.obter, entrada.apenas)
+        if not a:
+            raise HTTPException(404, "este navegador ainda não está inscrito nas notificações")
+        alvos = [a]
+    else:
+        alvos = await run_in_threadpool(assinaturas_push.todas, entrada.signo)
+    campanha = await run_in_threadpool(
+        assinaturas_push.nova_campanha,
+        ("[teste] " if entrada.apenas else "") + entrada.titulo.strip(), entrada.texto.strip(), url, entrada.signo,
+    )
+    tarefas.add_task(
+        enviar_campanha, config, chaves_vapid, assinaturas_push, campanha,
+        entrada.titulo.strip(), entrada.texto.strip(), url, alvos,
+    )
+    return {"ok": True, "campanha": campanha, "na_fila": len(alvos)}
+
+
+@app.get("/push/resumo")
+async def push_resumo(request: Request):
+    await verificar_assinatura(request)
+    return await run_in_threadpool(assinaturas_push.resumo)
 
 
 @app.get("/cidades")
