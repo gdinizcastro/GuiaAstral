@@ -1,7 +1,7 @@
 === GuiaAstral – Mapa Astral ===
 Requires at least: 6.4
 Requires PHP: 8.0
-Stable tag: 0.7.0
+Stable tag: 0.8.0
 License: AGPL-3.0-or-later
 
 Pede os dados de nascimento na página do produto e envia os pedidos pagos ao serviço de mapas do GuiaAstral.
@@ -29,3 +29,5 @@ Pede os dados de nascimento na página do produto e envia os pedidos pagos ao se
 * Horóscopo do dia: ao abrir o painel pela primeira vez depois de instalar a versão 0.4.0, o plugin cria a página /horoscopo/ (os 12 signos com o resumo do dia) e as 12 páginas /horoscopo/aries/, /horoscopo/touro/ etc., com a previsão completa de cada signo (panorama, amor, trabalho, conselho, número da sorte, cor do dia e fase da Lua). O conteúdo vem do serviço (rota /diario) e muda sozinho à meia-noite de Brasília. Shortcodes: [guiaastral_horoscopo] e [guiaastral_horoscopo signo="aries"].
 * Energias do dia: o shortcode [guiaastral_energias] mostra reflexão do dia, cor da semana, número da sorte, fase da Lua (desenhada como é vista no Brasil) e cor do mês. O tema GuiaAstral 1.0.3 já usa esse shortcode na página inicial.
 * Com o LiteSpeed Cache, as páginas que mostram o horóscopo ou as energias ficam guardadas no máximo até a meia-noite.
+* Depoimentos e logos de mídia (0.8.0): no menu do painel aparecem "Depoimentos" e "Destaque na mídia". Os depoimentos aparecem em "O que nossos clientes dizem" ([guiaastral_depoimentos]) e os logos em "Fomos destaque na mídia" ([guiaastral_midia]); sem nenhum item cadastrado, a seção some. Na primeira abertura do painel, o plugin cria 4 depoimentos fictícios marcados como EXEMPLO, para excluir depois.
+* Página Contato (0.8.0): [guiaastral_contato] mostra o formulário e envia as mensagens para contato@guiaastral.shop (wp_mail), com campo-armadilha, tempo mínimo e limite de 3 envios por hora por visitante. O plugin cria a página /contato/ sozinho se ela não existir.

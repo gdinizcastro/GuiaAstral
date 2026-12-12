@@ -24,3 +24,6 @@ página que o plugin cria sozinho com os 12 signos.
 == Créditos ==
 Fontes Cormorant Garamond e Nunito Sans: SIL Open Font License 1.1.
 Imagens (céu, Lua, planeta, capas): criadas para o GuiaAstral.
+
+== 1.0.8 ==
+Depoimentos e logos de mídia agora vêm do painel (plugin 0.8.0, menus "Depoimentos" e "Destaque na mídia"). Banner do mapa grátis nas páginas do blog (padrão guiaastral/banner-mapa-gratis). Modelo da página Contato (page-contato.html, usa [guiaastral_contato]). "Como funciona" ocupa toda a largura.
