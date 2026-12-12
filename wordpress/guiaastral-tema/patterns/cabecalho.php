@@ -47,7 +47,7 @@
 
 <!-- wp:navigation-link {"label":"Sinastria Amorosa","url":"/?product=sinastria-amorosa","kind":"custom","description":"Para casais · R$ 69,90","className":"ga-item ga-item-sinastria"} /-->
 
-<!-- wp:navigation-link {"label":"Revolução Solar","url":"#","kind":"custom","description":"Em breve","className":"ga-item ga-item-revolucao"} /-->
+<!-- wp:navigation-link {"label":"Revolução Solar","url":"/?product=revolucao-solar","kind":"custom","description":"Seu novo ano · R$ 79,90","className":"ga-item ga-item-revolucao"} /-->
 
 <!-- wp:navigation-link {"label":"Previsões do Ano","url":"#","kind":"custom","description":"Em breve","className":"ga-item ga-item-previsoes"} /-->
 <!-- /wp:navigation-submenu -->

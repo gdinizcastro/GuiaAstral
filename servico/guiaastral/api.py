@@ -111,15 +111,24 @@ class PedidoEntrada(BaseModel):
     data_nascimento: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     hora_nascimento: str | None = Field(default=None, pattern=r"^\d{1,2}:\d{2}$")
     cidade: CidadeEntrada
-    # "mapa" (mapa astral) ou "sinastria" (precisa de pessoa2)
-    produto: Literal["mapa", "sinastria"] = "mapa"
+    # "mapa" (mapa astral), "sinastria" (precisa de pessoa2) ou
+    # "revolucao" (revolução solar: precisa da hora, de ano_revolucao e de cidade_revolucao)
+    produto: Literal["mapa", "sinastria", "revolucao"] = "mapa"
     pessoa2: PessoaEntrada | None = None
+    ano_revolucao: int | None = Field(default=None, ge=1901, le=2200)
+    # Cidade onde a pessoa vai estar no aniversário
+    cidade_revolucao: CidadeEntrada | None = None
     reenviar: bool = False
 
     @model_validator(mode="after")
-    def sinastria_tem_duas_pessoas(self):
+    def dados_do_produto(self):
         if self.produto == "sinastria" and not self.pessoa2:
             raise ValueError("a sinastria precisa dos dados da segunda pessoa (pessoa2)")
+        if self.produto == "revolucao":
+            if not self.hora_nascimento:
+                raise ValueError("a revolução solar precisa da hora de nascimento")
+            if not self.ano_revolucao or not self.cidade_revolucao:
+                raise ValueError("a revolução solar precisa de ano_revolucao e cidade_revolucao")
         return self
 
 
@@ -223,7 +232,9 @@ async def pdf_pedido(pedido_id: str, request: Request):
     arquivo = fila.pasta_pdfs / f"{pedido_id}.pdf"
     if not pedido or pedido.estado != "enviado" or not arquivo.is_file():
         raise HTTPException(404, "PDF não disponível")
-    nome = "Sinastria.pdf" if pedido.dados.get("produto") == "sinastria" else "Mapa Astral.pdf"
+    nome = {"sinastria": "Sinastria.pdf", "revolucao": "Revolução Solar.pdf"}.get(
+        pedido.dados.get("produto"), "Mapa Astral.pdf"
+    )
     return FileResponse(arquivo, media_type="application/pdf", filename=nome)
 
 

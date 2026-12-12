@@ -10,6 +10,7 @@ class GuiaAstral_Formulario {
 
 	const META_PRODUTO   = '_guiaastral_mapa';
 	const META_SINASTRIA = '_guiaastral_sinastria';
+	const META_REVOLUCAO = '_guiaastral_revolucao';
 	const META_DADOS     = '_guiaastral_dados';
 
 	public static function iniciar() {
@@ -40,7 +41,7 @@ class GuiaAstral_Formulario {
 		return $produto->get_parent_id() ? $produto->get_parent_id() : $produto->get_id();
 	}
 
-	/** Produto que pede dados de nascimento: mapa astral ou sinastria. */
+	/** Produto que pede dados de nascimento: mapa astral, sinastria ou revolução solar. */
 	public static function e_produto_de_mapa( $produto ) {
 		$id = self::id_base( $produto );
 		if ( ! $id ) {
@@ -48,7 +49,8 @@ class GuiaAstral_Formulario {
 		}
 		return in_array( $id, GuiaAstral_Config::produtos(), true )
 			|| 'yes' === get_post_meta( $id, self::META_PRODUTO, true )
-			|| self::e_produto_de_sinastria( $id );
+			|| self::e_produto_de_sinastria( $id )
+			|| self::e_produto_de_revolucao( $id );
 	}
 
 	/** Produto de sinastria: pede os dados de duas pessoas. */
@@ -61,6 +63,29 @@ class GuiaAstral_Formulario {
 			|| 'yes' === get_post_meta( $id, self::META_SINASTRIA, true );
 	}
 
+	/** Produto de revolução solar: pede também o ano e a cidade do aniversário. */
+	public static function e_produto_de_revolucao( $produto ) {
+		$id = self::id_base( $produto );
+		if ( ! $id ) {
+			return false;
+		}
+		return in_array( $id, GuiaAstral_Config::produtos_revolucao(), true )
+			|| 'yes' === get_post_meta( $id, self::META_REVOLUCAO, true );
+	}
+
+	/** Os dados guardados no pedido são de uma revolução solar? */
+	public static function e_revolucao( array $d ) {
+		return isset( $d['tipo'] ) && 'revolucao' === $d['tipo'] && ! empty( $d['revolucao'] );
+	}
+
+	/** Tipo de produto para a leitura do formulário: 'mapa', 'sinastria' ou 'revolucao'. */
+	public static function tipo_do_produto( $produto ) {
+		if ( self::e_produto_de_sinastria( $produto ) ) {
+			return 'sinastria';
+		}
+		return self::e_produto_de_revolucao( $produto ) ? 'revolucao' : 'mapa';
+	}
+
 	/** Os dados guardados no pedido são de uma sinastria? */
 	public static function e_sinastria( array $d ) {
 		return isset( $d['tipo'] ) && 'sinastria' === $d['tipo'] && ! empty( $d['pessoa2'] );
@@ -70,6 +95,9 @@ class GuiaAstral_Formulario {
 	public static function descricao( array $d ) {
 		if ( self::e_sinastria( $d ) ) {
 			return sprintf( 'Sinastria de %s e %s', $d['nome'], $d['pessoa2']['nome'] );
+		}
+		if ( self::e_revolucao( $d ) ) {
+			return sprintf( 'Revolução Solar %d de %s', $d['revolucao']['ano'], $d['nome'] );
 		}
 		return sprintf( 'Mapa astral de %s', $d['nome'] );
 	}
@@ -91,11 +119,19 @@ class GuiaAstral_Formulario {
 				'description' => 'Pede os dados de nascimento de duas pessoas e gera o PDF da sinastria.',
 			)
 		);
+		woocommerce_wp_checkbox(
+			array(
+				'id'          => self::META_REVOLUCAO,
+				'label'       => 'Produto de revolução solar',
+				'description' => 'Pede os dados de nascimento, o ano e a cidade do aniversário e gera o PDF da Revolução Solar.',
+			)
+		);
 	}
 
 	public static function salvar_produto( $produto ) {
 		$produto->update_meta_data( self::META_PRODUTO, isset( $_POST[ self::META_PRODUTO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_SINASTRIA, isset( $_POST[ self::META_SINASTRIA ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
+		$produto->update_meta_data( self::META_REVOLUCAO, isset( $_POST[ self::META_REVOLUCAO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 	}
 
 	// ---------- Página do produto ----------
@@ -148,6 +184,10 @@ class GuiaAstral_Formulario {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento: pessoa 1', 'Nome completo da pessoa 1' );
 			self::campos_pessoa( 'guiaastral2', 'ga2', 'Dados de nascimento: pessoa 2', 'Nome completo da pessoa 2' );
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e que a outra pessoa autorizou o uso dos dados de nascimento dela.';
+		} elseif ( self::e_produto_de_revolucao( $product ) ) {
+			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber a Revolução Solar', true );
+			self::campos_aniversario();
+			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se a Revolução Solar for de outra pessoa, que ela autorizou o uso destes dados.';
 		} else {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o mapa' );
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se o mapa for de outra pessoa, que ela autorizou o uso destes dados.';
@@ -164,7 +204,7 @@ class GuiaAstral_Formulario {
 	 * Campos de uma pessoa. $campo é o prefixo dos nomes enviados (guiaastral, guiaastral2)
 	 * e $id o prefixo dos ids no HTML (ga, ga2), que o formulario.js usa.
 	 */
-	private static function campos_pessoa( $campo, $id, $legenda, $rotulo_nome ) {
+	private static function campos_pessoa( $campo, $id, $legenda, $rotulo_nome, $hora_obrigatoria = false ) {
 		$hoje = wp_date( 'Y-m-d' );
 		?>
 		<fieldset class="guiaastral-form ga-pessoa" data-prefixo="<?php echo esc_attr( $id ); ?>">
@@ -182,14 +222,18 @@ class GuiaAstral_Formulario {
 				</p>
 				<p class="ga-campo">
 					<label for="<?php echo esc_attr( $id ); ?>-hora">Hora de nascimento</label>
-					<input type="time" id="<?php echo esc_attr( $id ); ?>-hora" name="<?php echo esc_attr( $campo ); ?>_hora" value="<?php echo esc_attr( self::valor( $campo . '_hora' ) ); ?>">
+					<input type="time" id="<?php echo esc_attr( $id ); ?>-hora" name="<?php echo esc_attr( $campo ); ?>_hora" <?php echo $hora_obrigatoria ? 'required' : ''; ?> value="<?php echo esc_attr( self::valor( $campo . '_hora' ) ); ?>">
 				</p>
 			</div>
+			<?php if ( $hora_obrigatoria ) : ?>
+			<p class="ga-opcao"><span class="ga-ajuda">A hora exata é necessária para calcular as casas do seu ano. Ela costuma estar na certidão de nascimento.</span></p>
+			<?php else : ?>
 			<p class="ga-opcao">
 				<label><input type="checkbox" id="<?php echo esc_attr( $id ); ?>-sem-hora" name="<?php echo esc_attr( $campo ); ?>_sem_hora" value="1" <?php checked( '1', self::valor( $campo . '_sem_hora' ) ); ?>>
 				Não sei a hora do nascimento</label>
 				<span class="ga-ajuda" id="<?php echo esc_attr( $id ); ?>-aviso-hora" hidden>Sem a hora, algumas partes ficam menos precisas (ascendente, casas e a posição exata da Lua). Se puder, confira a certidão de nascimento.</span>
 			</p>
+			<?php endif; ?>
 
 			<div class="ga-campo ga-cidade">
 				<label for="<?php echo esc_attr( $id ); ?>-cidade">Cidade de nascimento</label>
@@ -202,6 +246,42 @@ class GuiaAstral_Formulario {
 		<?php
 	}
 
+	/** Anos que podem ser escolhidos na revolução solar (o mesmo intervalo aceito pelo serviço). */
+	public static function anos_revolucao() {
+		$ano = (int) wp_date( 'Y' );
+		return array( $ano - 1, $ano, $ano + 1, $ano + 2 );
+	}
+
+	/** Ano e cidade onde a pessoa vai estar no aniversário (revolução solar). */
+	private static function campos_aniversario() {
+		$ano_atual = (int) wp_date( 'Y' );
+		$escolhido = absint( self::valor( 'guiaastral_rs_ano' ) );
+		?>
+		<fieldset class="guiaastral-form ga-pessoa ga-aniversario" data-prefixo="ga3">
+			<legend>Seu aniversário</legend>
+
+			<p class="ga-campo">
+				<label for="ga3-ano">Para qual aniversário?</label>
+				<select id="ga3-ano" name="guiaastral_rs_ano" required>
+					<?php foreach ( self::anos_revolucao() as $ano ) : ?>
+					<option value="<?php echo esc_attr( $ano ); ?>" <?php selected( $escolhido ? $escolhido : $ano_atual, $ano ); ?>><?php echo esc_html( $ano ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<span class="ga-ajuda">A Revolução Solar vale de um aniversário até o seguinte. Escolha o ano do aniversário que abre o ciclo que você quer conhecer.</span>
+			</p>
+
+			<div class="ga-campo ga-cidade">
+				<label for="ga3-cidade">Cidade onde você vai estar no aniversário</label>
+				<input type="text" id="ga3-cidade" name="guiaastral_rs_cidade" required autocomplete="off" placeholder="Digite e escolha na lista" value="<?php echo esc_attr( self::valor( 'guiaastral_rs_cidade' ) ); ?>"
+					role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ga3-sugestoes">
+				<input type="hidden" id="ga3-geonames-id" name="guiaastral_rs_geonames_id" value="<?php echo esc_attr( self::valor( 'guiaastral_rs_geonames_id' ) ); ?>">
+				<ul id="ga3-sugestoes" class="ga-sugestoes" role="listbox" hidden></ul>
+				<span class="ga-ajuda">Se ainda não souber, coloque a cidade onde você mora. Ela muda o ascendente e as casas do seu ano.</span>
+			</div>
+		</fieldset>
+		<?php
+	}
+
 	// ---------- Validação e carrinho ----------
 
 	/**
@@ -209,12 +289,12 @@ class GuiaAstral_Formulario {
 	 *
 	 * @return array{dados: ?array, erros: string[]}
 	 */
-	private static function ler_pessoa( $campo, $quem ) {
+	private static function ler_pessoa( $campo, $quem, $hora_obrigatoria = false ) {
 		$erros    = array();
 		$nome     = self::valor( $campo . '_nome' );
 		$data     = self::valor( $campo . '_data' );
 		$hora     = self::valor( $campo . '_hora' );
-		$sem_hora = '1' === self::valor( $campo . '_sem_hora' );
+		$sem_hora = ! $hora_obrigatoria && '1' === self::valor( $campo . '_sem_hora' );
 		$cidade   = self::valor( $campo . '_cidade' );
 		$geo_id   = absint( self::valor( $campo . '_geonames_id' ) );
 
@@ -228,7 +308,9 @@ class GuiaAstral_Formulario {
 		if ( $sem_hora ) {
 			$hora = null;
 		} elseif ( ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $hora ) ) {
-			$erros[] = 'Informe a hora de nascimento' . $quem . ' ou marque “Não sei a hora do nascimento”.';
+			$erros[] = $hora_obrigatoria
+				? 'Informe a hora de nascimento: ela é necessária para calcular a Revolução Solar.'
+				: 'Informe a hora de nascimento' . $quem . ' ou marque “Não sei a hora do nascimento”.';
 		}
 		if ( ! $geo_id || '' === $cidade ) {
 			$erros[] = 'Escolha a cidade de nascimento' . $quem . ' na lista de sugestões.';
@@ -248,19 +330,47 @@ class GuiaAstral_Formulario {
 	/**
 	 * Lê e valida os campos enviados. Devolve o array de dados ou uma lista de erros.
 	 * Na sinastria, os dados da pessoa 1 ficam no primeiro nível e os da pessoa 2 em 'pessoa2'.
+	 * Na revolução solar, o ano e a cidade do aniversário ficam em 'revolucao'.
 	 *
+	 * @param string|bool $tipo 'mapa', 'sinastria' ou 'revolucao' (true = sinastria, por compatibilidade).
 	 * @return array{dados: ?array, erros: string[]}
 	 */
-	public static function ler_formulario( $sinastria = false ) {
-		$p1    = self::ler_pessoa( 'guiaastral', $sinastria ? ' da pessoa 1' : '' );
-		$erros = $p1['erros'];
-		$dados = $p1['dados'];
+	public static function ler_formulario( $tipo = 'mapa' ) {
+		if ( true === $tipo ) {
+			$tipo = 'sinastria';
+		} elseif ( ! $tipo ) {
+			$tipo = 'mapa';
+		}
+		$sinastria = 'sinastria' === $tipo;
+		$p1        = self::ler_pessoa( 'guiaastral', $sinastria ? ' da pessoa 1' : '', 'revolucao' === $tipo );
+		$erros     = $p1['erros'];
+		$dados     = $p1['dados'];
 		if ( $sinastria ) {
 			$p2    = self::ler_pessoa( 'guiaastral2', ' da pessoa 2' );
 			$erros = array_merge( $erros, $p2['erros'] );
 			if ( $dados && $p2['dados'] ) {
 				$dados['tipo']    = 'sinastria';
 				$dados['pessoa2'] = $p2['dados'];
+			}
+		} elseif ( 'revolucao' === $tipo ) {
+			$ano    = absint( self::valor( 'guiaastral_rs_ano' ) );
+			$cidade = self::valor( 'guiaastral_rs_cidade' );
+			$geo_id = absint( self::valor( 'guiaastral_rs_geonames_id' ) );
+			if ( ! in_array( $ano, self::anos_revolucao(), true ) ) {
+				$erros[] = 'Escolha o ano do aniversário da Revolução Solar.';
+			} elseif ( $dados && $ano <= (int) substr( $dados['data'], 0, 4 ) ) {
+				$erros[] = 'O ano da Revolução Solar precisa ser depois do ano de nascimento.';
+			}
+			if ( ! $geo_id || '' === $cidade ) {
+				$erros[] = 'Escolha na lista de sugestões a cidade onde você vai estar no aniversário.';
+			}
+			if ( $dados && ! $erros ) {
+				$dados['tipo']      = 'revolucao';
+				$dados['revolucao'] = array(
+					'ano'         => $ano,
+					'cidade'      => $cidade,
+					'geonames_id' => $geo_id,
+				);
 			}
 		}
 		if ( '1' !== self::valor( 'guiaastral_autorizacao' ) ) {
@@ -276,7 +386,7 @@ class GuiaAstral_Formulario {
 		if ( ! self::e_produto_de_mapa( $produto_id ) ) {
 			return $valido;
 		}
-		$r = self::ler_formulario( self::e_produto_de_sinastria( $produto_id ) );
+		$r = self::ler_formulario( self::tipo_do_produto( $produto_id ) );
 		foreach ( $r['erros'] as $erro ) {
 			wc_add_notice( $erro, 'error' );
 		}
@@ -285,7 +395,7 @@ class GuiaAstral_Formulario {
 
 	public static function dados_no_carrinho( $dados_item, $produto_id ) {
 		if ( self::e_produto_de_mapa( $produto_id ) ) {
-			$r = self::ler_formulario( self::e_produto_de_sinastria( $produto_id ) );
+			$r = self::ler_formulario( self::tipo_do_produto( $produto_id ) );
 			if ( $r['dados'] ) {
 				$dados_item['guiaastral'] = $r['dados'];
 			}
@@ -307,6 +417,13 @@ class GuiaAstral_Formulario {
 				$linhas[ $rotulo ] = sprintf( '%s, %s, %s', $p['nome'], self::nascimento_visivel( $p ), $p['cidade'] );
 			}
 			return $linhas;
+		}
+		if ( self::e_revolucao( $d ) ) {
+			return array(
+				'Revolução Solar de' => $d['nome'],
+				'Nascimento'         => self::nascimento_visivel( $d ) . ', ' . $d['cidade'],
+				'Aniversário'        => sprintf( '%d, em %s', $d['revolucao']['ano'], $d['revolucao']['cidade'] ),
+			);
 		}
 		return array(
 			'Mapa de'    => $d['nome'],

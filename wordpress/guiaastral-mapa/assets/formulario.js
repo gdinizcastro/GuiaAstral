@@ -7,6 +7,28 @@
   document.querySelectorAll('.ga-pessoa[data-prefixo]').forEach(function (bloco) {
     iniciar(bloco.getAttribute('data-prefixo'));
   });
+  anoDoAniversario();
+
+  /* Revolução Solar: sugere o ano do próximo aniversário, até a pessoa escolher outro.
+     Se o aniversário foi há menos de 30 dias, sugere o deste ano (o ciclo acabou de começar). */
+  function anoDoAniversario() {
+    var ano = document.getElementById('ga3-ano');
+    var data = document.getElementById('ga-data');
+    if (!ano || !data) return;
+    var mexeu = false;
+    ano.addEventListener('change', function () { mexeu = true; });
+    data.addEventListener('change', function () {
+      var partes = (data.value || '').split('-');
+      if (mexeu || partes.length !== 3) return;
+      var hoje = new Date();
+      var anoAtual = hoje.getFullYear();
+      var aniversario = new Date(anoAtual, parseInt(partes[1], 10) - 1, parseInt(partes[2], 10));
+      var inicioHoje = new Date(anoAtual, hoje.getMonth(), hoje.getDate());
+      var dias = (inicioHoje - aniversario) / 86400000;
+      var sugerido = dias > 30 ? anoAtual + 1 : anoAtual;
+      if (ano.querySelector('option[value="' + sugerido + '"]')) ano.value = String(sugerido);
+    });
+  }
 
   function iniciar(p) {
     var campo = document.getElementById(p + '-cidade');

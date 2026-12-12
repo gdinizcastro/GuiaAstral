@@ -150,6 +150,27 @@ Para gerar uma sinastria de teste direto no servidor:
 sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral sinastria --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --nome2 "Bruno" --data2 1988-11-02 --hora2 22:40 --cidade2 "Belo Horizonte" --pais BR --saida /var/lib/guiaastral/dados/sinastria-teste.pdf'
 ```
 
+## 10. Revolução Solar (o ano de aniversário a aniversário)
+
+1. **Textos:** com o FileZilla, envie a pasta `textos/revolucao` inteira para
+   `/var/lib/guiaastral/textos/revolucao` (são 112 arquivos `.md`). Depois, rode no SSH
+   (conectado ao servidor): `chown -R guiaastral: /var/lib/guiaastral/textos` e confira com
+   `sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral textos --revolucao'`
+   (deve mostrar 112 de 112).
+2. **WordPress:** atualize o plugin para a versão 0.6.0. Crie o produto **Produtos > Adicionar
+   novo**, nome "Revolução Solar", endereço (slug) `revolucao-solar`, preço R$ 79,90, marque
+   **Virtual** e publique. Em **WooCommerce > GuiaAstral**, marque o produto em **Produtos de
+   revolução solar** (e em nenhuma outra lista) e salve.
+3. A página do produto pede os dados de nascimento com a **hora obrigatória**, o ano do
+   aniversário e a cidade onde a pessoa vai estar no aniversário (se não souber, a cidade onde
+   mora). O PDF chega por email com o nome "Revolução Solar 2027 - Fulana.pdf".
+
+Para gerar uma revolução solar de teste direto no servidor:
+
+```
+sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral revolucao --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --ano 2027 --cidade-aniversario "São Paulo" --pais BR --saida /var/lib/guiaastral/dados/revolucao-teste.pdf'
+```
+
 ## Atualizar depois de uma mudança no GitHub
 
 ```
