@@ -5,7 +5,8 @@
 .guiaastral-form .ga-opcao label { font-weight: 400; display: flex; gap: 0.5em; align-items: flex-start; }
 .guiaastral-form input[type="text"],
 .guiaastral-form input[type="date"],
-.guiaastral-form input[type="time"] { width: 100%; box-sizing: border-box; }
+.guiaastral-form input[type="time"],
+.guiaastral-form select { width: 100%; box-sizing: border-box; }
 .guiaastral-form .ga-linha { display: flex; gap: 1em; flex-wrap: wrap; }
 .guiaastral-form .ga-linha .ga-campo { flex: 1 1 10em; }
 .guiaastral-form .ga-ajuda { display: block; font-size: 0.9em; color: #8a6d2f; margin-top: 0.3em; }

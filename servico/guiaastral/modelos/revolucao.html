@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Revolução Solar {{ r.ano }} de {{ d.nome }}</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+{# ---------- Capa ---------- #}
+<section class="capa">
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="GuiaAstral">{% else %}<p class="marca">GuiaAstral</p>{% endif %}
+  <div class="capa-titulo">
+    <p class="sobretitulo">Revolução Solar {{ r.ano }}</p>
+    <h1>{{ d.nome }}</h1>
+    <p class="capa-dados">
+      Seu ano de {{ r.inicio_extenso }} a {{ r.fim_extenso }}<br>
+      Aniversário em {{ r.cidade.descricao }}
+    </p>
+  </div>
+  <p class="capa-rodape">guiaastral.shop</p>
+</section>
+
+{# ---------- Introdução ---------- #}
+<section class="capitulo">
+  <h2>Antes de começar</h2>
+  {{ texto("revolucao/introducao/o-que-e-revolucao-solar") | safe }}
+  {{ texto("revolucao/introducao/como-ler") | safe }}
+
+  <div class="momento">
+    <p class="momento-titulo">O momento da sua Revolução Solar</p>
+    <p class="momento-data">{{ r.momento_extenso }}</p>
+    <p class="nota">Horário local de {{ r.cidade.descricao }}. É quando o Sol volta ao ponto exato em que estava
+    no seu nascimento ({{ r.sol_natal.grau }} de {{ r.sol_natal.signo }}). A energia deste mapa vale até o seu próximo
+    aniversário, em {{ r.fim_extenso }}.</p>
+  </div>
+</section>
+
+{# ---------- Roda e posições ---------- #}
+<section class="capitulo">
+  <h2>O céu do seu novo ano</h2>
+  <img class="roda roda-rs" src="{{ roda }}" alt="Roda da Revolução Solar">
+
+  {% for aviso in r.avisos %}<p class="aviso">{{ aviso }}</p>{% endfor %}
+
+  <table class="posicoes">
+    <thead><tr><th>Planeta</th><th>Signo</th><th>Grau</th><th>Casa</th></tr></thead>
+    <tbody>
+      <tr class="destaque"><td>Ascendente do ano</td><td><span class="simbolo">{{ r.ascendente.signo_simbolo }}</span> {{ r.ascendente.signo }}</td><td>{{ r.ascendente.grau }}</td><td>1</td></tr>
+      <tr><td>Meio do Céu</td><td><span class="simbolo">{{ r.meio_do_ceu.signo_simbolo }}</span> {{ r.meio_do_ceu.signo }}</td><td>{{ r.meio_do_ceu.grau }}</td><td>10</td></tr>
+    {% for p in r.planetas %}
+      <tr><td><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }}{% if p.retrogrado %} <span class="rx" title="retrógrado">R</span>{% endif %}</td>
+        <td><span class="simbolo">{{ p.signo_simbolo }}</span> {{ p.signo }}</td><td>{{ p.grau }}</td><td>{{ p.casa }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if r.planetas | selectattr("retrogrado") | list %}
+  <p class="nota">R = retrógrado: visto da Terra, o planeta parecia andar para trás no céu.</p>
+  {% endif %}
+</section>
+
+{# ---------- Áreas em destaque ---------- #}
+<section class="capitulo">
+  <h2>As áreas em destaque no seu ano</h2>
+  {{ texto("revolucao/introducao/areas") | safe }}
+  <div class="barras afinidade areas-ano">
+    {% for a in r.areas %}
+    <div class="barra"><span class="rotulo">{{ a.nome }}</span><span class="trilho"><span class="cheio afin" style="width: {{ a.intensidade }}%"></span></span><span class="pct">{{ a.planetas | map(attribute="nome") | join(", ") }}</span></div>
+    {% endfor %}
+  </div>
+
+  <h3>Ascendente do ano em {{ r.ascendente.signo }}</h3>
+  <p class="subtitulo">O tom do seu ano: a energia com que você vai encarar os próximos doze meses</p>
+  {{ texto("revolucao/ascendente/" ~ r.ascendente.signo_chave) | safe }}
+</section>
+
+{# ---------- Sol e Lua ---------- #}
+{% set sol = r.planeta("sun") %}{% set lua = r.planeta("moon") %}
+<section class="capitulo">
+  <h2>Onde o seu ano vai brilhar</h2>
+  <h3><span class="simbolo">☉</span> Sol na casa {{ sol.casa }}</h3>
+  <p class="subtitulo">O grande foco do ano: {{ areas_casas[sol.casa] | lower }}</p>
+  {{ texto(chave_casa("sol", sol.casa)) | safe }}
+
+  <h3><span class="simbolo">☽</span> Lua em {{ lua.signo }}</h3>
+  <p class="subtitulo">O clima emocional dos próximos meses</p>
+  {{ texto("revolucao/lua-signo/" ~ lua.signo_chave) | safe }}
+
+  <h3><span class="simbolo">☽</span> Lua na casa {{ lua.casa }}</h3>
+  <p class="subtitulo">Onde o coração vai pedir mais atenção: {{ areas_casas[lua.casa] | lower }}</p>
+  {{ texto(chave_casa("lua", lua.casa)) | safe }}
+</section>
+
+{# ---------- Outros planetas ---------- #}
+<section class="capitulo">
+  <h2>Os outros planetas do seu ano</h2>
+  {% set temas = {
+      "mercury": "Ideias, conversas e estudos",
+      "venus": "Amor, prazer e dinheiro",
+      "mars": "Onde vai a sua energia e iniciativa",
+      "jupiter": "Onde as portas se abrem",
+      "saturn": "Onde o ano pede esforço e maturidade"} %}
+  {% for p in r.planetas_com_texto %}
+  <div class="bloco">
+    <h3><span class="simbolo">{{ p.simbolo }}</span> {{ p.nome }} na casa {{ p.casa }}</h3>
+    <p class="subtitulo">{{ temas[p.atributo] }} · {{ areas_casas[p.casa] }}</p>
+    {{ texto(chave_casa(p.chave, p.casa)) | safe }}
+  </div>
+  {% endfor %}
+</section>
+
+{# ---------- Encerramento ---------- #}
+<section class="capitulo final">
+  <h2>Para levar com você</h2>
+  {{ texto("revolucao/encerramento/despedida") | safe }}
+  <p class="legal">
+    Este material é voltado ao autoconhecimento e ao entretenimento e não substitui
+    orientação médica, psicológica, jurídica ou financeira. A Revolução Solar descreve tendências
+    simbólicas do ano, não acontecimentos certos.
+    Calculado em {{ gerado_em }} com efemérides astronômicas, zodíaco tropical e casas Placidus,
+    para {{ r.cidade.descricao }}.
+  </p>
+</section>
+
+</body>
+</html>

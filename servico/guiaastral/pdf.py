@@ -13,6 +13,7 @@ from weasyprint import HTML
 from markupsafe import escape
 
 from .calculo import Mapa
+from .revolucao import AREAS_CASAS, Revolucao, chave_casa
 from .sinastria import Sinastria
 from .textos import Textos, chave_planeta_casa
 
@@ -89,4 +90,23 @@ def montar_html_sinastria(sinastria: Sinastria, textos: Textos, pasta_marca: Pat
 
 def gerar_pdf_sinastria(sinastria: Sinastria, textos: Textos, pasta_marca: Path) -> bytes:
     html = montar_html_sinastria(sinastria, textos, pasta_marca)
+    return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()
+
+
+def montar_html_revolucao(revolucao: Revolucao, textos: Textos, pasta_marca: Path) -> str:
+    logo = Path(pasta_marca) / "logo.png"
+    return _ambiente.get_template("revolucao.html").render(
+        r=revolucao,
+        d=revolucao.dados,
+        texto=textos,
+        chave_casa=chave_casa,
+        areas_casas=AREAS_CASAS,
+        roda=_data_uri(resolver_variaveis_css(revolucao.roda_svg).encode("utf-8"), "image/svg+xml"),
+        logo=_data_uri(logo.read_bytes(), "image/png") if logo.is_file() else None,
+        gerado_em=date.today().strftime("%d/%m/%Y"),
+    )
+
+
+def gerar_pdf_revolucao(revolucao: Revolucao, textos: Textos, pasta_marca: Path) -> bytes:
+    html = montar_html_revolucao(revolucao, textos, pasta_marca)
     return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()

@@ -9,6 +9,9 @@ Exemplos:
   guiaastral textos --sinastria --listar   # o mesmo, para os textos da sinastria
   guiaastral sinastria --nome "Ana Souza" --data 1990-05-21 --hora 08:15 --cidade "Recife" \\
                        --nome2 "Bruno Lima" --data2 1988-11-02 --cidade2 "Belo Horizonte" --saida casal.pdf
+  guiaastral revolucao --nome "Ana Souza" --data 1990-05-21 --hora 08:15 --cidade "Recife" \\
+                       --ano 2027 --cidade-aniversario "São Paulo" --saida revolucao.pdf
+  guiaastral textos --revolucao --listar   # textos da revolução solar que faltam
   guiaastral diario --signo leao   # horóscopo e energias de hoje, no terminal
 """
 
@@ -24,7 +27,15 @@ from .cidades import Cidade, buscar_cidades
 from .config import Config
 from .diario import hoje, montar_diario
 from .email_brevo import enviar_email, html_email_cliente
-from .pdf import gerar_pdf, gerar_pdf_sinastria, montar_html, montar_html_sinastria
+from .pdf import (
+    gerar_pdf,
+    gerar_pdf_revolucao,
+    gerar_pdf_sinastria,
+    montar_html,
+    montar_html_revolucao,
+    montar_html_sinastria,
+)
+from .revolucao import calcular_revolucao, chaves_revolucao
 from .sinastria import calcular_sinastria, chaves_sinastria
 from .textos import Textos, todas_as_chaves
 
@@ -93,9 +104,31 @@ def _cmd_sinastria(args, config: Config) -> None:
         print(f"{len(textos.faltantes)} textos ainda não escritos foram usados nesta sinastria.")
 
 
+def _cmd_revolucao(args, config: Config) -> None:
+    pessoa = _pessoa(args.nome, args.data, args.hora, _cidade(args.cidade, args.pais, config))
+    aniversario = _cidade(args.cidade_aniversario, args.pais, config) if args.cidade_aniversario else pessoa.cidade
+    revolucao = calcular_revolucao(pessoa, args.ano, aniversario)
+    textos = Textos(args.textos or config.pasta_textos, mostrar_faltantes=args.mostrar_faltantes)
+    marca = Path(args.marca) if args.marca else config.pasta_marca
+    saida = Path(args.saida)
+    if saida.suffix == ".html":
+        saida.write_text(montar_html_revolucao(revolucao, textos, marca), encoding="utf-8")
+    else:
+        saida.write_bytes(gerar_pdf_revolucao(revolucao, textos, marca))
+    print(f"Arquivo gerado: {saida}")
+    print(f"Momento: {revolucao.momento_extenso} · Ascendente do ano: {revolucao.ascendente.signo}")
+    for a in revolucao.areas:
+        print(f"  {a.nome}: {', '.join(p.nome for p in a.planetas)}")
+    if textos.faltantes:
+        print(f"{len(textos.faltantes)} textos ainda não escritos foram usados nesta revolução.")
+
+
 def _cmd_textos(args, config: Config) -> None:
     pasta = Path(args.textos or config.pasta_textos)
-    chaves = chaves_sinastria() if args.sinastria else todas_as_chaves()
+    if args.revolucao:
+        chaves = chaves_revolucao()
+    else:
+        chaves = chaves_sinastria() if args.sinastria else todas_as_chaves()
     faltando = [c for c in chaves if not (pasta / f"{c}.md").is_file()]
     print(f"Pasta: {pasta}")
     print(f"{len(chaves) - len(faltando)} de {len(chaves)} textos escritos.")
@@ -177,6 +210,7 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--textos", help="pasta dos textos")
     t.add_argument("--listar", action="store_true", help="listar os que faltam")
     t.add_argument("--sinastria", action="store_true", help="ver os textos da sinastria")
+    t.add_argument("--revolucao", action="store_true", help="ver os textos da revolução solar")
     t.set_defaults(func=_cmd_textos)
 
     s = sub.add_parser("sinastria", help="gerar um PDF de sinastria (duas pessoas)")
@@ -194,6 +228,20 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--mostrar-faltantes", action="store_true", help="marcar no PDF os textos que faltam")
     s.add_argument("--saida", default="sinastria.pdf", help="arquivo .pdf ou .html")
     s.set_defaults(func=_cmd_sinastria)
+
+    r = sub.add_parser("revolucao", help="gerar um PDF de revolução solar")
+    r.add_argument("--nome", required=True)
+    r.add_argument("--data", required=True, help="AAAA-MM-DD")
+    r.add_argument("--hora", required=True, help="HH:MM (obrigatória na revolução solar)")
+    r.add_argument("--cidade", required=True, help="cidade de nascimento")
+    r.add_argument("--ano", required=True, type=int, help="ano do aniversário")
+    r.add_argument("--cidade-aniversario", help="onde a pessoa vai estar no aniversário (padrão: a de nascimento)")
+    r.add_argument("--pais", default="")
+    r.add_argument("--textos", help="pasta dos textos de interpretação")
+    r.add_argument("--marca", help="pasta com logo.png")
+    r.add_argument("--mostrar-faltantes", action="store_true", help="marcar no PDF os textos que faltam")
+    r.add_argument("--saida", default="revolucao.pdf", help="arquivo .pdf ou .html")
+    r.set_defaults(func=_cmd_revolucao)
 
     e = sub.add_parser("teste-email", help="enviar um mapa de exemplo por email (testa a Brevo)")
     e.add_argument("--para", required=True, help="seu email")

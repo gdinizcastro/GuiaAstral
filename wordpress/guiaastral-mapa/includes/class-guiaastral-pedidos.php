@@ -66,6 +66,10 @@ class GuiaAstral_Pedidos {
 				'hora_nascimento' => $p2['hora'] ? $p2['hora'] : null,
 				'cidade'          => array( 'geonames_id' => (int) $p2['geonames_id'] ),
 			);
+		} elseif ( GuiaAstral_Formulario::e_revolucao( $d ) ) {
+			$corpo['produto']          = 'revolucao';
+			$corpo['ano_revolucao']    = (int) $d['revolucao']['ano'];
+			$corpo['cidade_revolucao'] = array( 'geonames_id' => (int) $d['revolucao']['geonames_id'] );
 		}
 		return $corpo;
 	}
@@ -219,7 +223,14 @@ class GuiaAstral_Pedidos {
 			wp_create_nonce( 'wp_rest' ),
 			rest_url( sprintf( 'guiaastral/v1/pdf/%d/%d', $pedido->get_id(), $item_id ) )
 		);
-		$rotulo = GuiaAstral_Formulario::e_sinastria( (array) $item->get_meta( GuiaAstral_Formulario::META_DADOS ) ) ? 'Baixar a sinastria (PDF)' : 'Baixar o mapa astral (PDF)';
+		$d = (array) $item->get_meta( GuiaAstral_Formulario::META_DADOS );
+		if ( GuiaAstral_Formulario::e_sinastria( $d ) ) {
+			$rotulo = 'Baixar a sinastria (PDF)';
+		} elseif ( GuiaAstral_Formulario::e_revolucao( $d ) ) {
+			$rotulo = 'Baixar a Revolução Solar (PDF)';
+		} else {
+			$rotulo = 'Baixar o mapa astral (PDF)';
+		}
 		printf( '<p class="guiaastral-download"><a class="button" href="%s">%s</a></p>', esc_url( $url ), esc_html( $rotulo ) );
 	}
 
@@ -257,9 +268,13 @@ class GuiaAstral_Pedidos {
 			);
 		}
 		$d    = $item->get_meta( GuiaAstral_Formulario::META_DADOS );
-		$nome = GuiaAstral_Formulario::e_sinastria( $d )
-			? 'Sinastria - ' . $d['nome'] . ' e ' . $d['pessoa2']['nome'] . '.pdf'
-			: 'Mapa Astral - ' . $d['nome'] . '.pdf';
+		if ( GuiaAstral_Formulario::e_sinastria( $d ) ) {
+			$nome = 'Sinastria - ' . $d['nome'] . ' e ' . $d['pessoa2']['nome'] . '.pdf';
+		} elseif ( GuiaAstral_Formulario::e_revolucao( $d ) ) {
+			$nome = 'Revolucao Solar ' . $d['revolucao']['ano'] . ' - ' . $d['nome'] . '.pdf';
+		} else {
+			$nome = 'Mapa Astral - ' . $d['nome'] . '.pdf';
+		}
 		$nome = sanitize_file_name( $nome );
 		nocache_headers();
 		header( 'Content-Type: application/pdf' );

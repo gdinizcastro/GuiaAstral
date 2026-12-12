@@ -91,3 +91,22 @@ def html_email_sinastria(destinatario: str, casal: str, url_logo: str | None = N
   <p>Com carinho,<br>Equipe GuiaAstral</p>
   <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
 </div>"""
+
+
+def html_email_revolucao(destinatario: str, nome: str, ano: int, url_logo: str | None = None) -> str:
+    primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
+    if destinatario.strip().lower() == nome.strip().lower():
+        frase = f"Sua <strong>Revolução Solar {ano}</strong> está pronta e segue em anexo, em PDF."
+    else:
+        frase = f"A <strong>Revolução Solar {ano} de {escape(nome)}</strong> está pronta e segue em anexo, em PDF."
+    return f"""\
+<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px; line-height: 1.5;">
+  {faixa_logo(url_logo)}
+  <p>Olá, {primeiro_nome}!</p>
+  <p>{frase}</p>
+  <p>Uma dica: leia com calma perto do aniversário e guarde o arquivo. Vale voltar a ele
+  ao longo do ano, principalmente nos momentos de decisão. Se tiver qualquer dúvida
+  ou problema com o arquivo, é só responder a este email.</p>
+  <p>Com carinho,<br>Equipe GuiaAstral</p>
+  <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
+</div>"""

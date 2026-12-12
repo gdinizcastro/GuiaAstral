@@ -44,6 +44,12 @@ class GuiaAstral_Config {
 		return array_map( 'absint', (array) ( $opcoes['produtos_sinastria'] ?? array() ) );
 	}
 
+	/** IDs dos produtos marcados como revolução solar (pedem a cidade do aniversário). */
+	public static function produtos_revolucao() {
+		$opcoes = get_option( self::OPCAO, array() );
+		return array_map( 'absint', (array) ( $opcoes['produtos_revolucao'] ?? array() ) );
+	}
+
 	public static function concluir_automaticamente() {
 		$opcoes = get_option( self::OPCAO, array() );
 		return ! isset( $opcoes['concluir'] ) || '1' === $opcoes['concluir'];
@@ -71,6 +77,7 @@ class GuiaAstral_Config {
 			'concluir'    => empty( $entrada['concluir'] ) ? '0' : '1',
 			'produtos'    => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos'] ?? array() ) ) ) ),
 			'produtos_sinastria' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_sinastria'] ?? array() ) ) ) ),
+			'produtos_revolucao' => array_values( array_filter( array_map( 'absint', (array) ( $entrada['produtos_revolucao'] ?? array() ) ) ) ),
 			// Campo de senha em branco = manter o segredo que já estava salvo.
 			'segredo'     => '' === trim( (string) ( $entrada['segredo'] ?? '' ) )
 				? (string) ( $atual['segredo'] ?? '' )
@@ -166,6 +173,27 @@ class GuiaAstral_Config {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row">Produtos de revolução solar</th>
+						<td>
+							<?php
+							$marcados_rs = self::produtos_revolucao();
+							if ( ! $produtos ) {
+								echo '<p>Nenhum produto criado ainda.</p>';
+							}
+							foreach ( $produtos as $p ) {
+								printf(
+									'<label style="display:block;margin-bottom:4px"><input type="checkbox" name="%s[produtos_revolucao][]" value="%d" %s> %s</label>',
+									esc_attr( self::OPCAO ),
+									(int) $p->get_id(),
+									checked( in_array( $p->get_id(), $marcados_rs, true ) || 'yes' === $p->get_meta( GuiaAstral_Formulario::META_REVOLUCAO ), true, false ),
+									esc_html( $p->get_name() )
+								);
+							}
+							?>
+							<p class="description">Os produtos marcados aqui pedem os dados de nascimento (com hora obrigatória), o ano e a cidade onde a pessoa vai estar no aniversário, e geram o PDF da Revolução Solar. Marque cada produto em uma lista só.</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row">Concluir pedidos</th>
 						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPCAO ); ?>[concluir]" value="1" <?php checked( self::concluir_automaticamente() ); ?>>
 						Marcar o pedido como <em>Concluído</em> assim que o serviço aceitar gerar o mapa</label></td>
@@ -181,6 +209,7 @@ class GuiaAstral_Config {
 				<li>A página do produto passa a pedir nome, data, hora e cidade de nascimento.</li>
 				<li>Quando o pagamento é aprovado, o pedido vai para o serviço e o PDF chega por email.</li>
 				<li>Para a sinastria, crie outro produto virtual (ex.: “Sinastria Amorosa”) e marque em <strong>Produtos de sinastria</strong>: a página pede os dados das duas pessoas.</li>
+				<li>Para a Revolução Solar, crie outro produto virtual (ex.: “Revolução Solar”, R$ 79,90) e marque em <strong>Produtos de revolução solar</strong>.</li>
 				<li>Se precisar, abra o pedido e use a ação <strong>Reenviar mapa astral</strong>.</li>
 			</ol>
 		</div>

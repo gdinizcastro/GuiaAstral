@@ -92,3 +92,22 @@ def test_pedido_de_sinastria():
     assert r.status_code == 202
     dados = api.fila.obter("3002").dados
     assert dados["produto"] == "sinastria" and dados["pessoa2"]["nome"] == "Bruno Teste"
+
+
+def test_pedido_de_revolucao_solar():
+    sp = {"nome": "São Paulo", "lat": -23.55, "lng": -46.63, "fuso": "America/Sao_Paulo"}
+    incompleto = json.dumps({**PEDIDO, "pedido_id": "4001", "produto": "revolucao"}).encode()
+    assert cliente.post("/pedidos", content=incompleto, headers=_assinado(incompleto)).status_code == 422
+    sem_hora = json.dumps(
+        {**PEDIDO, "pedido_id": "4002", "produto": "revolucao", "hora_nascimento": None,
+         "ano_revolucao": 2027, "cidade_revolucao": sp}
+    ).encode()
+    assert cliente.post("/pedidos", content=sem_hora, headers=_assinado(sem_hora)).status_code == 422
+    corpo = json.dumps(
+        {**PEDIDO, "pedido_id": "4003", "produto": "revolucao", "ano_revolucao": 2027, "cidade_revolucao": sp}
+    ).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 202
+    dados = api.fila.obter("4003").dados
+    assert dados["produto"] == "revolucao" and dados["ano_revolucao"] == 2027
+    assert dados["cidade_revolucao"]["nome"] == "São Paulo"

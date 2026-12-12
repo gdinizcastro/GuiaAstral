@@ -135,3 +135,12 @@ h4 {
   font-size: 12.5pt; color: var(--noite-2); margin: 5mm 0 1.5mm; break-after: avoid;
 }
 .encontro h4 + h4 { margin-top: 0; }
+
+/* ---------- Revolução Solar ---------- */
+.momento { margin-top: 8mm; padding: 5mm 6mm; border: 0.8px solid var(--dourado); border-radius: 3mm; background: #fbf7f0; break-inside: avoid; }
+.momento p { text-align: left; }
+.momento-titulo { font-family: "EB Garamond", "DejaVu Serif", serif; font-size: 13pt; color: var(--noite); margin-bottom: 1mm; }
+.momento-data { font-size: 14pt; font-weight: 700; color: var(--dourado-escuro); margin-bottom: 2mm; }
+.areas-ano .barra .rotulo { width: 50mm; padding-right: 2mm; }
+.areas-ano .barra .pct { width: 32mm; font-size: 8.5pt; padding-left: 2mm; }
+.roda-rs { width: 92mm; height: 92mm; }
