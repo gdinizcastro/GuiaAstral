@@ -331,3 +331,47 @@ function guiaastral_redes_shortcode( $atts = array() ) {
 	return '' === $itens ? '' : '<ul class="ga-redes' . ( $atts['rodape'] ? ' ga-redes-rodape' : '' ) . '">' . $itens . '</ul>';
 }
 add_shortcode( 'guiaastral_redes', 'guiaastral_redes_shortcode' );
+
+/**
+ * Cria a página /sobre/ uma vez, como RASCUNHO (o conteúdo vem do modelo page-sobre).
+ * Ela fica em rascunho até a Letícia/Gustavo conferirem os dados biográficos.
+ */
+function guiaastral_criar_pagina_sobre() {
+	if ( get_option( 'guiaastral_pagina_sobre' ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	update_option( 'guiaastral_pagina_sobre', 1 );
+	if ( get_page_by_path( 'sobre' ) ) {
+		return;
+	}
+	wp_insert_post(
+		array(
+			'post_title'  => 'Sobre',
+			'post_name'   => 'sobre',
+			'post_type'   => 'page',
+			'post_status' => 'draft',
+		)
+	);
+}
+add_action( 'admin_init', 'guiaastral_criar_pagina_sobre' );
+
+/**
+ * Descrição para buscadores na página Sobre.
+ */
+function guiaastral_sobre_descricao() {
+	if ( is_page( 'sobre' ) ) {
+		echo '<meta name="description" content="' . esc_attr( 'Conheça Letícia Mística e o propósito do Guia Astral: astrologia com clareza, profundidade e linguagem acessível.' ) . '">' . "\n";
+	}
+}
+add_action( 'wp_head', 'guiaastral_sobre_descricao', 5 );
+
+/**
+ * Título da aba na página Sobre.
+ */
+function guiaastral_sobre_titulo( $titulo ) {
+	if ( is_page( 'sobre' ) ) {
+		$titulo['title'] = 'Sobre Letícia Mística';
+	}
+	return $titulo;
+}
+add_filter( 'document_title_parts', 'guiaastral_sobre_titulo' );
