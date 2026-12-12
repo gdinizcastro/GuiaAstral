@@ -3,8 +3,8 @@
  * Combos: dois ou mais produtos juntos por um preço especial.
  *
  * Cada combo é cadastrado no painel (menu "Combos"): nome, produtos e preço do conjunto.
- * Quando todos os produtos do combo estão no carrinho, o desconto é aplicado sozinho (uma linha
- * negativa "Combo: ..." nos totais). Os produtos continuam como itens separados no pedido, então
+ * Quando todos os produtos do combo estão no carrinho, o desconto é aplicado sozinho (o preço de cada
+ * produto baixa um pouco, proporcionalmente). Os produtos continuam como itens separados no pedido, então
  * o PDF e o email de cada um são gerados normalmente.
  *
  * Avisos "adicione X e pague menos" aparecem na página de cada produto e no carrinho.
@@ -24,7 +24,7 @@ class GuiaAstral_Combos {
 		add_action( 'manage_' . self::TIPO . '_posts_custom_column', array( __CLASS__, 'coluna' ), 10, 2 );
 		add_action( 'admin_init', array( __CLASS__, 'criar_exemplos' ) );
 
-		add_action( 'woocommerce_cart_calculate_fees', array( __CLASS__, 'aplicar_descontos' ), 20 );
+		add_action( 'woocommerce_before_calculate_totals', array( __CLASS__, 'aplicar_descontos' ), 20 );
 		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'aviso_produto' ), 99 );
 		add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'aviso_carrinho' ), 10, 1 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'estilo' ) );
@@ -126,36 +126,73 @@ class GuiaAstral_Combos {
 
 	// ---------- Desconto no carrinho ----------
 
+	/**
+	 * Produtos "equivalentes" a $id: os que estão marcados na mesma lista de WooCommerce > GuiaAstral
+	 * (por exemplo, dois produtos de Mapa Astral). Assim o combo vale mesmo que o cliente leve
+	 * outro produto do mesmo tipo.
+	 */
+	private static function grupo( $id ) {
+		$listas = array(
+			GuiaAstral_Config::produtos(),
+			GuiaAstral_Config::produtos_sinastria(),
+			GuiaAstral_Config::produtos_revolucao(),
+			GuiaAstral_Config::produtos_previsoes(),
+			GuiaAstral_Config::produtos_dinheiro(),
+			GuiaAstral_Config::produtos_sexualidade(),
+			GuiaAstral_Config::produtos_tarot(),
+		);
+		foreach ( $listas as $lista ) {
+			if ( in_array( (int) $id, $lista, true ) ) {
+				return $lista;
+			}
+		}
+		return array( (int) $id );
+	}
+
+	/** Preço normal de um item do carrinho (sem desconto de combo). */
+	private static function preco_base( $item ) {
+		$p = wc_get_product( $item['variation_id'] ? $item['variation_id'] : $item['product_id'] );
+		return $p ? (float) $p->get_price() : (float) $item['data']->get_price();
+	}
+
+	/**
+	 * Aplica os combos baixando o preço dos itens do carrinho (o desconto aparece na própria linha
+	 * do produto, no carrinho em blocos, no checkout, no pedido e no email). Os produtos continuam
+	 * como itens separados, então o PDF de cada um é gerado normalmente.
+	 */
 	public static function aplicar_descontos( $carrinho ) {
 		if ( is_admin() && ! defined( 'DOING_AJAX' ) && ! defined( 'REST_REQUEST' ) ) {
 			return;
 		}
-		$presentes = array();
-		foreach ( $carrinho->get_cart() as $item ) {
-			$id               = (int) $item['product_id'];
-			$presentes[ $id ] = ( $presentes[ $id ] ?? 0 ) + (int) $item['quantity'];
-		}
-		if ( ! $presentes ) {
+		$itens = $carrinho->get_cart();
+		if ( ! $itens ) {
 			return;
 		}
+		// Sempre parte do preço normal: este gancho roda mais de uma vez por pedido.
+		$base = array();
+		foreach ( $itens as $chave => $item ) {
+			$base[ $chave ] = self::preco_base( $item );
+			$item['data']->set_price( $base[ $chave ] );
+		}
 
-		// Calcula o desconto de cada combo completo e usa primeiro os que mais economizam.
 		$candidatos = array();
 		foreach ( self::combos() as $c ) {
-			$completo = true;
+			$normal = 0.0;
 			foreach ( $c['produtos'] as $id ) {
-				if ( empty( $presentes[ $id ] ) ) {
-					$completo = false;
-					break;
+				$achou = false;
+				foreach ( $itens as $chave => $item ) {
+					if ( in_array( (int) $item['product_id'], self::grupo( $id ), true ) ) {
+						$achou = true;
+						break;
+					}
+				}
+				if ( ! $achou ) {
+					continue 2;
 				}
 			}
-			if ( ! $completo ) {
-				continue;
-			}
-			$normal   = self::preco_normal( $c['produtos'] );
-			$desconto = $normal - $c['preco'];
-			if ( $desconto > 0.009 ) {
-				$c['desconto'] = round( $desconto, 2 );
+			$normal = self::preco_normal( $c['produtos'] );
+			if ( $normal - $c['preco'] > 0.009 ) {
+				$c['desconto'] = $normal - $c['preco'];
 				$candidatos[]  = $c;
 			}
 		}
@@ -166,17 +203,42 @@ class GuiaAstral_Combos {
 			}
 		);
 
-		$usados = array();
+		$usadas  = array(); // chaves do carrinho já em algum combo
+		$reducao = array(); // chave => valor total a abater na linha
 		foreach ( $candidatos as $c ) {
-			if ( array_intersect( $c['produtos'], $usados ) ) {
-				continue; // um produto só entra em um combo por vez
-			}
-			$vezes = PHP_INT_MAX;
+			$escolhidas = array();
 			foreach ( $c['produtos'] as $id ) {
-				$vezes = min( $vezes, (int) $presentes[ $id ] );
+				foreach ( $itens as $chave => $item ) {
+					if ( ! in_array( $chave, $usadas, true ) && ! in_array( $chave, $escolhidas, true ) && in_array( (int) $item['product_id'], self::grupo( $id ), true ) ) {
+						$escolhidas[] = $chave;
+						continue 2;
+					}
+				}
+				continue 2; // faltou um produto livre
 			}
-			$carrinho->add_fee( 'Combo: ' . $c['nome'], -1 * $c['desconto'] * $vezes, false );
-			$usados = array_merge( $usados, $c['produtos'] );
+			$vezes  = PHP_INT_MAX;
+			$normal = 0.0;
+			foreach ( $escolhidas as $chave ) {
+				$vezes   = min( $vezes, (int) $itens[ $chave ]['quantity'] );
+				$normal += $base[ $chave ];
+			}
+			$desconto = ( $normal - $c['preco'] ) * $vezes;
+			if ( $desconto <= 0.009 || $normal <= 0 ) {
+				continue;
+			}
+			$resto = $desconto;
+			$ultima = end( $escolhidas );
+			foreach ( $escolhidas as $chave ) {
+				$parte = ( $chave === $ultima ) ? $resto : round( $desconto * $base[ $chave ] / ( $normal * $vezes ) * $vezes, 2 );
+				$parte = min( $parte, $base[ $chave ] * (int) $itens[ $chave ]['quantity'] );
+				$reducao[ $chave ] = ( $reducao[ $chave ] ?? 0 ) + $parte;
+				$resto            -= $parte;
+				$usadas[]          = $chave;
+			}
+		}
+		foreach ( $reducao as $chave => $valor ) {
+			$qtd = max( 1, (int) $itens[ $chave ]['quantity'] );
+			$itens[ $chave ]['data']->set_price( max( 0, round( $base[ $chave ] - $valor / $qtd, 4 ) ) );
 		}
 	}
 

@@ -399,3 +399,22 @@ function guiaastral_combos_na_home( $html, $bloco ) {
 	return $html . do_blocks( '<!-- wp:pattern {"slug":"guiaastral/combos"} /-->' );
 }
 add_filter( 'render_block_core/group', 'guiaastral_combos_na_home', 20, 2 );
+
+
+/**
+ * Checkout: o CEP vem logo depois do sobrenome (antes de País). Vale para o checkout clássico
+ * e para a ordem dos campos nos dados enviados pelo WooCommerce; o checkout em blocos usa também o CSS do tema.
+ *
+ * @param array $campos Campos padrão de endereço.
+ * @return array
+ */
+function guiaastral_ordem_campos_endereco( $campos ) {
+	if ( isset( $campos['postcode'] ) ) {
+		$campos['postcode']['priority'] = 25;
+	}
+	if ( isset( $campos['country'] ) ) {
+		$campos['country']['priority'] = 40;
+	}
+	return $campos;
+}
+add_filter( 'woocommerce_default_address_fields', 'guiaastral_ordem_campos_endereco', 99 );

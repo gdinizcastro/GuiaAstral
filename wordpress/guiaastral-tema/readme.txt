@@ -51,3 +51,6 @@ Mensagem "adicionado ao carrinho" com botão verde "Finalizar compra" (vai ao ch
 Página "Sobre" (/sobre/): modelo page-sobre.html e padrão guiaastral/sobre com a foto da Letícia (assets/img/leticia.jpg), texto de apresentação e banner do mapa grátis no final. A página é criada sozinha como RASCUNHO (ao abrir o painel); publique depois de conferir os dados biográficos. O texto pode ser editado em Aparência > Editor > Padrões > Sobre.
 
 Botão "Finalizar compra" bem destacado (verde escuro, letra branca, à direita da caixa) com CSS reforçado para vencer o estilo do WooCommerce. A seção de combos é inserida sozinha depois de "Nossas soluções" quando a página inicial foi salva no Editor sem ela.
+
+== 1.0.17 ==
+Checkout: o campo CEP vem logo depois do sobrenome, antes de País, e País ganhou espaço acima. (Checkout em blocos: CSS; clássico: prioridade dos campos.)
