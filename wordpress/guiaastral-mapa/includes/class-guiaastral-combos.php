@@ -26,6 +26,8 @@ class GuiaAstral_Combos {
 
 		add_action( 'woocommerce_before_calculate_totals', array( __CLASS__, 'aplicar_descontos' ), 20 );
 		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'aviso_produto' ), 99 );
+		add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'campo_combo' ), 98 );
+		add_filter( 'woocommerce_add_to_cart_redirect', array( __CLASS__, 'proximo_do_combo' ), 20, 1 );
 		add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'aviso_carrinho' ), 10, 1 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'estilo' ) );
 		add_shortcode( 'guiaastral_combos', array( __CLASS__, 'shortcode' ) );
@@ -268,6 +270,64 @@ class GuiaAstral_Combos {
 		);
 	}
 
+	/** Endereço do produto marcando que a pessoa está montando o combo $combo_id. */
+	private static function url_combo( $produto_id, $combo_id ) {
+		return add_query_arg( 'combo', (int) $combo_id, get_permalink( $produto_id ) );
+	}
+
+	private static function combo_por_id( $id ) {
+		foreach ( self::combos() as $c ) {
+			if ( (int) $c['id'] === (int) $id ) {
+				return $c;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Cada produto pede dados de nascimento na própria página, então um combo é montado em etapas:
+	 * a página do produto leva o combo no formulário (campo escondido) e mostra em que passo a pessoa está.
+	 */
+	public static function campo_combo() {
+		global $product;
+		if ( ! $product instanceof WC_Product || empty( $_GET['combo'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$c = self::combo_por_id( absint( $_GET['combo'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! $c || ! in_array( $product->get_id(), $c['produtos'], true ) ) {
+			return;
+		}
+		$presentes = self::no_carrinho();
+		$feitos    = 0;
+		foreach ( $c['produtos'] as $id ) {
+			if ( ! empty( $presentes[ $id ] ) ) {
+				++$feitos;
+			}
+		}
+		$passo = min( count( $c['produtos'] ), $feitos + 1 );
+		echo '<input type="hidden" name="ga_combo" value="' . esc_attr( $c['id'] ) . '">';
+		echo '<div class="ga-combo-aviso"><strong>' . esc_html( $c['nome'] ) . ' — passo ' . (int) $passo . ' de ' . count( $c['produtos'] ) . ':</strong> preencha os dados abaixo e clique em adicionar. Em seguida levamos você ao próximo produto do combo.</div>';
+	}
+
+	/** Depois de adicionar um produto do combo, leva ao próximo que falta (ou ao carrinho). */
+	public static function proximo_do_combo( $url ) {
+		if ( empty( $_REQUEST['ga_combo'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return $url;
+		}
+		$c = self::combo_por_id( absint( $_REQUEST['ga_combo'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! $c ) {
+			return $url;
+		}
+		$presentes = self::no_carrinho();
+		foreach ( $c['produtos'] as $id ) {
+			if ( empty( $presentes[ $id ] ) ) {
+				wc_add_notice( 'Ótimo! Agora preencha os dados do próximo produto do combo para o desconto valer.', 'notice' );
+				return self::url_combo( $id, $c['id'] );
+			}
+		}
+		return wc_get_cart_url();
+	}
+
 	/** Aviso de um combo para a página do produto $produto_id. */
 	public static function aviso_produto() {
 		global $product;
@@ -300,7 +360,7 @@ class GuiaAstral_Combos {
 			foreach ( $faltam as $f ) {
 				$nome = self::nome_produto( $f );
 				if ( $nome ) {
-					$links[] = '<a href="' . esc_url( get_permalink( $f ) ) . '">' . esc_html( $nome ) . '</a>';
+					$links[] = '<a href="' . esc_url( self::url_combo( $f, $c['id'] ) ) . '">' . esc_html( $nome ) . '</a>';
 				}
 			}
 			if ( ! $links ) {
@@ -341,7 +401,7 @@ class GuiaAstral_Combos {
 			foreach ( $sem as $f ) {
 				$nome = self::nome_produto( $f );
 				if ( $nome ) {
-					$links[] = '<a href="' . esc_url( get_permalink( $f ) ) . '">' . esc_html( $nome ) . '</a>';
+					$links[] = '<a href="' . esc_url( self::url_combo( $f, $c['id'] ) ) . '">' . esc_html( $nome ) . '</a>';
 				}
 			}
 			if ( ! $links ) {
@@ -366,16 +426,16 @@ class GuiaAstral_Combos {
 			foreach ( $c['produtos'] as $id ) {
 				$nome = self::nome_produto( $id );
 				if ( $nome ) {
-					$itens .= '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( $nome ) . '</a></li>';
+					$itens .= '<li><a href="' . esc_url( self::url_combo( $id, $c['id'] ) ) . '">' . esc_html( $nome ) . '</a></li>';
 				}
 			}
-			$primeiro = get_permalink( $c['produtos'][0] );
+			$primeiro = self::url_combo( $c['produtos'][0], $c['id'] );
 			$pct      = $normal > 0 ? (int) round( $econ / $normal * 100 ) : 0;
 			$cards   .= '<div class="ga-combo-card"><span class="ga-combo-selo">Economize ' . esc_html( self::dinheiro( $econ ) ) . ( $pct ? ' (' . $pct . '%)' : '' ) . '</span>'
 				. '<h3>' . esc_html( $c['nome'] ) . '</h3><ul>' . $itens . '</ul>'
 				. '<p class="ga-combo-preco"><s>' . esc_html( self::dinheiro( $normal ) ) . '</s> <strong>' . esc_html( self::dinheiro( $c['preco'] ) ) . '</strong></p>'
 				. '<a class="ga-combo-botao" href="' . esc_url( $primeiro ) . '">Quero o combo</a>'
-				. '<p class="ga-combo-nota">Coloque os dois no carrinho e o desconto é aplicado sozinho.</p></div>';
+				. '<p class="ga-combo-nota">Você preenche os dados de um e depois do outro, e o desconto é aplicado sozinho no carrinho.</p></div>';
 		}
 		if ( ! $cards ) {
 			return '<span class="ga-vazio"></span>';
