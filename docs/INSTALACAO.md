@@ -171,6 +171,26 @@ Para gerar uma revolução solar de teste direto no servidor:
 sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral revolucao --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --ano 2027 --cidade-aniversario "São Paulo" --pais BR --saida /var/lib/guiaastral/dados/revolucao-teste.pdf'
 ```
 
+## 11. Previsões do Ano (janeiro a dezembro, mês a mês)
+
+1. **Textos:** com o FileZilla, envie a pasta `textos/previsoes` inteira para
+   `/var/lib/guiaastral/textos/previsoes` (são 145 arquivos `.md`). Depois, rode no SSH
+   (conectado ao servidor): `chown -R guiaastral: /var/lib/guiaastral/textos` e confira com
+   `sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral textos --previsoes'`
+   (deve mostrar 145 de 145).
+2. **WordPress:** atualize o plugin para a versão 0.7.0. Crie o produto **Produtos > Adicionar
+   novo**, nome "Previsões do Ano", endereço (slug) `previsoes-do-ano`, preço R$ 79,90, marque
+   **Virtual** e publique. Em **WooCommerce > GuiaAstral**, marque o produto em **Produtos de
+   previsões do ano** (e em nenhuma outra lista) e salve.
+3. A página do produto pede os dados de nascimento (hora opcional) e o ano (este ou o próximo).
+   O PDF chega por email com o nome "Previsões 2027 - Fulana.pdf".
+
+Para gerar previsões de teste direto no servidor:
+
+```
+sudo -u guiaastral bash -c 'set -a; . /etc/guiaastral/guiaastral.env; /opt/guiaastral/.venv/bin/guiaastral previsoes --nome "Ana" --data 1990-05-21 --hora 08:15 --cidade "Recife" --ano 2027 --pais BR --saida /var/lib/guiaastral/dados/previsoes-teste.pdf'
+```
+
 ## Atualizar depois de uma mudança no GitHub
 
 ```

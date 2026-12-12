@@ -111,3 +111,15 @@ def test_pedido_de_revolucao_solar():
     dados = api.fila.obter("4003").dados
     assert dados["produto"] == "revolucao" and dados["ano_revolucao"] == 2027
     assert dados["cidade_revolucao"]["nome"] == "São Paulo"
+
+
+def test_pedido_de_previsoes():
+    incompleto = json.dumps({**PEDIDO, "pedido_id": "5001", "produto": "previsoes"}).encode()
+    assert cliente.post("/pedidos", content=incompleto, headers=_assinado(incompleto)).status_code == 422
+    corpo = json.dumps(
+        {**PEDIDO, "pedido_id": "5002", "produto": "previsoes", "hora_nascimento": None, "ano_previsoes": 2027}
+    ).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 202
+    dados = api.fila.obter("5002").dados
+    assert dados["produto"] == "previsoes" and dados["ano_previsoes"] == 2027

@@ -29,7 +29,7 @@
 
 <!-- wp:buttons {"style":{"spacing":{"margin":{"top":"30px"}}}} -->
 <div class="wp-block-buttons" style="margin-top:30px"><!-- wp:button {"className":"ga-botao"} -->
-<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?post_type=product&amp;p=14">Já quero o Mapa Completo · R$ 89,90</a></div>
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/produto/mapa-astral-completo/">Já quero o Mapa Completo · R$ 89,90</a></div>
 <!-- /wp:button -->
 
 <!-- wp:button {"className":"is-style-outline ga-botao-contorno"} -->

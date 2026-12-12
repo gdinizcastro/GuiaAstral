@@ -144,3 +144,33 @@ h4 {
 .areas-ano .barra .rotulo { width: 50mm; padding-right: 2mm; }
 .areas-ano .barra .pct { width: 32mm; font-size: 8.5pt; padding-left: 2mm; }
 .roda-rs { width: 92mm; height: 92mm; }
+
+/* ---------- Previsões do Ano ---------- */
+.linha-tempo { margin: 4mm 0 6mm; font-size: 8.5pt; }
+.lt-linha { display: flex; align-items: center; height: 6.2mm; border-bottom: 0.4px solid #eee8dc; }
+.lt-cabecalho { height: 5mm; border-bottom: 1px solid var(--dourado); }
+.lt-rotulo { width: 44mm; padding-right: 2mm; color: var(--noite); white-space: nowrap; overflow: hidden; }
+.lt-trilho { flex: 1; position: relative; height: 100%; }
+.lt-mes { position: absolute; top: 0.6mm; width: 8.33%; text-align: center; color: var(--cinza); font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.04em; }
+.lt-grade { position: absolute; top: 0; bottom: 0; border-left: 0.4px dashed #e2d9c6; }
+.lt-barra { position: absolute; top: 1.7mm; height: 2.8mm; border-radius: 1.4mm; }
+.lt-conjuncao { background: var(--dourado); }
+.lt-harmonia { background: #7d9b62; }
+.lt-tensao { background: #c47a5a; }
+.lt-pico { position: absolute; top: 1.5mm; width: 2.6mm; height: 2.6mm; margin-left: -1.3mm; background: var(--noite); transform: rotate(45deg); }
+.lt-legenda { margin-top: 2mm; font-size: 8pt; color: var(--cinza); text-align: left; }
+.lt-amostra { display: inline-block; width: 6mm; height: 2.4mm; border-radius: 1.2mm; margin: 0 1mm 0 3mm; vertical-align: middle; }
+.lt-pico-legenda { display: inline-block; width: 2.2mm; height: 2.2mm; background: var(--noite); transform: rotate(45deg); margin: 0 1.5mm 0 4mm; vertical-align: middle; }
+ol.grandes { padding-left: 6mm; margin: 2mm 0 4mm; }
+ol.grandes li { margin-bottom: 2mm; }
+ul.datas { margin: 0 0 3mm; padding-left: 6mm; }
+.quando { font-size: 9.5pt; color: var(--noite-2); background: #fbf7f0; padding: 2mm 3mm; border-radius: 2mm; text-align: left; }
+.mes { break-inside: avoid-page; margin-bottom: 6mm; padding-bottom: 2mm; border-bottom: 0.5px solid #e6e0d4; }
+.mes h3 { margin-top: 5mm; }
+.clima { font-family: "Lato", "DejaVu Sans", sans-serif; font-size: 8.5pt; font-weight: 700; padding: 0.6mm 2.5mm; border-radius: 3mm; margin-left: 2mm; vertical-align: middle; letter-spacing: 0.03em; }
+.clima-oportunidades { background: #e7efdf; color: #4f6b3a; }
+.clima-ajustes { background: #f6e3d9; color: #9a4f30; }
+.clima-transformacao { background: #f3e9d2; color: var(--dourado-escuro); }
+.clima-tranquilo { background: #e5ecf3; color: #4f6b8a; }
+ul.mes-itens { list-style: none; padding: 0; margin: 2mm 0 0; }
+ul.mes-itens li { margin-bottom: 2mm; padding-left: 1mm; }

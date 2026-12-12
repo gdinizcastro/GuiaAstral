@@ -43,7 +43,7 @@
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
-<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?post_type=product&amp;p=14">Quero esse</a></div>
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/produto/mapa-astral-completo/">Quero esse</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>
@@ -75,7 +75,7 @@
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
-<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?product=sinastria-amorosa">Quero esse</a></div>
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/produto/sinastria-amorosa/">Quero esse</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>
@@ -107,7 +107,7 @@
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
-<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/?product=revolucao-solar">Quero esse</a></div>
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/produto/revolucao-solar/">Quero esse</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>
@@ -119,8 +119,8 @@
 <figure class="wp-block-image size-full ga-produto-imagem"><img src="<?php echo guiaastral_img( 'previsoes.jpg' ); ?>" alt=""/></figure>
 <!-- /wp:image -->
 
-<!-- wp:paragraph {"className":"ga-produto-selo ga-selo-breve"} -->
-<p class="ga-produto-selo ga-selo-breve">Em breve</p>
+<!-- wp:paragraph {"className":"ga-produto-selo ga-selo-disponivel"} -->
+<p class="ga-produto-selo ga-selo-disponivel">Disponível</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:group {"className":"ga-produto-corpo","layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
@@ -129,17 +129,17 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"className":"ga-produto-texto","fontSize":"pequeno"} -->
-<p class="ga-produto-texto has-pequeno-font-size">Os trânsitos mais importantes dos próximos 12 meses para você.</p>
+<p class="ga-produto-texto has-pequeno-font-size">Seu ano de janeiro a dezembro, mês a mês, com as datas das grandes fases.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:group {"className":"ga-produto-rodape","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group ga-produto-rodape"><!-- wp:paragraph {"className":"ga-preco"} -->
-<p class="ga-preco">[preço]</p>
+<p class="ga-preco">R$ 79,90</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
-<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-outline ga-botao-escuro"} -->
-<div class="wp-block-button is-style-outline ga-botao-escuro"><a class="wp-block-button__link wp-element-button" href="#avise-me">Avise-me</a></div>
+<div class="wp-block-buttons"><!-- wp:button {"className":"ga-botao"} -->
+<div class="wp-block-button ga-botao"><a class="wp-block-button__link wp-element-button" href="/produto/previsoes-do-ano/">Quero esse</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>

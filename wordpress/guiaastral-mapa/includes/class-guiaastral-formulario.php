@@ -11,6 +11,7 @@ class GuiaAstral_Formulario {
 	const META_PRODUTO   = '_guiaastral_mapa';
 	const META_SINASTRIA = '_guiaastral_sinastria';
 	const META_REVOLUCAO = '_guiaastral_revolucao';
+	const META_PREVISOES = '_guiaastral_previsoes';
 	const META_DADOS     = '_guiaastral_dados';
 
 	public static function iniciar() {
@@ -41,7 +42,7 @@ class GuiaAstral_Formulario {
 		return $produto->get_parent_id() ? $produto->get_parent_id() : $produto->get_id();
 	}
 
-	/** Produto que pede dados de nascimento: mapa astral, sinastria ou revolução solar. */
+	/** Produto que pede dados de nascimento: mapa astral, sinastria, revolução solar ou previsões. */
 	public static function e_produto_de_mapa( $produto ) {
 		$id = self::id_base( $produto );
 		if ( ! $id ) {
@@ -50,7 +51,8 @@ class GuiaAstral_Formulario {
 		return in_array( $id, GuiaAstral_Config::produtos(), true )
 			|| 'yes' === get_post_meta( $id, self::META_PRODUTO, true )
 			|| self::e_produto_de_sinastria( $id )
-			|| self::e_produto_de_revolucao( $id );
+			|| self::e_produto_de_revolucao( $id )
+			|| self::e_produto_de_previsoes( $id );
 	}
 
 	/** Produto de sinastria: pede os dados de duas pessoas. */
@@ -73,15 +75,33 @@ class GuiaAstral_Formulario {
 			|| 'yes' === get_post_meta( $id, self::META_REVOLUCAO, true );
 	}
 
+	/** Produto de previsões do ano: pede também o ano (janeiro a dezembro). */
+	public static function e_produto_de_previsoes( $produto ) {
+		$id = self::id_base( $produto );
+		if ( ! $id ) {
+			return false;
+		}
+		return in_array( $id, GuiaAstral_Config::produtos_previsoes(), true )
+			|| 'yes' === get_post_meta( $id, self::META_PREVISOES, true );
+	}
+
+	/** Os dados guardados no pedido são de previsões do ano? */
+	public static function e_previsoes( array $d ) {
+		return isset( $d['tipo'] ) && 'previsoes' === $d['tipo'] && ! empty( $d['previsoes'] );
+	}
+
 	/** Os dados guardados no pedido são de uma revolução solar? */
 	public static function e_revolucao( array $d ) {
 		return isset( $d['tipo'] ) && 'revolucao' === $d['tipo'] && ! empty( $d['revolucao'] );
 	}
 
-	/** Tipo de produto para a leitura do formulário: 'mapa', 'sinastria' ou 'revolucao'. */
+	/** Tipo de produto para a leitura do formulário: 'mapa', 'sinastria', 'revolucao' ou 'previsoes'. */
 	public static function tipo_do_produto( $produto ) {
 		if ( self::e_produto_de_sinastria( $produto ) ) {
 			return 'sinastria';
+		}
+		if ( self::e_produto_de_previsoes( $produto ) ) {
+			return 'previsoes';
 		}
 		return self::e_produto_de_revolucao( $produto ) ? 'revolucao' : 'mapa';
 	}
@@ -98,6 +118,9 @@ class GuiaAstral_Formulario {
 		}
 		if ( self::e_revolucao( $d ) ) {
 			return sprintf( 'Revolução Solar %d de %s', $d['revolucao']['ano'], $d['nome'] );
+		}
+		if ( self::e_previsoes( $d ) ) {
+			return sprintf( 'Previsões %d de %s', $d['previsoes']['ano'], $d['nome'] );
 		}
 		return sprintf( 'Mapa astral de %s', $d['nome'] );
 	}
@@ -126,12 +149,20 @@ class GuiaAstral_Formulario {
 				'description' => 'Pede os dados de nascimento, o ano e a cidade do aniversário e gera o PDF da Revolução Solar.',
 			)
 		);
+		woocommerce_wp_checkbox(
+			array(
+				'id'          => self::META_PREVISOES,
+				'label'       => 'Produto de previsões do ano',
+				'description' => 'Pede os dados de nascimento e o ano e gera o PDF das Previsões do Ano.',
+			)
+		);
 	}
 
 	public static function salvar_produto( $produto ) {
 		$produto->update_meta_data( self::META_PRODUTO, isset( $_POST[ self::META_PRODUTO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_SINASTRIA, isset( $_POST[ self::META_SINASTRIA ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_REVOLUCAO, isset( $_POST[ self::META_REVOLUCAO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
+		$produto->update_meta_data( self::META_PREVISOES, isset( $_POST[ self::META_PREVISOES ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 	}
 
 	// ---------- Página do produto ----------
@@ -188,6 +219,10 @@ class GuiaAstral_Formulario {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber a Revolução Solar', true );
 			self::campos_aniversario();
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se a Revolução Solar for de outra pessoa, que ela autorizou o uso destes dados.';
+		} elseif ( self::e_produto_de_previsoes( $product ) ) {
+			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber as previsões' );
+			self::campos_ano_previsoes();
+			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se as previsões forem de outra pessoa, que ela autorizou o uso destes dados.';
 		} else {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o mapa' );
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se o mapa for de outra pessoa, que ela autorizou o uso destes dados.';
@@ -282,6 +317,33 @@ class GuiaAstral_Formulario {
 		<?php
 	}
 
+	/** Anos que podem ser escolhidos nas previsões (este e o próximo). */
+	public static function anos_previsoes() {
+		$ano = (int) wp_date( 'Y' );
+		return array( $ano, $ano + 1 );
+	}
+
+	/** Ano das previsões. A partir de outubro, sugere o ano seguinte. */
+	private static function campos_ano_previsoes() {
+		$ano_atual = (int) wp_date( 'Y' );
+		$sugerido  = (int) wp_date( 'n' ) >= 10 ? $ano_atual + 1 : $ano_atual;
+		$escolhido = absint( self::valor( 'guiaastral_pv_ano' ) );
+		?>
+		<fieldset class="guiaastral-form ga-pessoa ga-ano-previsoes">
+			<legend>Ano das previsões</legend>
+			<p class="ga-campo">
+				<label for="ga4-ano">Qual ano você quer conhecer?</label>
+				<select id="ga4-ano" name="guiaastral_pv_ano" required>
+					<?php foreach ( self::anos_previsoes() as $ano ) : ?>
+					<option value="<?php echo esc_attr( $ano ); ?>" <?php selected( $escolhido ? $escolhido : $sugerido, $ano ); ?>><?php echo esc_html( $ano ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<span class="ga-ajuda">As previsões vão de janeiro a dezembro do ano escolhido, com as datas de cada fase.</span>
+			</p>
+		</fieldset>
+		<?php
+	}
+
 	// ---------- Validação e carrinho ----------
 
 	/**
@@ -331,8 +393,9 @@ class GuiaAstral_Formulario {
 	 * Lê e valida os campos enviados. Devolve o array de dados ou uma lista de erros.
 	 * Na sinastria, os dados da pessoa 1 ficam no primeiro nível e os da pessoa 2 em 'pessoa2'.
 	 * Na revolução solar, o ano e a cidade do aniversário ficam em 'revolucao'.
+	 * Nas previsões do ano, o ano fica em 'previsoes'.
 	 *
-	 * @param string|bool $tipo 'mapa', 'sinastria' ou 'revolucao' (true = sinastria, por compatibilidade).
+	 * @param string|bool $tipo 'mapa', 'sinastria', 'revolucao' ou 'previsoes' (true = sinastria, por compatibilidade).
 	 * @return array{dados: ?array, erros: string[]}
 	 */
 	public static function ler_formulario( $tipo = 'mapa' ) {
@@ -371,6 +434,18 @@ class GuiaAstral_Formulario {
 					'cidade'      => $cidade,
 					'geonames_id' => $geo_id,
 				);
+			}
+		}
+		if ( 'previsoes' === $tipo ) {
+			$ano = absint( self::valor( 'guiaastral_pv_ano' ) );
+			if ( ! in_array( $ano, self::anos_previsoes(), true ) ) {
+				$erros[] = 'Escolha o ano das previsões.';
+			} elseif ( $dados && $ano <= (int) substr( $dados['data'], 0, 4 ) ) {
+				$erros[] = 'O ano das previsões precisa ser depois do ano de nascimento.';
+			}
+			if ( $dados && ! $erros ) {
+				$dados['tipo']      = 'previsoes';
+				$dados['previsoes'] = array( 'ano' => $ano );
 			}
 		}
 		if ( '1' !== self::valor( 'guiaastral_autorizacao' ) ) {
@@ -423,6 +498,13 @@ class GuiaAstral_Formulario {
 				'Revolução Solar de' => $d['nome'],
 				'Nascimento'         => self::nascimento_visivel( $d ) . ', ' . $d['cidade'],
 				'Aniversário'        => sprintf( '%d, em %s', $d['revolucao']['ano'], $d['revolucao']['cidade'] ),
+			);
+		}
+		if ( self::e_previsoes( $d ) ) {
+			return array(
+				'Previsões de' => $d['nome'],
+				'Nascimento'   => self::nascimento_visivel( $d ) . ', ' . $d['cidade'],
+				'Ano'          => (string) $d['previsoes']['ano'],
 			);
 		}
 		return array(

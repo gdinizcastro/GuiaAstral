@@ -13,6 +13,7 @@ from weasyprint import HTML
 from markupsafe import escape
 
 from .calculo import Mapa
+from .previsoes import Previsoes, data_curta, data_extenso
 from .revolucao import AREAS_CASAS, Revolucao, chave_casa
 from .sinastria import Sinastria
 from .textos import Textos, chave_planeta_casa
@@ -109,4 +110,30 @@ def montar_html_revolucao(revolucao: Revolucao, textos: Textos, pasta_marca: Pat
 
 def gerar_pdf_revolucao(revolucao: Revolucao, textos: Textos, pasta_marca: Path) -> bytes:
     html = montar_html_revolucao(revolucao, textos, pasta_marca)
+    return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()
+
+
+def montar_html_previsoes(previsoes: Previsoes, textos: Textos, pasta_marca: Path) -> str:
+    logo = Path(pasta_marca) / "logo.png"
+
+    def texto_clima(mes) -> str | None:
+        """Cada clima tem variações; os meses com o mesmo clima recebem textos diferentes."""
+        anteriores = sum(1 for m in previsoes.meses[: mes.numero - 1] if m.clima == mes.clima)
+        variacao = anteriores % 3 + 1
+        return textos(f"previsoes/clima/{mes.clima}-{variacao}")
+
+    return _ambiente.get_template("previsoes.html").render(
+        p=previsoes,
+        d=previsoes.dados,
+        texto=textos,
+        texto_clima=texto_clima,
+        data_curta=data_curta,
+        data_extenso=data_extenso,
+        logo=_data_uri(logo.read_bytes(), "image/png") if logo.is_file() else None,
+        gerado_em=date.today().strftime("%d/%m/%Y"),
+    )
+
+
+def gerar_pdf_previsoes(previsoes: Previsoes, textos: Textos, pasta_marca: Path) -> bytes:
+    html = montar_html_previsoes(previsoes, textos, pasta_marca)
     return HTML(string=html, base_url=str(PASTA_MODELOS)).write_pdf()

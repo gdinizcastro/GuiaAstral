@@ -110,3 +110,22 @@ def html_email_revolucao(destinatario: str, nome: str, ano: int, url_logo: str |
   <p>Com carinho,<br>Equipe GuiaAstral</p>
   <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
 </div>"""
+
+
+def html_email_previsoes(destinatario: str, nome: str, ano: int, url_logo: str | None = None) -> str:
+    primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
+    if destinatario.strip().lower() == nome.strip().lower():
+        frase = f"Suas <strong>Previsões {ano}</strong> estão prontas e seguem em anexo, em PDF."
+    else:
+        frase = f"As <strong>Previsões {ano} de {escape(nome)}</strong> estão prontas e seguem em anexo, em PDF."
+    return f"""\
+<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px; line-height: 1.5;">
+  {faixa_logo(url_logo)}
+  <p>Olá, {primeiro_nome}!</p>
+  <p>{frase}</p>
+  <p>Uma dica: leia a visão geral agora e guarde o arquivo. No começo de cada mês, abra a
+  página daquele mês para ver o que está em movimento no seu céu. Se tiver qualquer dúvida
+  ou problema com o arquivo, é só responder a este email.</p>
+  <p>Com carinho,<br>Equipe GuiaAstral</p>
+  <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
+</div>"""
