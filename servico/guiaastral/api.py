@@ -10,6 +10,9 @@ Rotas:
   GET  /imagens/{nome}     -> imagem da roda usada no email do mapa grátis (público)
   GET  /marca/logo.png     -> logo para os emails (público)
   GET  /diario?data=...    -> horóscopo dos 12 signos e energias do dia (público)
+  POST /clientes           -> email de quem comprou entra na lista da Brevo (assinado)
+  POST /diario/inscrever   -> inscrição no "Receba todo dia" (assinado)
+  GET|POST /diario/cancelar?e=...&t=... -> cancela o envio (link assinado, no email)
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ from datetime import date, timedelta
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr, Field, ValidationError, model_validator
 
@@ -35,6 +38,15 @@ from .cidades import ErroCidade, buscar_cidades, cidade_por_id, configurar_cache
 from .diario import CacheDiario, hoje
 from .config import Config
 from .gratis import Limite, pasta_imagens, processar_lead, resumo_gratis
+from .inscritos import (
+    Agendador,
+    Inscritos,
+    cancelar_inscricao,
+    inscrever_e_dar_boas_vindas,
+    pagina_cancelamento,
+    token_valido,
+)
+from .listas import adicionar_contato
 from .pedidos import Fila
 from .textos import Textos
 
@@ -47,12 +59,16 @@ config = Config.do_ambiente()
 fila = Fila(config)
 limite_gratis = Limite(config.limite_gratis_hora)
 diario = CacheDiario(config.pasta_textos)
+inscritos = Inscritos(config)
+agendador = Agendador(config, inscritos, diario)
 
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI):
     fila.iniciar()
+    agendador.iniciar()
     yield
+    agendador.parar()
     fila.parar()
 
 
@@ -213,6 +229,67 @@ async def conteudo_do_dia(data: str | None = Query(default=None, pattern=r"^\d{4
         raise HTTPException(422, "data fora do intervalo permitido")
     resultado = await run_in_threadpool(diario.obter, dia)
     return JSONResponse(resultado, headers={"Cache-Control": "public, max-age=600"})
+
+
+class ClienteEntrada(BaseModel):
+    email: EmailStr
+    nome: str = Field(default="", max_length=120)
+
+
+SIGNOS_VALIDOS = (
+    "aries", "touro", "gemeos", "cancer", "leao", "virgem",
+    "libra", "escorpiao", "sagitario", "capricornio", "aquario", "peixes",
+)
+
+
+class InscricaoEntrada(BaseModel):
+    nome: str = Field(min_length=1, max_length=80)
+    email: EmailStr
+    signo: Literal[SIGNOS_VALIDOS]  # type: ignore[valid-type]
+    consentimento: Literal[True]
+
+
+@app.post("/clientes", status_code=202)
+async def novo_cliente(request: Request):
+    corpo = await verificar_assinatura(request)
+    try:
+        cliente = ClienteEntrada.model_validate_json(corpo)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+    # Síncrono de propósito: se a Brevo falhar, o WordPress recebe 502 e tenta de novo depois.
+    ok = await run_in_threadpool(
+        adicionar_contato, config, config.brevo_lista_clientes, str(cliente.email), cliente.nome.strip()
+    )
+    if not ok:
+        raise HTTPException(502, "não foi possível colocar o contato na lista da Brevo")
+    return {"ok": True}
+
+
+@app.post("/diario/inscrever", status_code=202)
+async def inscrever_diario(request: Request, tarefas: BackgroundTasks):
+    corpo = await verificar_assinatura(request)
+    try:
+        entrada = InscricaoEntrada.model_validate_json(corpo)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+    email = str(entrada.email).strip().lower()
+    nova = await run_in_threadpool(inscritos.inscrever, email, entrada.nome.strip(), entrada.signo)
+    if nova:
+        tarefas.add_task(inscrever_e_dar_boas_vindas, config, inscritos, diario, email, entrada.nome.strip(), entrada.signo)
+    return {"ok": True, "nova": nova}
+
+
+@app.api_route("/diario/cancelar", methods=["GET", "POST"], response_class=HTMLResponse)
+async def cancelar_diario(e: str = Query(default="", max_length=200), t: str = Query(default="", max_length=64)):
+    if not token_valido(config.segredo_webhook, e, t):
+        return HTMLResponse(
+            pagina_cancelamento("Link inválido", "Este link de cancelamento não é válido. Responda a um dos nossos emails e cancelamos para você."),
+            status_code=400,
+        )
+    await run_in_threadpool(cancelar_inscricao, config, inscritos, e)
+    return HTMLResponse(
+        pagina_cancelamento("Pronto, cancelado", "Você não vai mais receber o horóscopo diário por email. Se foi sem querer, é só se inscrever de novo no site.")
+    )
 
 
 @app.get("/cidades")

@@ -21,6 +21,7 @@ def enviar_email(
     assunto: str,
     html: str,
     anexo: tuple[str, bytes] | None = None,  # (nome do arquivo, conteúdo)
+    cabecalhos: dict[str, str] | None = None,
 ) -> str:
     """Envia o email e devolve o id da mensagem na Brevo."""
     if not chave_api:
@@ -31,6 +32,8 @@ def enviar_email(
         "subject": assunto,
         "htmlContent": html,
     }
+    if cabecalhos:
+        corpo["headers"] = cabecalhos
     if anexo:
         corpo["attachment"] = [
             {"name": anexo[0], "content": base64.b64encode(anexo[1]).decode()}
