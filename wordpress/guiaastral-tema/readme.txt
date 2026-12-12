@@ -33,3 +33,6 @@ Páginas dos produtos sem a aba Avaliações (entra a seção "O que nossos clie
 
 == 1.0.10 ==
 Subtítulos de Revolução Solar e Previsões do Ano no menu Soluções agora têm a mesma cor cinza dos outros itens.
+
+== 1.0.11 ==
+Mapa do Dinheiro disponível (R$ 79,90): card em "Nossas soluções", item no menu Soluções, link no rodapé e na barra lateral do blog, todos para /produto/mapa-do-dinheiro/ (precisa do plugin 0.10.0).

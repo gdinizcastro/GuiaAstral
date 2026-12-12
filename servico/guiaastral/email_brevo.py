@@ -129,3 +129,22 @@ def html_email_previsoes(destinatario: str, nome: str, ano: int, url_logo: str |
   <p>Com carinho,<br>Equipe GuiaAstral</p>
   <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
 </div>"""
+
+
+def html_email_dinheiro(destinatario: str, nome: str, url_logo: str | None = None) -> str:
+    primeiro_nome = escape(destinatario.split()[0]) if destinatario.split() else ""
+    if destinatario.strip().lower() == nome.strip().lower():
+        frase = "Seu <strong>Mapa do Dinheiro</strong> está pronto e segue em anexo, em PDF."
+    else:
+        frase = f"O <strong>Mapa do Dinheiro de {escape(nome)}</strong> está pronto e segue em anexo, em PDF."
+    return f"""\
+<div style="font-family: Arial, sans-serif; font-size: 15px; color: #2a2a33; max-width: 560px; line-height: 1.5;">
+  {faixa_logo(url_logo)}
+  <p>Olá, {primeiro_nome}!</p>
+  <p>{frase}</p>
+  <p>Uma dica: comece pelo seu perfil e pelos caminhos de prosperidade, e depois leia o resto
+  com calma. Vale reler quando estiver pensando em mudar de trabalho ou organizar as finanças.
+  Se tiver qualquer dúvida ou problema com o arquivo, é só responder a este email.</p>
+  <p>Com carinho,<br>Equipe GuiaAstral</p>
+  <p style="font-size: 12px; color: #888;">guiaastral.shop</p>
+</div>"""

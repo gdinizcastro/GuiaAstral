@@ -12,6 +12,7 @@ class GuiaAstral_Formulario {
 	const META_SINASTRIA = '_guiaastral_sinastria';
 	const META_REVOLUCAO = '_guiaastral_revolucao';
 	const META_PREVISOES = '_guiaastral_previsoes';
+	const META_DINHEIRO  = '_guiaastral_dinheiro';
 	const META_DADOS     = '_guiaastral_dados';
 
 	public static function iniciar() {
@@ -52,7 +53,8 @@ class GuiaAstral_Formulario {
 			|| 'yes' === get_post_meta( $id, self::META_PRODUTO, true )
 			|| self::e_produto_de_sinastria( $id )
 			|| self::e_produto_de_revolucao( $id )
-			|| self::e_produto_de_previsoes( $id );
+			|| self::e_produto_de_previsoes( $id )
+			|| self::e_produto_de_dinheiro( $id );
 	}
 
 	/** Produto de sinastria: pede os dados de duas pessoas. */
@@ -85,6 +87,21 @@ class GuiaAstral_Formulario {
 			|| 'yes' === get_post_meta( $id, self::META_PREVISOES, true );
 	}
 
+	/** Produto de mapa do dinheiro: pede os dados de nascimento com hora obrigatória. */
+	public static function e_produto_de_dinheiro( $produto ) {
+		$id = self::id_base( $produto );
+		if ( ! $id ) {
+			return false;
+		}
+		return in_array( $id, GuiaAstral_Config::produtos_dinheiro(), true )
+			|| 'yes' === get_post_meta( $id, self::META_DINHEIRO, true );
+	}
+
+	/** Os dados guardados no pedido são de um mapa do dinheiro? */
+	public static function e_dinheiro( array $d ) {
+		return isset( $d['tipo'] ) && 'dinheiro' === $d['tipo'];
+	}
+
 	/** Os dados guardados no pedido são de previsões do ano? */
 	public static function e_previsoes( array $d ) {
 		return isset( $d['tipo'] ) && 'previsoes' === $d['tipo'] && ! empty( $d['previsoes'] );
@@ -95,13 +112,16 @@ class GuiaAstral_Formulario {
 		return isset( $d['tipo'] ) && 'revolucao' === $d['tipo'] && ! empty( $d['revolucao'] );
 	}
 
-	/** Tipo de produto para a leitura do formulário: 'mapa', 'sinastria', 'revolucao' ou 'previsoes'. */
+	/** Tipo de produto para a leitura do formulário: 'mapa', 'sinastria', 'revolucao', 'previsoes' ou 'dinheiro'. */
 	public static function tipo_do_produto( $produto ) {
 		if ( self::e_produto_de_sinastria( $produto ) ) {
 			return 'sinastria';
 		}
 		if ( self::e_produto_de_previsoes( $produto ) ) {
 			return 'previsoes';
+		}
+		if ( self::e_produto_de_dinheiro( $produto ) ) {
+			return 'dinheiro';
 		}
 		return self::e_produto_de_revolucao( $produto ) ? 'revolucao' : 'mapa';
 	}
@@ -121,6 +141,9 @@ class GuiaAstral_Formulario {
 		}
 		if ( self::e_previsoes( $d ) ) {
 			return sprintf( 'Previsões %d de %s', $d['previsoes']['ano'], $d['nome'] );
+		}
+		if ( self::e_dinheiro( $d ) ) {
+			return sprintf( 'Mapa do Dinheiro de %s', $d['nome'] );
 		}
 		return sprintf( 'Mapa astral de %s', $d['nome'] );
 	}
@@ -156,6 +179,13 @@ class GuiaAstral_Formulario {
 				'description' => 'Pede os dados de nascimento e o ano e gera o PDF das Previsões do Ano.',
 			)
 		);
+		woocommerce_wp_checkbox(
+			array(
+				'id'          => self::META_DINHEIRO,
+				'label'       => 'Produto de mapa do dinheiro',
+				'description' => 'Pede os dados de nascimento (com hora) e gera o PDF do Mapa do Dinheiro.',
+			)
+		);
 	}
 
 	public static function salvar_produto( $produto ) {
@@ -163,6 +193,7 @@ class GuiaAstral_Formulario {
 		$produto->update_meta_data( self::META_SINASTRIA, isset( $_POST[ self::META_SINASTRIA ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_REVOLUCAO, isset( $_POST[ self::META_REVOLUCAO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 		$produto->update_meta_data( self::META_PREVISOES, isset( $_POST[ self::META_PREVISOES ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
+		$produto->update_meta_data( self::META_DINHEIRO, isset( $_POST[ self::META_DINHEIRO ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification -- o WooCommerce já verificou.
 	}
 
 	// ---------- Página do produto ----------
@@ -223,6 +254,9 @@ class GuiaAstral_Formulario {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber as previsões' );
 			self::campos_ano_previsoes();
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se as previsões forem de outra pessoa, que ela autorizou o uso destes dados.';
+		} elseif ( self::e_produto_de_dinheiro( $product ) ) {
+			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o Mapa do Dinheiro', 'A hora exata é necessária para calcular as casas do dinheiro e a Parte da Fortuna. Ela costuma estar na certidão de nascimento.' );
+			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se o Mapa do Dinheiro for de outra pessoa, que ela autorizou o uso destes dados.';
 		} else {
 			self::campos_pessoa( 'guiaastral', 'ga', 'Dados de nascimento', 'Nome completo de quem vai receber o mapa' );
 			$autorizacao = 'Declaro que tenho 18 anos ou mais e, se o mapa for de outra pessoa, que ela autorizou o uso destes dados.';
@@ -238,9 +272,11 @@ class GuiaAstral_Formulario {
 	/**
 	 * Campos de uma pessoa. $campo é o prefixo dos nomes enviados (guiaastral, guiaastral2)
 	 * e $id o prefixo dos ids no HTML (ga, ga2), que o formulario.js usa.
+	 * $hora_obrigatoria: true (texto da revolução solar) ou o texto de ajuda que explica por que a hora é obrigatória.
 	 */
 	private static function campos_pessoa( $campo, $id, $legenda, $rotulo_nome, $hora_obrigatoria = false ) {
-		$hoje = wp_date( 'Y-m-d' );
+		$hoje       = wp_date( 'Y-m-d' );
+		$ajuda_hora = is_string( $hora_obrigatoria ) ? $hora_obrigatoria : 'A hora exata é necessária para calcular as casas do seu ano. Ela costuma estar na certidão de nascimento.';
 		?>
 		<fieldset class="guiaastral-form ga-pessoa" data-prefixo="<?php echo esc_attr( $id ); ?>">
 			<legend><?php echo esc_html( $legenda ); ?></legend>
@@ -261,7 +297,7 @@ class GuiaAstral_Formulario {
 				</p>
 			</div>
 			<?php if ( $hora_obrigatoria ) : ?>
-			<p class="ga-opcao"><span class="ga-ajuda">A hora exata é necessária para calcular as casas do seu ano. Ela costuma estar na certidão de nascimento.</span></p>
+			<p class="ga-opcao"><span class="ga-ajuda"><?php echo esc_html( $ajuda_hora ); ?></span></p>
 			<?php else : ?>
 			<p class="ga-opcao">
 				<label><input type="checkbox" id="<?php echo esc_attr( $id ); ?>-sem-hora" name="<?php echo esc_attr( $campo ); ?>_sem_hora" value="1" <?php checked( '1', self::valor( $campo . '_sem_hora' ) ); ?>>
@@ -352,6 +388,7 @@ class GuiaAstral_Formulario {
 	 * @return array{dados: ?array, erros: string[]}
 	 */
 	private static function ler_pessoa( $campo, $quem, $hora_obrigatoria = false ) {
+		// $hora_obrigatoria: false, ou o nome do produto que precisa da hora (ex.: 'a Revolução Solar').
 		$erros    = array();
 		$nome     = self::valor( $campo . '_nome' );
 		$data     = self::valor( $campo . '_data' );
@@ -371,7 +408,7 @@ class GuiaAstral_Formulario {
 			$hora = null;
 		} elseif ( ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $hora ) ) {
 			$erros[] = $hora_obrigatoria
-				? 'Informe a hora de nascimento: ela é necessária para calcular a Revolução Solar.'
+				? 'Informe a hora de nascimento: ela é necessária para calcular ' . $hora_obrigatoria . '.'
 				: 'Informe a hora de nascimento' . $quem . ' ou marque “Não sei a hora do nascimento”.';
 		}
 		if ( ! $geo_id || '' === $cidade ) {
@@ -393,9 +430,9 @@ class GuiaAstral_Formulario {
 	 * Lê e valida os campos enviados. Devolve o array de dados ou uma lista de erros.
 	 * Na sinastria, os dados da pessoa 1 ficam no primeiro nível e os da pessoa 2 em 'pessoa2'.
 	 * Na revolução solar, o ano e a cidade do aniversário ficam em 'revolucao'.
-	 * Nas previsões do ano, o ano fica em 'previsoes'.
+	 * Nas previsões do ano, o ano fica em 'previsoes'. No mapa do dinheiro, 'tipo' = 'dinheiro'.
 	 *
-	 * @param string|bool $tipo 'mapa', 'sinastria', 'revolucao' ou 'previsoes' (true = sinastria, por compatibilidade).
+	 * @param string|bool $tipo 'mapa', 'sinastria', 'revolucao', 'previsoes' ou 'dinheiro' (true = sinastria, por compatibilidade).
 	 * @return array{dados: ?array, erros: string[]}
 	 */
 	public static function ler_formulario( $tipo = 'mapa' ) {
@@ -405,7 +442,11 @@ class GuiaAstral_Formulario {
 			$tipo = 'mapa';
 		}
 		$sinastria = 'sinastria' === $tipo;
-		$p1        = self::ler_pessoa( 'guiaastral', $sinastria ? ' da pessoa 1' : '', 'revolucao' === $tipo );
+		$hora_obr  = array(
+			'revolucao' => 'a Revolução Solar',
+			'dinheiro'  => 'o Mapa do Dinheiro',
+		);
+		$p1        = self::ler_pessoa( 'guiaastral', $sinastria ? ' da pessoa 1' : '', $hora_obr[ $tipo ] ?? false );
 		$erros     = $p1['erros'];
 		$dados     = $p1['dados'];
 		if ( $sinastria ) {
@@ -447,6 +488,9 @@ class GuiaAstral_Formulario {
 				$dados['tipo']      = 'previsoes';
 				$dados['previsoes'] = array( 'ano' => $ano );
 			}
+		}
+		if ( 'dinheiro' === $tipo && $dados ) {
+			$dados['tipo'] = 'dinheiro';
 		}
 		if ( '1' !== self::valor( 'guiaastral_autorizacao' ) ) {
 			$erros[] = 'Confirme a autorização para uso dos dados de nascimento.';
@@ -505,6 +549,13 @@ class GuiaAstral_Formulario {
 				'Previsões de' => $d['nome'],
 				'Nascimento'   => self::nascimento_visivel( $d ) . ', ' . $d['cidade'],
 				'Ano'          => (string) $d['previsoes']['ano'],
+			);
+		}
+		if ( self::e_dinheiro( $d ) ) {
+			return array(
+				'Mapa do Dinheiro de' => $d['nome'],
+				'Nascimento'          => self::nascimento_visivel( $d ),
+				'Cidade'              => $d['cidade'],
 			);
 		}
 		return array(

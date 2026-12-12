@@ -123,3 +123,12 @@ def test_pedido_de_previsoes():
     assert r.status_code == 202
     dados = api.fila.obter("5002").dados
     assert dados["produto"] == "previsoes" and dados["ano_previsoes"] == 2027
+
+
+def test_pedido_de_mapa_do_dinheiro():
+    sem_hora = json.dumps({**PEDIDO, "pedido_id": "6001", "produto": "dinheiro", "hora_nascimento": None}).encode()
+    assert cliente.post("/pedidos", content=sem_hora, headers=_assinado(sem_hora)).status_code == 422
+    corpo = json.dumps({**PEDIDO, "pedido_id": "6002", "produto": "dinheiro"}).encode()
+    r = cliente.post("/pedidos", content=corpo, headers=_assinado(corpo))
+    assert r.status_code == 202
+    assert api.fila.obter("6002").dados["produto"] == "dinheiro"
